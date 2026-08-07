@@ -417,7 +417,10 @@ const instance = new Razorpay({
 
 const razorpayCrate = async (req, res) => {
   const { amount } = req.body;
-console.log("amount",amount)
+    const instance = new Razorpay({
+    key_id: process.env.RAZORPAY_KEY_ID,  
+    key_secret: process.env.RAZORPAY_KEY_SECRET  
+  });
   const options = {
       amount: amount * 100, 
       currency: "INR",
