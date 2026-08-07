@@ -1,0 +1,71 @@
+version: "3.9"
+
+services:
+
+  # ─── MongoDB ──────────────────────────────────────────────────────────────
+  # mongo:
+  #   image: mongo:7
+  #   container_name: regalia_mongo
+  #   restart: unless-stopped
+  #   environment:
+  #     MONGO_INITDB_DATABASE: WEEK8
+  #   volumes:
+  #     - mongo-data:/data/db          # Persist database across rebuilds
+  #   networks:
+  #     - regalia-network
+  #   healthcheck:
+  #     test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 5
+  #     start_period: 20s
+
+  # ─── Node.js App ──────────────────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: regalia_app
+    restart: unless-stopped
+    env_file:
+      - .env.docker                  # Loads Docker-specific environment variables
+    volumes:
+      - uploads-data:/app/public/uploads   # Persist uploaded product images
+    networks:
+      - regalia-network
+    # depends_on:
+      # mongo:
+      #   condition: service_healthy   # Wait until MongoDB is ready before starting
+    expose:
+      - "3000"                       # Only exposed internally; Nginx handles public access
+
+  # ─── Nginx Reverse Proxy ──────────────────────────────────────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: regalia_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"                      # HTTP — publicly accessible
+      # - "443:443"                  # Uncomment when SSL is configured
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro          # Nginx config
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro                  # Site config
+      - ./public:/app/public:ro                              # Serve static files directly
+      - uploads-data:/app/public/uploads:ro                  # Serve uploaded images
+      # - ./nginx/ssl:/etc/nginx/ssl:ro                      # Uncomment for SSL certs
+    networks:
+      - regalia-network
+    depends_on:
+      - app
+
+# ─── Volumes ──────────────────────────────────────────────────────────────────
+volumes:
+  # mongo-data:
+  #   driver: local          # MongoDB data — persists between container restarts
+  uploads-data:
+    driver: local          # Product image uploads — persists between rebuilds
+
+# ─── Networks ─────────────────────────────────────────────────────────────────
+networks:
+  regalia-network:
+    driver: bridge
