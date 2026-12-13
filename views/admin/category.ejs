@@ -1,180 +1,521 @@
 <%- include("../../views/partials/admin/header") %>
 <head>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@10/dist/sweetalert2.min.css"/>
+  <link rel="stylesheet" href="/css/admin-design-system.css">
+  
   <style>
-    .col-md-3 {
-      padding: 20px;
-      border: 1px solid #ddd;
-      border-radius: 10px;
-      margin: 10px;
+    .category-page-container {
+      padding: 30px;
+      max-width: 1400px;
+      margin: 0 auto;
     }
 
-    .form-label {
+    .page-header-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .page-title-group h2 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 4px 0;
+    }
+
+    .page-title-group p {
+      font-size: 13.5px;
+      color: var(--adm-text-secondary);
+      margin: 0;
+    }
+
+    /* Search Toolbar */
+    .table-actions-bar {
+      background: var(--adm-bg-card);
+      border: 1px solid var(--adm-border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .search-form-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      max-width: 480px;
+    }
+
+    .search-input-group {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-group .search-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--adm-text-muted);
+      font-size: 18px;
+      pointer-events: none;
+    }
+
+    .search-input-group input {
+      width: 100%;
+      background: var(--adm-bg-card2);
+      border: 1px solid var(--adm-border);
+      border-radius: 10px;
+      padding: 10px 16px 10px 42px;
+      color: #ffffff;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input-group input:focus {
+      border-color: var(--adm-violet);
+      box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2);
+    }
+
+    .btn-search {
+      background: var(--adm-violet);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-search:hover {
+      background: var(--adm-violet-light);
+    }
+
+    /* Layout Grid */
+    .cat-layout-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 992px) {
+      .cat-layout-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Form Card */
+    .form-create-card {
+      background: var(--adm-bg-card);
+      border: 1px solid var(--adm-border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .form-create-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 16px 0;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--adm-border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-create-card h3 .material-icons {
+      color: var(--adm-violet-light);
+      font-size: 20px;
+    }
+
+    .form-group-item {
+      margin-bottom: 18px;
+    }
+
+    .form-group-item label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--adm-text-secondary);
       margin-bottom: 8px;
     }
 
-    .form-control {
+    .adm-form-control {
       width: 100%;
-      padding: 8px;
-      margin-bottom: 10px;
-      border: 1px solid #ccc;
-      border-radius: 5px;
+      background: var(--adm-bg-card2);
+      border: 1px solid var(--adm-border);
+      border-radius: 8px;
+      padding: 11px 14px;
+      color: #ffffff;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
       box-sizing: border-box;
     }
 
-    .d-grid {
-      margin-top: 20px;
+    .adm-form-control:focus {
+      border-color: var(--adm-violet);
     }
 
-    .btn-primary {
-      background-color: #007bff;
-      color: #fff;
-      border: 1px solid #007bff;
-      border-radius: 5px;
-      padding: 10px 20px;
+    textarea.adm-form-control {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .btn-create-category {
+      width: 100%;
+      background: linear-gradient(135deg, var(--adm-violet) 0%, #6d28d9 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+      transition: all 0.15s ease;
     }
 
-    .btn-primary:hover {
-      background-color: #0056b3;
-      border-color: #0056b3;
-    }
-
-    .pagination-container {
-      text-align: center;
-    }
-
-    .pagination {
-      display: inline-block;
-    }
-
-    .pagination a,
-    .pagination .current-page {
-      display: inline-block;
-      padding: 5px 10px;
-      margin: 0 2px;
-      border: 1px solid #ddd;
-      text-decoration: none;
-      color: #333;
-    }
-
-    .pagination a:hover {
-      background-color: #f5f5f5;
+    .btn-create-category:hover {
+      background: linear-gradient(135deg, var(--adm-violet-light) 0%, var(--adm-violet) 100%);
+      transform: translateY(-1px);
     }
 
     .error-message {
-      color: red;
+      color: #ef4444;
+      font-size: 12px;
+      margin-top: 5px;
+    }
+
+    /* Table Container */
+    .dark-table-card {
+      background: var(--adm-bg-card);
+      border: 1px solid var(--adm-border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .dark-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .dark-table thead {
+      background: rgba(255, 255, 255, 0.025);
+      border-bottom: 1px solid var(--adm-border);
+    }
+
+    .dark-table th {
+      padding: 14px 16px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--adm-text-muted);
+      white-space: nowrap;
+    }
+
+    .dark-table td {
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--adm-text-secondary);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      vertical-align: middle;
+    }
+
+    .dark-table tbody tr:hover td {
+      background: rgba(124, 58, 237, 0.04);
+      color: var(--adm-text-primary);
+    }
+
+    .dark-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .category-name-txt {
+      font-weight: 600;
+      color: #ffffff;
+      font-size: 13.5px;
+    }
+
+    .category-desc-txt {
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--adm-text-secondary);
+    }
+
+    /* Badges */
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-status.listed {
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-status.unlisted {
+      background: rgba(239, 68, 68, 0.12);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .badge-offer {
+      background: rgba(124, 58, 237, 0.12);
+      color: var(--adm-violet-light);
+      border: 1px solid var(--adm-border-violet);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    /* Buttons */
+    .btn-cat-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-cat-violet {
+      background: rgba(124, 58, 237, 0.1);
+      border-color: var(--adm-border-violet);
+      color: var(--adm-violet-light);
+    }
+
+    .btn-cat-violet:hover {
+      background: var(--adm-violet);
+      color: #ffffff;
+    }
+
+    .btn-cat-danger {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #f87171;
+    }
+
+    .btn-cat-danger:hover {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .btn-cat-success {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #34d399;
+    }
+
+    .btn-cat-success:hover {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    /* Pagination */
+    .pagination-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-top: 24px;
+      gap: 6px;
+    }
+
+    .pagination-wrapper a,
+    .pagination-wrapper .current-page {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: var(--adm-bg-card);
+      border: 1px solid var(--adm-border);
+      color: var(--adm-text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .pagination-wrapper a:hover,
+    .pagination-wrapper .current-page {
+      background: var(--adm-violet);
+      border-color: var(--adm-violet);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
     }
   </style>
 </head>
 <body>
-  <section class="content-main">
-    <div class="content-header">
-      <div>
-        <h2 class="content-title card-title">Category</h2>
+  <section class="category-page-container">
+    <div class="page-header-wrap">
+      <div class="page-title-group">
+        <h2>Category Management</h2>
+        <p>Define product taxonomy, category-wide discount offers and display statuses</p>
       </div>
     </div>
-    <header class="card-header text-center mb-20">
-      <form action="/admin/category/" method="get" class="d-inline">
-        <div class="input-group input-group-sm border border-1 border-grey rounded-pill" style="width: 500px; margin-left: 230px">
-          <input type="text" class="form-control border-0 rounded-pill mt-3" placeholder="Search categories" name="search"/>
-          <button class="btn" type="submit">Search</button>
+
+    <!-- Search Toolbar -->
+    <div class="table-actions-bar">
+      <form action="/admin/category/" method="get" class="search-form-wrap">
+        <div class="search-input-group">
+          <i class="material-icons search-icon">search</i>
+          <input type="text" placeholder="Search categories..." name="search" />
         </div>
+        <button class="btn-search" type="submit">Search</button>
       </form>
-    </header>
-    <div class="card">
-      <div class="card-body">
-        <div class="row">
-          <div class="col-md-3">
-            <form method="post" action="/admin/addCategory" onsubmit="return handleFormSubmit(event)">
-              <div class="mb-4">
-                <label for="product_name" class="form-label">Name</label>
-                <input type="text" name="name" placeholder="Type here" class="form-control" id="product_name" />
-                <div id="name-error" class="error-message"></div>
-              </div>
-              <div class="mb-4">
-                <label class="form-label">Description</label>
-                <textarea placeholder="Type here" name="description" class="form-control" id="descriptionId" ></textarea>
-                <div id="description-error" class="error-message"></div>
-              </div>
-              <div class="d-grid">
-                <button class="btn btn-primary" type="submit">
-                  Create category
-                </button>
-              </div>
-            </form>
+    </div>
+
+    <!-- Grid Layout -->
+    <div class="cat-layout-grid">
+      <!-- Create Category Form Column -->
+      <div class="form-create-card">
+        <h3><i class="material-icons">add_circle_outline</i> New Category</h3>
+        <form method="post" action="/admin/addCategory" onsubmit="return handleFormSubmit(event)">
+          <div class="form-group-item">
+            <label for="product_name">Category Name</label>
+            <input type="text" name="name" placeholder="e.g. Skin Care, Hair Care" class="adm-form-control" id="product_name" />
+            <div id="name-error" class="error-message"></div>
           </div>
-          <div class="col-md-8 ml-10">
-            <div class="table-responsive">
-              <table class="table table-hover">
-                <thead>
-                  <tr>
-                    <th class="text-center"></th>
-                    <th>Name</th>
-                    <th>Description</th>
-                    <th>Offer Price</th>
-                    <th>Offer</th>
-                    <th>Status</th>
-                    <th>List/Unlist</th>
-                    <th class="text-start">Edit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                    <% cat.reverse().forEach((category) => { %>
-                  <tr>
-                    <td></td>
-                    <td class="text-start"><%= category.name %></td>
-                    <td class="text-start"><%= category.description %></td>
-                    <td>
-                      <% if (category.categoryOffer) { %>
-                        <%= category.categoryOffer %>
-                      <% } else { %>
-                        0%
-                      <% } %>
-                    </td>
-                    
-                    <td class="text-start">
-                      <% if(category.categoryOffer === 0) { %>
-                        <button class="btn btn-info" style="width: 100px">
-                          <a href="#" class="text-white" onclick="addOffer('<%= category._id %>')">Add Offer</a>
-                        </button>
-                      <% } else { %>
-                        <button class="btn btn-info" style="width: 100px">
-                          <a href="#" class="text-white" onclick="removeOffer('<%= category._id %>')">Remove Offer</a>
-                        </button>
-                      <% } %>
-                    </td>
-                    <td class="text-start">
-                      <%if(category.isListed){%>
-                      <span class="badge rounded-pill alert-success" style="width: 60px">Listed</span>
-                      <%}else{%>
-                      <span class="badge rounded-pill alert-danger" style="width: 60px">Unlisted</span>
-                      <%}%>
-                    </td>
-                    <td class="text-start">
-                      <%if(category.isListed){%>
-                      <button class="btn btn-danger" style="width: 70px">
-                        <a href="/admin/listCategory?id=<%=category._id%>" class="text-white">Unlist</a>
-                      </button>
-                      <%}else{%>
-                      <button class="btn btn-success" style="width: 70px">
-                        <a href="/admin/unlistCategory?id=<%=category._id%>" class="text-white">List</a>
-                      </button>
-                      <%}%>
-                    </td>
-                    <td class="text-start">
-                      <a href="/admin/editCategory?id=<%=category._id%>" class="btn btn-info text-white">Edit</a>
-                    </td>
-                  </tr>
-                  <% }) %>
-                </tbody>
-              </table>
-            </div>
+          <div class="form-group-item">
+            <label for="descriptionId">Description</label>
+            <textarea placeholder="Enter brief category description..." name="description" class="adm-form-control" id="descriptionId"></textarea>
+            <div id="description-error" class="error-message"></div>
           </div>
+          <button class="btn-create-category" type="submit">
+            <i class="material-icons" style="font-size: 18px;">check</i>
+            <span>Create Category</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Category List Column -->
+      <div class="dark-table-card">
+        <div class="table-responsive">
+          <table class="dark-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Offer %</th>
+                <th>Offer Action</th>
+                <th>Status</th>
+                <th>Listing</th>
+                <th>Edit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% cat.reverse().forEach((category) => { %>
+              <tr>
+                <td>
+                  <span class="category-name-txt"><%= category.name %></span>
+                </td>
+                <td>
+                  <div class="category-desc-txt" title="<%= category.description %>"><%= category.description %></div>
+                </td>
+                <td>
+                  <span class="badge-offer">
+                    <% if (category.categoryOffer) { %>
+                      <%= category.categoryOffer %>% OFF
+                    <% } else { %>
+                      0%
+                    <% } %>
+                  </span>
+                </td>
+                <td>
+                  <% if(category.categoryOffer === 0) { %>
+                    <button class="btn-cat-action btn-cat-violet" onclick="addOffer('<%= category._id %>')">
+                      <i class="material-icons" style="font-size: 14px;">local_offer</i>
+                      <span>Add Offer</span>
+                    </button>
+                  <% } else { %>
+                    <button class="btn-cat-action btn-cat-danger" onclick="removeOffer('<%= category._id %>')">
+                      <i class="material-icons" style="font-size: 14px;">close</i>
+                      <span>Remove</span>
+                    </button>
+                  <% } %>
+                </td>
+                <td>
+                  <% if(category.isListed) { %>
+                    <span class="badge-status listed">Listed</span>
+                  <% } else { %>
+                    <span class="badge-status unlisted">Unlisted</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if(category.isListed) { %>
+                    <a href="/admin/listCategory?id=<%=category._id%>" class="btn-cat-action btn-cat-danger" style="text-decoration: none;">
+                      <span>Unlist</span>
+                    </a>
+                  <% } else { %>
+                    <a href="/admin/unlistCategory?id=<%=category._id%>" class="btn-cat-action btn-cat-success" style="text-decoration: none;">
+                      <span>List</span>
+                    </a>
+                  <% } %>
+                </td>
+                <td>
+                  <a href="/admin/editCategory?id=<%=category._id%>" class="btn-cat-action btn-cat-violet" style="text-decoration: none;">
+                    <i class="material-icons" style="font-size: 14px;">edit</i>
+                    <span>Edit</span>
+                  </a>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
-    <div class="pagination-container">
+
+    <!-- Pagination -->
+    <div class="pagination-wrapper">
       <% if (currentPage > 1) { %>
         <a href="?page=<%= currentPage - 1 %>">&laquo; Previous</a>
       <% } %> 
@@ -196,7 +537,6 @@
 
   <script>
     function handleFormSubmit(event){
-     
         event.preventDefault();
         if(!validationForm()){
             return; 
@@ -288,6 +628,8 @@
     focusConfirm: false,
     showCancelButton: true,
     confirmButtonText: 'Submit',
+    confirmButtonColor: '#7c3aed',
+    cancelButtonColor: '#475569',
     preConfirm: () => {
       const percentage = document.getElementById('percentage').value;
       const maxDiscount = document.getElementById('maxDiscount').value;
@@ -325,7 +667,8 @@
         Swal.fire({
           icon: 'success',
           title: 'Success!',
-          text: 'Offer added successfully.'
+          text: 'Offer added successfully.',
+          confirmButtonColor: '#7c3aed'
         }).then(() => {
           location.reload();
         });
@@ -334,54 +677,58 @@
         Swal.fire({
           icon: 'error',
           title: 'Error',
-          text: error.message
+          text: error.message,
+          confirmButtonColor: '#7c3aed'
         });
       });
     }
   });
 }
 
-
-    function removeOffer(categoryId) {
-      Swal.fire({
-        title: 'Are you sure?',
-        text: "Do you want to remove the offer?",
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Yes, remove it!',
-        cancelButtonText: 'No, keep it'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          fetch(`/admin/removeCategoyOffer`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ categoryId:categoryId})
-          })
-          .then(response => response.json().then(data=>{
-            if (!response.ok) {
-              throw new Error(data.message ||'Failed to remove offer.');
-            }
-            return data;
-          }))
-          .then(data => {
-            Swal.fire({
-              icon: 'success',
-              title: 'Removed!',
-              text: 'Offer has been removed.'
-            }).then(() => {
-              location.reload();
-            });
-          })
-          .catch(error => {
-            Swal.fire({
-              icon: 'error',
-              title: 'Error',
-              text: error.message
-            });
-          });
+function removeOffer(categoryId) {
+  Swal.fire({
+    title: 'Are you sure?',
+    text: "Do you want to remove the offer?",
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, remove it!',
+    cancelButtonText: 'No, keep it',
+    confirmButtonColor: '#ef4444',
+    cancelButtonColor: '#475569'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      fetch(`/admin/removeCategoyOffer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ categoryId:categoryId})
+      })
+      .then(response => response.json().then(data=>{
+        if (!response.ok) {
+          throw new Error(data.message ||'Failed to remove offer.');
         }
+        return data;
+      }))
+      .then(data => {
+        Swal.fire({
+          icon: 'success',
+          title: 'Removed!',
+          text: 'Offer has been removed.',
+          confirmButtonColor: '#7c3aed'
+        }).then(() => {
+          location.reload();
+        });
+      })
+      .catch(error => {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: error.message,
+          confirmButtonColor: '#7c3aed'
+        });
       });
     }
+  });
+}
   </script>
 </body>
 <%- include("../../views/partials/admin/footer") %>

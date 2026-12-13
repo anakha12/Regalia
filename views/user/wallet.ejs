@@ -1,163 +1,395 @@
 <%- include("../../views/partials/user/header") %>
 
 <style>
-/* General Wallet Section Styling */
-.wallet-section {
-    margin-top: 20px;
+/* =====================================================
+   REGALIA — Luxury Dark Wallet Page Styles
+   ===================================================== */
+.wallet-page-wrapper {
+    background-color: var(--bg-primary, #0d0d0d);
+    color: var(--text-primary, #f5f0eb);
+    min-height: 100vh;
 }
 
+/* Breadcrumb */
+.breadcrumb-option {
+    background: #141414;
+    padding: 35px 0;
+    border-bottom: 1px solid var(--border-subtle, rgba(201,169,110,0.15));
+}
+.breadcrumb__text h4 {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold-primary, #c9a96e);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+.breadcrumb__links a {
+    color: var(--text-secondary, #b8b0a8);
+    font-size: 14px;
+    transition: color 0.2s ease;
+}
+.breadcrumb__links a:hover {
+    color: var(--gold-light, #e8c98a);
+}
+.breadcrumb__links span {
+    font-size: 14px;
+    color: var(--gold-primary, #c9a96e);
+    margin-left: 8px;
+}
+.breadcrumb__links span::before {
+    content: "•";
+    margin-right: 8px;
+    color: var(--text-muted, #6b6460);
+}
+
+/* Wallet Section */
+.wallet-section.spad {
+    background-color: var(--bg-primary, #0d0d0d);
+    padding: 60px 0 90px;
+}
+
+/* Prominent Gold Gradient Card */
 .wallet-balance {
-    padding: 20px;
-    background-color: #f9f9f9;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    margin-bottom: 20px;
+    background: linear-gradient(135deg, rgba(201,169,110,0.22) 0%, rgba(26,26,26,0.95) 50%, rgba(160,120,80,0.2) 100%);
+    border: 1px solid var(--border-gold, rgba(201,169,110,0.5));
+    border-radius: var(--radius-lg, 20px);
+    padding: 40px 30px;
+    margin-bottom: 30px;
     text-align: center;
+    box-shadow: var(--shadow-card, 0 4px 24px rgba(0,0,0,0.45)), 0 0 35px rgba(201,169,110,0.18);
+    position: relative;
+    overflow: hidden;
 }
-
+.wallet-balance::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(201,169,110,0.08) 0%, transparent 65%);
+    pointer-events: none;
+}
 .wallet-balance h3 {
-    margin: 0;
-    font-size: 24px;
-    color: #333;
+    margin: 0 0 10px;
+    font-size: 15px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--gold-light, #e8c98a);
 }
-
 .wallet-balance p {
-    margin: 5px 0 0;
-    font-size: 16px;
-    color: #666;
+    margin: 0;
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 44px;
+    font-weight: 700;
+    color: var(--text-primary, #f5f0eb);
+    letter-spacing: 1px;
+    text-shadow: 0 2px 12px rgba(201,169,110,0.3);
 }
 
-.transaction-history {
-    margin-top: 30px;
+/* Add Money Button */
+.add-money-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 40px;
+}
+.add-money-btn {
+    background: linear-gradient(135deg, var(--gold-primary, #c9a96e), var(--gold-dark, #a07850));
+    color: #0d0d0d !important;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 13px 36px;
+    border-radius: var(--radius-full, 9999px);
+    border: none;
+    box-shadow: 0 4px 18px rgba(201,169,110,0.3);
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+.add-money-btn:hover {
+    background: linear-gradient(135deg, var(--gold-light, #e8c98a), var(--gold-primary, #c9a96e));
+    box-shadow: 0 6px 24px rgba(201,169,110,0.5);
+    transform: translateY(-2px);
+    color: #0d0d0d !important;
 }
 
-.transaction-history h4 {
-    margin-bottom: 20px;
+/* Modal Dark Luxury */
+.modal-content {
+    background: var(--bg-card, #1a1a1a);
+    border: 1px solid var(--border-gold, rgba(201,169,110,0.5));
+    border-radius: var(--radius-md, 12px);
+    color: var(--text-primary, #f5f0eb);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+}
+.modal-header {
+    border-bottom: 1px solid rgba(201,169,110,0.2);
+    padding: 20px 24px;
+}
+.modal-header .modal-title {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    color: var(--gold-primary, #c9a96e);
     font-size: 20px;
-    color: #333;
+    font-weight: 600;
+}
+.modal-header .btn-close,
+.modal-header .close {
+    color: var(--text-secondary, #b8b0a8);
+    opacity: 0.8;
+    background: transparent;
+    border: none;
+    font-size: 20px;
+}
+.modal-header .btn-close:hover,
+.modal-header .close:hover {
+    opacity: 1;
+    color: var(--gold-primary, #c9a96e);
+}
+.modal-body {
+    padding: 24px;
+}
+.modal-body .form-label {
+    color: var(--text-secondary, #b8b0a8);
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+.modal-body .form-control {
+    background: var(--bg-secondary, #141414);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: var(--text-primary, #f5f0eb);
+    border-radius: var(--radius-sm, 6px);
+    padding: 12px 16px;
+    font-size: 15px;
+    transition: all 0.2s ease;
+}
+.modal-body .form-control:focus {
+    border-color: var(--gold-primary, #c9a96e);
+    box-shadow: 0 0 10px rgba(201,169,110,0.25);
+    background: #181818;
+    color: #fff;
+}
+.modal-body .btn-success {
+    width: 100%;
+    margin-top: 15px;
+    background: linear-gradient(135deg, var(--gold-primary, #c9a96e), var(--gold-dark, #a07850));
+    color: #0d0d0d;
+    border: none;
+    padding: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-radius: var(--radius-full, 9999px);
+    box-shadow: 0 4px 15px rgba(201,169,110,0.3);
+}
+.modal-body .btn-success:hover {
+    background: linear-gradient(135deg, var(--gold-light, #e8c98a), var(--gold-primary, #c9a96e));
+    color: #0d0d0d;
+}
+
+/* Transaction History Table */
+.transaction-history {
+    background: var(--bg-card, #1a1a1a);
+    border: 1px solid var(--border-subtle, rgba(201,169,110,0.15));
+    border-radius: var(--radius-md, 12px);
+    padding: 30px;
+    box-shadow: var(--shadow-card, 0 4px 24px rgba(0,0,0,0.45));
+    overflow-x: auto;
+}
+.transaction-history h4 {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold-primary, #c9a96e);
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(201,169,110,0.2);
 }
 
 .transaction-table {
     width: 100%;
     border-collapse: collapse;
 }
-
 .transaction-table th,
 .transaction-table td {
-    border: 1px solid #ddd;
-    padding: 10px;
+    padding: 16px 14px;
     text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
 }
-
 .transaction-table th {
-    background-color: #f1f1f1;
-    color: #333;
-    font-weight: bold;
+    font-family: var(--font-display, 'Playfair Display', serif);
+    color: var(--gold-light, #e8c98a);
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background: rgba(201,169,110,0.06);
+    border-bottom: 1px solid var(--border-subtle, rgba(201,169,110,0.25));
+}
+.transaction-table td {
+    color: var(--text-secondary, #b8b0a8);
+    font-size: 14px;
+}
+.transaction-table tbody tr {
+    transition: background 0.2s ease;
+}
+.transaction-table tbody tr:hover {
+    background: rgba(201,169,110,0.03);
 }
 
+.transaction-table td.amount {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 16px;
+    font-weight: 700;
+}
 .transaction-table td.amount.credit {
-    color: green;
-    font-weight: bold;
+    color: #4ade80;
 }
-
 .transaction-table td.amount.debit {
-    color: red;
-    font-weight: bold;
+    color: #f87171;
 }
 
-/* Center Add Money Button */
-.add-money-container {
+/* Pagination */
+.product__pagination {
     display: flex;
-    justify-content: center;
     align-items: center;
-    margin: 20px 0;
+    justify-content: center;
+    gap: 8px;
+    padding-top: 25px;
+    margin-top: 15px;
+}
+.product__pagination a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border-subtle, rgba(201,169,110,0.2));
+    border-radius: 50%;
+    color: var(--text-secondary, #b8b0a8);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    background: var(--bg-secondary, #141414);
+}
+.product__pagination a:hover {
+    color: var(--gold-light, #e8c98a);
+    border-color: var(--gold-primary, #c9a96e);
+    background: rgba(201,169,110,0.1);
+}
+.product__pagination a.active {
+    background: linear-gradient(135deg, var(--gold-primary, #c9a96e), var(--gold-dark, #a07850));
+    color: #0d0d0d;
+    border-color: var(--gold-primary, #c9a96e);
 }
 </style>
 
-<section class="wallet-section spad">
-    <div class="container">
-        <!-- Wallet Balance -->
-        <div class="wallet-balance">
-            <h3>Wallet Balance</h3>
-            <p>₹<%= walletBalance.toFixed(2) %></p>
-        </div>
-
-        <!-- Add Money Button -->
-        <div class="add-money-container">
-            <a href="#" class="add-money-btn btn" data-bs-toggle="modal" data-bs-target="#addMoneyModal">
-                Add Money
-            </a>
-        </div>
-
-        <!-- Add Money Modal -->
-        <div class="modal fade" id="addMoneyModal" tabindex="-1" aria-labelledby="addMoneyModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="addMoneyModalLabel">Add Money to Wallet</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body">
-                        <form id="addMoneyForm" action="/wallet/add-money" method="POST">
-                            <div class="mb-3">
-                                <label for="amount" class="form-label">Enter Amount</label>
-                                <input type="number" class="form-control" id="amount" name="amount" placeholder="Enter amount to add" required>
-                            </div>
-                            <button type="submit" class="btn btn-success">Add Money</button>
-                        </form>
+<div class="wallet-page-wrapper">
+    <!-- Breadcrumb Section Begin -->
+    <section class="breadcrumb-option">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="breadcrumb__text">
+                        <h4>My Wallet</h4>
+                        <div class="breadcrumb__links">
+                            <a href="/">Home</a>
+                            <a href="/userProfile">Profile</a>
+                            <span>Wallet</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+    </section>
+    <!-- Breadcrumb Section End -->
 
-        <!-- Transaction History -->
-        <div class="transaction-history">
-            <h4>Transaction History</h4>
-            <% if (transactions.length === 0) { %>
-                <p>No transactions found.</p>
-            <% } else { %>
-                <table class="transaction-table">
-                    <thead>
-                        <tr>
-                            <th>Description</th>
-                            <th>Transaction ID</th>
-                            <th>Date</th>
-                            <th>Amount</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <% transactions.forEach(transaction => { %>
-                            <tr>
-                                <td><%= transaction.description %></td>
-                                <td><%= transaction._id %></td>
-                                <td><%= new Date(transaction.date).toLocaleString() %></td>
-                                <td class="amount <%= transaction.type === 'credit' ? 'credit' : 'debit' %>">
-                                    <%= transaction.type === 'credit' ? '+' : '-' %>₹<%= transaction.amount.toFixed(2) %>
-                                </td>
-                            </tr>
-                        <% }) %>
-                        
-                        
-                    </tbody>
-                    
-                </table>
-                <div class="row">
-                    <div class="col-lg-12">
-                        <div class="product__pagination">
-                            <% if (totalPages > 1) { %>
-                                <% for (let i = 1; i <= totalPages; i++) { %>
-                                    <a href="/wallet?page=<%= i %>&limit=5" 
-                                       class="<%= i === currentPage ? 'active' : '' %>">
-                                        <%= i %>
-                                    </a>
-                                <% } %>
-                            <% } %>
+    <section class="wallet-section spad">
+        <div class="container">
+            <!-- Prominent Wallet Balance Card -->
+            <div class="wallet-balance">
+                <h3>Wallet Balance</h3>
+                <p>₹<%= walletBalance.toFixed(2) %></p>
+            </div>
+
+            <!-- Add Money Button -->
+            <div class="add-money-container">
+                <a href="#" class="add-money-btn btn" data-toggle="modal" data-target="#addMoneyModal" data-bs-toggle="modal" data-bs-target="#addMoneyModal">
+                    Add Money
+                </a>
+            </div>
+
+            <!-- Add Money Modal -->
+            <div class="modal fade" id="addMoneyModal" tabindex="-1" aria-labelledby="addMoneyModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="addMoneyModalLabel">Add Money to Wallet</h5>
+                            <button type="button" class="btn-close close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="Close">✕</button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="addMoneyForm" action="/wallet/add-money" method="POST">
+                                <div class="mb-3">
+                                    <label for="amount" class="form-label">Enter Amount (₹)</label>
+                                    <input type="number" class="form-control" id="amount" name="amount" placeholder="Enter amount to add" required>
+                                </div>
+                                <button type="submit" class="btn btn-success">Add Money</button>
+                            </form>
                         </div>
                     </div>
                 </div>
-            <% } %>
+            </div>
+
+            <!-- Transaction History -->
+            <div class="transaction-history">
+                <h4>Transaction History</h4>
+                <% if (transactions.length === 0) { %>
+                    <p style="color: var(--text-muted, #6b6460); text-align: center; padding: 30px 0;">No transactions found.</p>
+                <% } else { %>
+                    <table class="transaction-table">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Transaction ID</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% transactions.forEach(transaction => { %>
+                                <tr>
+                                    <td><%= transaction.description %></td>
+                                    <td style="font-family: monospace; font-size: 13px;"><%= transaction._id %></td>
+                                    <td><%= new Date(transaction.date).toLocaleString() %></td>
+                                    <td class="amount <%= transaction.type === 'credit' ? 'credit' : 'debit' %>">
+                                        <%= transaction.type === 'credit' ? '+' : '-' %>₹<%= transaction.amount.toFixed(2) %>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+
+                    <div class="row">
+                        <div class="col-lg-12">
+                            <div class="product__pagination">
+                                <% if (totalPages > 1) { %>
+                                    <% for (let i = 1; i <= totalPages; i++) { %>
+                                        <a href="/wallet?page=<%= i %>&limit=5" 
+                                           class="<%= i === currentPage ? 'active' : '' %>">
+                                            <%= i %>
+                                        </a>
+                                    <% } %>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
         </div>
-    </div>
-</section>
+    </section>
+</div>
 
 <%- include("../../views/partials/user/footer") %>

@@ -1,61 +1,973 @@
 <%-include("../../views/partials/user/header")%>
+
 <style>
-.item__pic {
+/* =====================================================
+   HOME PAGE — Modern Dark Luxury Editorial UI
+   Scoped to .home-page-wrapper
+   ===================================================== */
+.home-page-wrapper {
+    background-color: var(--bg-primary, #0d0d0d);
+    color: var(--text-primary, #f5f0eb);
+    overflow-x: hidden;
+}
+
+/* Shared Section Typography */
+.home-section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 42px;
+    flex-wrap: wrap;
+}
+.home-section-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold-primary, #c9a96e);
+    margin-bottom: 10px;
+}
+.home-section-eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 24px;
+    height: 1px;
+    background: var(--gold-primary, #c9a96e);
+}
+.home-section-title {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: clamp(28px, 3.6vw, 42px);
+    font-weight: 700;
+    color: var(--text-primary, #f5f0eb);
+    margin: 0;
+    line-height: 1.15;
+}
+.home-section-title span {
+    color: var(--gold-primary, #c9a96e);
+    font-style: italic;
+}
+.home-section-subtitle {
+    color: var(--text-secondary, #b8b0a8);
+    font-size: 14px;
+    margin: 10px 0 0;
+    max-width: 480px;
+}
+.home-view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 22px;
+    border-radius: 9999px;
+    border: 1px solid rgba(201,169,110,0.35);
+    background: rgba(201,169,110,0.06);
+    color: var(--gold-primary, #c9a96e) !important;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    white-space: nowrap;
+}
+.home-view-all:hover {
+    background: var(--gold-primary, #c9a96e);
+    color: #0d0d0d !important;
+    border-color: var(--gold-primary, #c9a96e);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(201,169,110,0.28);
+}
+
+/* ── Hero Section ──────────────────────────────────── */
+.home-page-wrapper .hero {
+    position: relative;
+}
+.home-page-wrapper .hero__items {
+    position: relative;
+    min-height: 640px;
+    height: clamp(560px, 82vh, 760px);
+    padding-top: 0;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+}
+.home-page-wrapper .hero__items::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 75% 35%, rgba(201,169,110,0.16), transparent 48%),
+        linear-gradient(100deg, rgba(10,10,10,0.92) 0%, rgba(13,13,13,0.72) 48%, rgba(13,13,13,0.28) 100%);
+    z-index: 1;
+}
+.home-page-wrapper .hero__items::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 120px;
+    background: linear-gradient(to top, #0d0d0d, transparent);
+    z-index: 1;
+    pointer-events: none;
+}
+.home-page-wrapper .hero__text {
+    position: relative;
+    z-index: 2;
+    max-width: 580px;
+}
+.home-page-wrapper .hero__text h6 {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 18px;
+    background: rgba(201,169,110,0.12);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(201,169,110,0.35);
+    border-radius: 9999px;
+    color: var(--gold-light, #e8c98a) !important;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+}
+.home-page-wrapper .hero__text h2 {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: clamp(42px, 5.5vw, 68px);
+    font-weight: 700;
+    line-height: 1.06;
+    color: #fff;
+    margin-bottom: 20px;
+    letter-spacing: 0.5px;
+    text-shadow: 0 10px 30px rgba(0,0,0,0.45);
+}
+.home-page-wrapper .hero__text h2 span {
+    background: linear-gradient(135deg, #f5e2ba 0%, #c9a96e 55%, #a07850 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-style: italic;
+}
+.home-page-wrapper .hero__text p {
+    font-size: 15px;
+    color: rgba(245,240,235,0.78);
+    line-height: 1.75;
+    margin-bottom: 32px;
+    max-width: 450px;
+}
+.hero-cta-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.home-page-wrapper .hero__text .primary-btn span {
+    font-size: 12px;
+    top: 0;
+    font-weight: 700;
+}
+.hero-secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 26px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(8px);
+    color: #f5f0eb !important;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transition: all 0.25s ease;
+}
+.hero-secondary-btn:hover {
+    border-color: var(--gold-primary, #c9a96e);
+    color: var(--gold-light, #e8c98a) !important;
+    background: rgba(201,169,110,0.12);
+    transform: translateY(-2px);
+}
+.home-page-wrapper .hero__social {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 30px;
+}
+.hero-social-label {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-muted, #6b6460);
+    margin-right: 6px;
+}
+.home-page-wrapper .hero__social a {
+    width: 38px;
+    height: 38px;
+    margin-right: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(201,169,110,0.28);
+    background: rgba(13,13,13,0.45);
+    backdrop-filter: blur(6px);
+    color: var(--text-secondary, #b8b0a8);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: all 0.25s ease;
+}
+.home-page-wrapper .hero__social a:hover {
+    background: var(--gold-primary, #c9a96e);
+    border-color: var(--gold-primary, #c9a96e);
+    color: #0d0d0d;
+    transform: translateY(-3px);
+}
+
+/* Owl Carousel Navigation Polish */
+.home-page-wrapper .hero__slider .owl-nav button.owl-prev,
+.home-page-wrapper .hero__slider .owl-nav button.owl-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 46px;
+    height: 46px;
+    border-radius: 50% !important;
+    background: rgba(13,13,13,0.55) !important;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(201,169,110,0.35) !important;
+    color: var(--gold-primary, #c9a96e) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px !important;
+    transition: all 0.25s ease;
+    z-index: 5;
+}
+.home-page-wrapper .hero__slider .owl-nav button.owl-prev { left: 24px; }
+.home-page-wrapper .hero__slider .owl-nav button.owl-next { right: 24px; }
+.home-page-wrapper .hero__slider .owl-nav button:hover {
+    background: var(--gold-primary, #c9a96e) !important;
+    color: #0d0d0d !important;
+    box-shadow: 0 0 24px rgba(201,169,110,0.35);
+}
+
+/* ── Luxury Trust / Promise Strip ──────────────────── */
+.luxury-promise-bar {
+    position: relative;
+    z-index: 3;
+    margin-top: -36px;
+    margin-bottom: 24px;
+}
+.luxury-promise-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: linear-gradient(145deg, rgba(28,28,28,0.95), rgba(18,18,18,0.98));
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(201,169,110,0.22);
+    border-radius: 16px;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.55);
+    overflow: hidden;
+}
+.luxury-promise-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 22px;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    transition: background 0.25s ease;
+}
+.luxury-promise-item:last-child {
+    border-right: none;
+}
+.luxury-promise-item:hover {
+    background: rgba(201,169,110,0.05);
+}
+.luxury-promise-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(201,169,110,0.12);
+    border: 1px solid rgba(201,169,110,0.28);
+    color: var(--gold-primary, #c9a96e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+.luxury-promise-item h6 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #f5f0eb;
+    margin: 0 0 2px;
+}
+.luxury-promise-item span {
+    font-size: 12px;
+    color: var(--text-muted, #6b6460);
+    display: block;
+}
+
+/* ── Editorial Bento Banners ───────────────────────── */
+.home-page-wrapper .banner.spad {
+    padding: 64px 0 48px;
+}
+.home-page-wrapper .banner__item {
+    position: relative;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.07);
+    box-shadow: 0 14px 36px rgba(0,0,0,0.48);
+    margin-bottom: 0;
+    height: 100%;
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+}
+.home-page-wrapper .banner__item:hover {
+    transform: translateY(-4px);
+    border-color: rgba(201,169,110,0.45);
+    box-shadow: 0 20px 44px rgba(0,0,0,0.65), 0 0 26px rgba(201,169,110,0.12);
+}
+.home-page-wrapper .banner__item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(13,13,13,0.08) 0%, rgba(13,13,13,0.35) 45%, rgba(10,10,10,0.88) 100%);
+    z-index: 1;
+    transition: opacity 0.3s ease;
+}
+.home-page-wrapper .banner__item__pic {
+    float: none;
+    width: 100%;
+    height: 100%;
+}
+.home-page-wrapper .banner__item__pic img {
+    width: 100%;
+    height: 400px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.home-page-wrapper .banner__item--wide .banner__item__pic img {
+    height: 310px;
+}
+.home-page-wrapper .banner__item:hover .banner__item__pic img {
+    transform: scale(1.06);
+}
+.banner-tag-pill {
+    position: absolute;
+    top: 22px;
+    left: 24px;
+    z-index: 2;
+    padding: 5px 14px;
+    border-radius: 9999px;
+    background: rgba(13,13,13,0.65);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(201,169,110,0.38);
+    color: var(--gold-light, #e8c98a);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+.home-page-wrapper .banner__item__text {
+    position: absolute;
+    top: auto;
+    bottom: 28px;
+    left: 28px;
+    right: 28px;
+    max-width: none;
+    z-index: 2;
+}
+.home-page-wrapper .banner__item__text h2 {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: clamp(22px, 2.4vw, 30px);
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 14px;
+    line-height: 1.22;
+    text-shadow: 0 4px 16px rgba(0,0,0,0.55);
+}
+.home-page-wrapper .banner__item__text a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    border-radius: 9999px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.26);
+    color: #fff !important;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: all 0.25s ease;
+}
+.home-page-wrapper .banner__item__text a:hover {
+    background: var(--gold-primary, #c9a96e);
+    border-color: var(--gold-primary, #c9a96e);
+    color: #0d0d0d !important;
+    padding-left: 24px;
+}
+.home-page-wrapper .banner__item__text a::after {
+    display: none;
+    content: none;
+}
+
+/* ── Best Sellers Product Grid ─────────────────────── */
+.home-page-wrapper .product.spad {
+    padding: 64px 0 84px;
+    position: relative;
+}
+.home-page-wrapper .product__item {
+    background: linear-gradient(180deg, #1b1b1b 0%, #141414 100%);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 16px;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0;
+    transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+                border-color 0.32s ease,
+                box-shadow 0.32s ease;
+}
+.home-page-wrapper .product__item:hover {
+    transform: translateY(-8px);
+    border-color: rgba(201,169,110,0.55);
+    box-shadow: 0 20px 42px rgba(0,0,0,0.65), 0 0 28px rgba(201,169,110,0.14);
+}
+.home-page-wrapper .product__item__pic {
+    position: relative;
+    height: 285px;
+    background-color: #121212;
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+    transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.home-page-wrapper .product__item:hover .product__item__pic {
+    transform: scale(1.04);
+}
+.home-page-wrapper .product__item__pic::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(13,13,13,0.12) 0%, transparent 45%, rgba(13,13,13,0.72) 100%);
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+}
+.home-page-wrapper .product__item:hover .product__item__pic::after {
+    opacity: 1;
+}
+.home-page-wrapper .product__item a.product-card-link-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
+}
+.home-page-wrapper .product__item .product-card-actions a.product-action-btn {
+    position: static;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    opacity: 1;
+    visibility: visible;
+}
+.home-page-wrapper .product__item__text a {
+    position: static;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    opacity: 1;
+    visibility: visible;
+    color: inherit;
+    display: block;
+}
+.home-page-wrapper .product__item:hover .product__item__text a {
+    top: auto;
+    opacity: 1;
+    visibility: visible;
+}
+.home-page-wrapper .product__item:hover .product__item__text h6 {
+    opacity: 1;
+}
+.home-page-wrapper .product-card-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 2;
+    background: linear-gradient(135deg, #e8c98a, #c9a96e);
+    color: #0d0d0d;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 9999px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+}
+.home-page-wrapper .product-card-badge--discount {
+    background: rgba(13,13,13,0.85);
+    color: var(--gold-light, #e8c98a);
+    border: 1px solid rgba(201,169,110,0.45);
+}
+.home-page-wrapper .product-card-actions {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 3;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: all 0.28s ease;
+}
+.home-page-wrapper .product__item:hover .product-card-actions {
+    opacity: 1;
+    transform: translateY(0);
+}
+.home-page-wrapper .product-action-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(13,13,13,0.82);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(201,169,110,0.4);
+    color: var(--gold-light, #e8c98a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+.home-page-wrapper .product-action-btn:hover {
+    background: var(--gold-primary, #c9a96e);
+    color: #0d0d0d;
+    transform: scale(1.08);
+}
+.home-page-wrapper .product__item__text {
+    padding: 20px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    justify-content: space-between;
+}
+.product-card-kicker {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold-primary, #c9a96e);
+    margin-bottom: 6px;
+}
+.home-page-wrapper .product__item__text h6 {
+    font-size: 15px;
+    font-weight: 500;
+    color: #f5f0eb;
+    margin-bottom: 10px;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    white-space: normal;
+    min-height: 44px;
+}
+.home-page-wrapper .product-price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 4px 0 16px;
+}
+.home-page-wrapper .product-price-current {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gold-light, #e8c98a);
+}
+.home-page-wrapper .product-price-old {
+    font-size: 13px;
+    color: var(--text-muted, #6b6460);
+    text-decoration: line-through;
+}
+.home-page-wrapper .btn-add-cart-card {
+    width: 100%;
+    padding: 11px 16px;
+    border-radius: 9999px;
+    border: 1px solid rgba(201,169,110,0.45);
+    background: linear-gradient(135deg, rgba(201,169,110,0.14), rgba(201,169,110,0.06));
+    color: var(--gold-light, #e8c98a);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.25s ease;
+}
+.home-page-wrapper .btn-add-cart-card:hover {
+    background: linear-gradient(135deg, #e8c98a, #c9a96e);
+    border-color: transparent;
+    color: #0d0d0d;
+    box-shadow: 0 8px 22px rgba(201,169,110,0.3);
+    transform: translateY(-1px);
+}
+.home-empty-products {
+    width: 100%;
+    padding: 56px 24px;
+    text-align: center;
+    background: #161616;
+    border: 1px dashed rgba(201,169,110,0.28);
+    border-radius: 16px;
+}
+
+/* ── Deal Of The Week Spotlight ────────────────────── */
+.home-page-wrapper .categories.spad {
+    padding: 80px 0;
+    background: radial-gradient(circle at 50% 50%, rgba(201,169,110,0.08) 0%, #111111 65%);
+    border-top: 1px solid rgba(201,169,110,0.12);
+    border-bottom: 1px solid rgba(201,169,110,0.12);
+}
+.deal-spotlight-card {
+    background: linear-gradient(145deg, rgba(26,26,26,0.92), rgba(16,16,16,0.96));
+    border: 1px solid rgba(201,169,110,0.22);
+    border-radius: 24px;
+    padding: 48px 42px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+    position: relative;
+    overflow: hidden;
+}
+.deal-spotlight-card::before {
+    content: '';
+    position: absolute;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,110,0.14), transparent 70%);
+    top: -120px;
+    right: -120px;
+    pointer-events: none;
+}
+.home-page-wrapper .categories__text {
+    padding-top: 0;
+    position: relative;
+    z-index: 1;
+}
+.home-page-wrapper .categories__text::before {
+    display: none;
+    content: none;
+}
+.home-page-wrapper .categories__text h2 {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: clamp(30px, 3.8vw, 44px);
+    line-height: 1.2;
+    color: #fff;
+    margin-bottom: 14px;
+}
+.home-page-wrapper .categories__text h2 span {
+    color: var(--gold-primary, #c9a96e);
+    font-style: italic;
+}
+.home-page-wrapper .categories__text p {
+    font-size: 14px;
+    color: var(--text-secondary, #b8b0a8);
+    margin: 0;
+    line-height: 1.7;
+}
+.home-page-wrapper .categories__hot__deal {
+    position: relative;
+    padding: 20px;
+}
+.deal-image-halo {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,169,110,0.18) 0%, rgba(201,169,110,0.03) 65%, transparent 72%);
+}
+.home-page-wrapper .deal-image-halo img {
+    min-width: 0;
+    max-height: 270px;
+    width: auto;
+    max-width: 100%;
+    filter: drop-shadow(0 20px 35px rgba(0,0,0,0.65));
+    transition: transform 0.5s ease;
+}
+.deal-spotlight-card:hover .deal-image-halo img {
+    transform: translateY(-6px) scale(1.03);
+}
+.home-page-wrapper .hot__deal__sticker {
+    position: absolute;
+    top: 10px;
+    right: 16px;
+    bottom: auto;
+    width: 96px;
+    height: 96px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #e8c98a, #c9a96e);
+    color: #0d0d0d;
+    border-radius: 50%;
+    box-shadow: 0 10px 24px rgba(201,169,110,0.35);
+}
+.home-page-wrapper .hot__deal__sticker span {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #0d0d0d;
+    margin-bottom: 2px;
+}
+.home-page-wrapper .hot__deal__sticker h5 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #0d0d0d;
+    margin: 0;
+}
+.home-page-wrapper .categories__deal__countdown {
+    gap: 14px;
+}
+.home-page-wrapper .categories__deal__countdown > span {
+    color: var(--gold-primary, #c9a96e);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0;
+    display: block;
+}
+.home-page-wrapper .categories__deal__countdown h2 {
+    color: #fff;
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 28px;
+    line-height: 1.25;
+    margin-bottom: 4px;
+}
+.home-page-wrapper .categories__deal__countdown .primary-btn span {
+    color: #0d0d0d;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    margin-bottom: 0;
+    display: inline;
+}
+.home-page-wrapper .categories__deal__countdown .categories__deal__countdown__timer {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 6px 0 10px;
+    margin-left: 0;
+    overflow: visible;
+}
+.home-page-wrapper .categories__deal__countdown .categories__deal__countdown__timer .cd-item {
+    width: 100%;
+    float: none;
+    margin-bottom: 0;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201,169,110,0.32);
+    border-radius: 12px;
+    padding: 14px 8px;
+    text-align: center;
+}
+.home-page-wrapper .categories__deal__countdown .categories__deal__countdown__timer .cd-item::after {
+    display: none;
+    content: none;
+}
+.home-page-wrapper .categories__deal__countdown .categories__deal__countdown__timer .cd-item span {
+    color: var(--gold-light, #e8c98a);
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 4px;
+    display: block;
+    letter-spacing: 0;
+}
+.home-page-wrapper .categories__deal__countdown .categories__deal__countdown__timer .cd-item p {
+    color: var(--text-muted, #9a918a);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 0;
+}
+
+/* ── Community / Instagram Showcase ────────────────── */
+.home-page-wrapper .instagram.spad {
+    padding: 84px 0;
+}
+.home-page-wrapper .instagram__pic {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    border-radius: 18px;
+    overflow: visible;
+}
+.home-page-wrapper .instagram__pic__item {
+    position: relative;
     width: 100%;
     height: auto;
-    max-width: 440px;  
-    max-height: 440px; 
+    float: none;
+    aspect-ratio: 1;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.07);
+    background-size: cover;
+    background-position: center;
+    transition: transform 0.35s ease, border-color 0.35s ease;
 }
-.item__pic1 {
-    width: 100%;
-    height: 440px;
-    max-width: 440px; 
+.home-page-wrapper .instagram__pic__item::after {
+    content: '\f16d';
+    font-family: 'Font Awesome 6 Brands';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: #fff;
+    background: rgba(13,13,13,0.48);
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    transition: opacity 0.28s ease;
+}
+.home-page-wrapper .instagram__pic__item:hover {
+    transform: translateY(-4px);
+    border-color: rgba(201,169,110,0.5);
+}
+.home-page-wrapper .instagram__pic__item:hover::after {
+    opacity: 1;
+}
+.home-page-wrapper .instagram__text {
+    padding: 20px 10px 20px 30px;
+}
+.home-page-wrapper .instagram__text h2 {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: clamp(32px, 3.6vw, 44px);
+    color: #fff;
+    margin-bottom: 14px;
+}
+.home-page-wrapper .instagram__text p {
+    font-size: 15px;
+    line-height: 1.75;
+    margin-bottom: 20px;
+}
+.home-page-wrapper .instagram__text h3 {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 26px;
+    color: var(--gold-primary, #c9a96e);
+    font-style: italic;
+    margin-bottom: 24px;
+}
+
+/* ── Responsive Adjustments ────────────────────────── */
+@media (max-width: 991px) {
+    .luxury-promise-bar {
+        margin-top: 24px;
+    }
+    .luxury-promise-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .luxury-promise-item {
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .deal-spotlight-card {
+        padding: 34px 24px;
+        text-align: center;
+    }
+    .home-page-wrapper .categories__deal__countdown {
+        align-items: center;
+    }
+    .home-page-wrapper .categories__deal__countdown .categories__deal__countdown__timer {
+        width: 100%;
+        max-width: 380px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .home-page-wrapper .instagram__text {
+        padding: 32px 0 0;
+    }
+}
+@media (max-width: 767px) {
+    .home-page-wrapper .hero__items {
+        min-height: 520px;
+        height: auto;
+        padding: 72px 0;
+    }
+}
+@media (max-width: 575px) {
+    .luxury-promise-grid {
+        grid-template-columns: 1fr;
+    }
+    .luxury-promise-item {
+        border-right: none;
+    }
+    .home-page-wrapper .hero__slider .owl-nav {
+        display: none;
+    }
+    .home-page-wrapper .banner__item__pic img {
+        height: 300px;
+    }
 }
 </style>
 
-
+<div class="home-page-wrapper">
+    <!-- Hero Slider -->
     <section class="hero">
         <div class="hero__slider owl-carousel">
-            <div class="hero__items set-bg" data-setbg="img/hero/hero-12.jpg">
+            <div class="hero__items set-bg" data-setbg="img/hero/hero-12.jpg" style="background-image: url('img/hero/hero-12.jpg');">
                 <div class="container">
                     <div class="row">
-                        <div class="col-xl-5 col-lg-7 col-md-8">
+                        <div class="col-xl-7 col-lg-8 col-md-10">
                             <div class="hero__text">
-                                <h6 style="color: azure;">Summer Collection</h6>
-                                <h2>MAKEUP YOUR</h2>
-                               
-                                <h2>STORY! </h2>
-                                <p>A specialist label creating luxury essentials.<br> Ethically crafted 
-                                commitment exceptional quality.</p>
-                                <a href="/shop" class="primary-btn">Shop now <span class="arrow_right"></span></a>
+                                <h6><i class="fas fa-gem"></i>Haute Beauté Collection</h6>
+                                <h2>MAKEUP YOUR <br><span>STORY</span></h2>
+                                <p>A specialist atelier creating bespoke luxury beauty essentials. Ethically crafted with obsessive commitment to exceptional quality.</p>
+                                <div class="hero-cta-group">
+                                    <a href="/shop" class="primary-btn"><span>Explore Collection</span> <i class="fas fa-arrow-right" style="position:relative;z-index:1;"></i></a>
+                                    <a href="#best-sellers" class="hero-secondary-btn">Best Sellers</a>
+                                </div>
                                 <div class="hero__social">
-                                    <a href="#"><i class="fa fa-facebook"></i></a>
-                                    <a href="#"><i class="fa fa-twitter"></i></a>
-                                    <a href="#"><i class="fa fa-pinterest"></i></a>
-                                    <a href="#"><i class="fa fa-instagram"></i></a>
+                                    <span class="hero-social-label">Follow</span>
+                                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                                    <a href="#" aria-label="Pinterest"><i class="fab fa-pinterest-p"></i></a>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="hero__items set-bg" data-setbg="https://static.vecteezy.com/system/resources/thumbnails/038/199/438/small_2x/ai-generated-versatile-makeup-palette-generate-ai-photo.jpg">
+            <div class="hero__items set-bg" data-setbg="https://static.vecteezy.com/system/resources/thumbnails/038/199/438/small_2x/ai-generated-versatile-makeup-palette-generate-ai-photo.jpg" style="background-image: url('https://static.vecteezy.com/system/resources/thumbnails/038/199/438/small_2x/ai-generated-versatile-makeup-palette-generate-ai-photo.jpg');">
                 <div class="container">
                     <div class="row">
-                        <div class="col-xl-5 col-lg-7 col-md-8">
+                        <div class="col-xl-7 col-lg-8 col-md-10">
                             <div class="hero__text">
-                                <h6 style="color: azure;">Summer Collection</h6>
-                                <h2>MAKEUP YOUR</h2>
-                               
-                                <h2>STORY! </h2>
-                                <p>A specialist label creating luxury essentials.<br> Ethically crafted 
-                                commitment exceptional quality.</p>
-                                <a href="/shop" class="primary-btn">Shop now <span class="arrow_right"></span></a>
+                                <h6><i class="fas fa-star"></i>Pure Radiance</h6>
+                                <h2>UNVEIL YOUR <br><span>LUMINESCENCE</span></h2>
+                                <p>Silky textures, pigment-rich palettes, and weightless hydration formulated for timeless elegance.</p>
+                                <div class="hero-cta-group">
+                                    <a href="/shop" class="primary-btn"><span>Shop Now</span> <i class="fas fa-arrow-right" style="position:relative;z-index:1;"></i></a>
+                                    <a href="#deal-spotlight" class="hero-secondary-btn">Featured Deal</a>
+                                </div>
                                 <div class="hero__social">
-                                    <a href="#"><i class="fa fa-facebook"></i></a>
-                                    <a href="#"><i class="fa fa-twitter"></i></a>
-                                    <a href="#"><i class="fa fa-pinterest"></i></a>
-                                    <a href="#"><i class="fa fa-instagram"></i></a>
+                                    <span class="hero-social-label">Follow</span>
+                                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                                    <a href="#" aria-label="Pinterest"><i class="fab fa-pinterest-p"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -65,181 +977,253 @@
         </div>
     </section>
 
+    <!-- Luxury Promise Strip -->
+    <div class="luxury-promise-bar">
+        <div class="container">
+            <div class="luxury-promise-grid">
+                <div class="luxury-promise-item">
+                    <div class="luxury-promise-icon"><i class="fas fa-leaf"></i></div>
+                    <div>
+                        <h6>Ethically Crafted</h6>
+                        <span>100% cruelty-free luxury</span>
+                    </div>
+                </div>
+                <div class="luxury-promise-item">
+                    <div class="luxury-promise-icon"><i class="fas fa-shipping-fast"></i></div>
+                    <div>
+                        <h6>Complimentary Shipping</h6>
+                        <span>On orders above ₹999</span>
+                    </div>
+                </div>
+                <div class="luxury-promise-item">
+                    <div class="luxury-promise-icon"><i class="fas fa-shield-alt"></i></div>
+                    <div>
+                        <h6>Authentic Atelier</h6>
+                        <span>Dermatologist tested formulas</span>
+                    </div>
+                </div>
+                <div class="luxury-promise-item">
+                    <div class="luxury-promise-icon"><i class="fas fa-undo-alt"></i></div>
+                    <div>
+                        <h6>30-Day Returns</h6>
+                        <span>Seamless exchange promise</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Luxury Editorial Banners -->
     <section class="banner spad">
         <div class="container">
+            <div class="home-section-head">
+                <div>
+                    <div class="home-section-eyebrow">The Atelier Edits</div>
+                    <h2 class="home-section-title">Signature <span>Collections</span></h2>
+                </div>
+                <a href="/shop" class="home-view-all">View All <i class="fas fa-arrow-right"></i></a>
+            </div>
             <div class="row">
-                <div class="col-lg-7 offset-lg-4">
+                <div class="col-lg-7 col-md-6 mb-4">
                     <div class="banner__item">
+                        <span class="banner-tag-pill">Parfumerie</span>
                         <div class="banner__item__pic">
-                            <img src="https://cdn.pixabay.com/photo/2023/06/01/06/21/perfume-8032808_640.jpg" alt="" class="item__pic">
+                            <img src="https://cdn.pixabay.com/photo/2023/06/01/06/21/perfume-8032808_640.jpg" alt="Luxury Perfumes">
                         </div>
                         <div class="banner__item__text">
-                            <h2>Perfume <br> Collections <br>2030</h2>
-                            <a href="/shop">Shop now</a>
+                            <h2>Haute Parfumerie &amp; <br>Signature Scents</h2>
+                            <a href="/shop">Discover Fragrances <i class="fas fa-arrow-right"></i></a>
                         </div>
+                    </div>
+                </div>
+                <div class="col-lg-5 col-md-6 mb-4">
+                    <div class="banner__item">
+                        <span class="banner-tag-pill">Lip Couture</span>
+                        <div class="banner__item__pic">
+                            <img src="img/banner/lip.avif" alt="Velvet Lipsticks">
+                        </div>
+                        <div class="banner__item__text">
+                            <h2>Artisanal Velvet <br>Lip Couture</h2>
+                            <a href="/shop">Shop Lipsticks <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-12">
+                    <div class="banner__item banner__item--wide">
+                        <span class="banner-tag-pill">Skincare Rituals</span>
+                        <div class="banner__item__pic">
+                            <img src="https://thumbnails.yayimages.com/1600/11/4f9/114f98d6.jpg" alt="Timeless Radiance">
+                        </div>
+                        <div class="banner__item__text">
+                            <h2>Timeless Radiance &amp; Nourishing Skincare</h2>
+                            <a href="/shop">Explore Skincare <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Best Sellers Product Showcase -->
+    <section class="product spad" id="best-sellers">
+        <div class="container">
+            <div class="home-section-head">
+                <div>
+                    <div class="home-section-eyebrow">Most Coveted</div>
+                    <h2 class="home-section-title">Curated <span>Best Sellers</span></h2>
+                    <p class="home-section-subtitle">Handpicked beauty icons crafted for rich pigment, luminous wear, and effortless grace.</p>
+                </div>
+                <a href="/shop" class="home-view-all">Explore Shop <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="row product__filter">
+                <% if (typeof products !== 'undefined' && products && products.length > 0) { %>
+                    <% products.forEach(product => { %>
+                        <% const hasDiscount = product.salePrice < product.regularPrice; %>
+                        <% const discountPct = hasDiscount ? Math.round(((product.regularPrice - product.salePrice) / product.regularPrice) * 100) : 0; %>
+                        <% const imgUrl = product.productImage && product.productImage[0] ? '/uploads/re-image/' + product.productImage[0] : 'default-image.jpg'; %>
+                        <% const safeProductName = product.productName ? product.productName.replace(/'/g, `\\'`) : ''; %>
+                        <div class="col-lg-3 col-md-6 col-sm-6 mb-4 mix new-arrivals">
+                            <div class="product__item">
+                                <div class="product__item__pic set-bg" 
+                                     data-setbg="<%= imgUrl %>"
+                                     style="background-image: url('<%= imgUrl %>');">
+                                    <a href="/shop-details/<%= product._id %>" class="product-card-link-overlay" aria-label="<%= product.productName %>"></a>
+                                    <% if (hasDiscount && discountPct > 0) { %>
+                                        <span class="product-card-badge product-card-badge--discount">-<%= discountPct %>%</span>
+                                    <% } else if (product.isNew) { %>
+                                        <span class="product-card-badge">New</span>
+                                    <% } %>
+                                    <div class="product-card-actions">
+                                        <a href="/shop-details/<%= product._id %>" class="product-action-btn" title="Quick View">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                                <div class="product__item__text">
+                                    <div>
+                                        <% if (product.category && product.category.name) { %>
+                                            <div class="product-card-kicker"><%= product.category.name %></div>
+                                        <% } %>
+                                        <a href="/shop-details/<%= product._id %>">
+                                            <h6 title="<%= product.productName %>"><%= product.productName %></h6>
+                                        </a>
+                                    </div>
+                                    <div>
+                                        <div class="product-price-row">
+                                            <% if (hasDiscount) { %>
+                                                <span class="product-price-current">₹<%= product.salePrice %></span>
+                                                <span class="product-price-old">₹<%= product.regularPrice %></span>
+                                            <% } else { %>
+                                                <span class="product-price-current">₹<%= product.regularPrice %></span>
+                                            <% } %>
+                                        </div>
+
+                                        <button class="btn-add-cart-card" 
+                                            onclick="addToCart('<%= product._id %>', '<%= safeProductName %>', '<%= product.salePrice %>')">
+                                            <i class="fas fa-shopping-bag"></i> Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                <% } else { %>
+                    <div class="col-12">
+                        <div class="home-empty-products">
+                            <p style="margin-bottom:16px;">New luxury arrivals are being curated.</p>
+                            <a href="/shop" class="primary-btn"><span>Browse All Products</span></a>
+                        </div>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </section>
+
+    <!-- Deal Of The Week -->
+    <section class="categories spad" id="deal-spotlight">
+        <div class="container">
+            <div class="deal-spotlight-card">
+                <div class="row align-items-center">
+                    <div class="col-lg-4 mb-4 mb-lg-0">
+                        <div class="categories__text">
+                            <div class="home-section-eyebrow">Limited Edition</div>
+                            <h2>Glow Up <br /> <span>Bold Lips</span> <br /> Flawless Radiance</h2>
+                            <p>Elevate your evening ritual with our velvety blush essential — weightless colour with luminous satin finish.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-center mb-4 mb-lg-0">
+                        <div class="categories__hot__deal">
+                            <div class="deal-image-halo">
+                                <img src="img/product.png" alt="Deal of the week">
+                            </div>
+                            <div class="hot__deal__sticker">
+                                <span>Special Offer</span>
+                                <h5>₹29.99</h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="categories__deal__countdown">
+                            <span>Curated Spotlight</span>
+                            <h2>Silky Smooth Blush Pink</h2>
+
+                            <div class="categories__deal__countdown__timer" id="countdown">
+                                <div class="cd-item">
+                                    <span>3</span>
+                                    <p>Days</p>
+                                </div>
+                                <div class="cd-item">
+                                    <span>1</span>
+                                    <p>Hours</p>
+                                </div>
+                                <div class="cd-item">
+                                    <span>50</span>
+                                    <p>Mins</p>
+                                </div>
+                                <div class="cd-item">
+                                    <span>18</span>
+                                    <p>Secs</p>
+                                </div>
+                            </div>
+                            <div>
+                                <a href="/shop" class="primary-btn"><span>Shop The Deal</span> <i class="fas fa-arrow-right" style="position:relative;z-index:1;"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Instagram Showcase -->
+    <section class="instagram spad">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-7">
+                    <div class="instagram__pic">
+                        <div class="instagram__pic__item set-bg" data-setbg="img/instagram/instagram-1.jpg" style="background-image: url('img/instagram/instagram-1.jpg');"></div>
+                        <div class="instagram__pic__item set-bg" data-setbg="img/instagram/instagram-2.jpg" style="background-image: url('img/instagram/instagram-2.jpg');"></div>
+                        <div class="instagram__pic__item set-bg" data-setbg="img/instagram/instagram-3.jpg" style="background-image: url('img/instagram/instagram-3.jpg');"></div>
+                        <div class="instagram__pic__item set-bg" data-setbg="img/instagram/instagram-4.jpg" style="background-image: url('img/instagram/instagram-4.jpg');"></div>
+                        <div class="instagram__pic__item set-bg" data-setbg="img/instagram/instagram-5.jpg" style="background-image: url('img/instagram/instagram-5.jpg');"></div>
+                        <div class="instagram__pic__item set-bg" data-setbg="img/instagram/instagram-6.jpg" style="background-image: url('img/instagram/instagram-6.jpg');"></div>
                     </div>
                 </div>
                 <div class="col-lg-5">
-                    <div class="banner__item banner__item--middle">
-                        <div class="banner__item__pic">
-                            <img src="img/banner/lip.avif" alt=""  class="item__pic">
-                        </div>
-                        <div class="banner__item__text">
-                            <a href="/shop">Shop now</a>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-7">
-                    <div class="banner__item banner__item--last">
-                        <div class="banner__item__pic">
-                            <img src="https://thumbnails.yayimages.com/1600/11/4f9/114f98d6.jpg" alt=""  class="item__pic1">
-                        </div>
-                        <div class="banner__item__text">
-                            <h2>2030</h2>
-                            <a href="/shop">Shop now</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="product spad">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <ul class="filter__controls">
-                        <li class="active" data-filter="*">Best Sellers</li>
-                        
-                    </ul>
-                </div>
-            </div>
-            <div class="row product__filter">
-                
-                <% products.forEach(product => { %>
-                    <div class="col-lg-3 col-md-6 col-sm-6 mix new-arrivals">
-                        <a href="/shop-details/<%= product._id %>">
-                        <div class="product__item">
-                            <div class="product__item__pic set-bg" 
-                                 data-setbg="<%= product.productImage && product.productImage[0] ? '/uploads/re-image/' + product.productImage[0] : 'default-image.jpg' %>">
-                                <% if (product.isNew) { %>
-                                    <span class="label">New</span>
-                                <% } %>
-                                <ul class="product__hover">
-                                    <li>
-                                        <a href="/productDetails?id=<%= product._id %>">
-                                            <img src="<%= product.productImage && product.productImage[0] ? '/uploads/re-image/' + product.productImage[0] : 'default-image.jpg' %>" 
-                                                 alt="<%= product.productName %>">
-                                        </a>
-                                    </li>
-                                    <li><a href="#"><img src="img/icon/compare.png" alt=""> <span>Compare</span></a></li>
-                                    <li><a href="#"><img src="img/icon/search.png" alt=""></a></li>
-                                </ul>
-                            </div>
-                            <div class="product__item__text">
-                                <h6><%= product.productName %></h6>
-                                <a>
-                                    <button class="add-to-cart-btn" 
-                                        onclick="addToCart('<%= product._id %>', '<%= product.productName %>', '<%= product.salePrice %>')" 
-                                        style="all: unset; color: black; cursor: pointer;">
-                                        +Add to Cart
-                                    </button>
-
-                                  </a>
-                                  
-                                <div>
-                                    <% if (product.salePrice < product.regularPrice) { %>
-                                        <h5><del>₹<%= product.regularPrice %></del> ₹<%= product.salePrice %></h5>
-                                    <% } else { %>
-                                        <h5>₹<%= product.regularPrice %></h5>
-                                    <% } %>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-                    </div>
-                <% }); %>
-            </div>
-       
-        </div>
-    </section>
-
-    <section class="categories spad">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-3">
-                    <div class="categories__text">
-                        <h2>Glow Up <br /> <span>Bold Lips</span> <br /> Flawless Skin</h2>
-
-                    </div>
-                </div>
-                <div class="col-lg-4">
-                    <div class="categories__hot__deal">
-                        <img src="img/product.png" alt="">
-                        <div class="hot__deal__sticker">
-                            <span>Sale Of</span>
-                            <h5>₹29.99</h5>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-4 offset-lg-1">
-                    <div class="categories__deal__countdown">
-                        <span>Deal Of The Week</span>
-                        <h2>Silky Smooth Blush Pink</h2>
-
-                        <div class="categories__deal__countdown__timer" id="countdown">
-                            <div class="cd-item">
-                                <span>3</span>
-                                <p>Days</p>
-                            </div>
-                            <div class="cd-item">
-                                <span>1</span>
-                                <p>Hours</p>
-                            </div>
-                            <div class="cd-item">
-                                <span>50</span>
-                                <p>Minutes</p>
-                            </div>
-                            <div class="cd-item">
-                                <span>18</span>
-                                <p>Seconds</p>
-                            </div>
-                        </div>
-                        <a href="/shop" class="primary-btn">Shop now</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    
-    <section class="instagram spad">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-8">
-                    <div class="instagram__pic">
-                        <div class="instagram__pic__item set-bg" data-setbg="img/instagram/instagram-1.jpg"></div>
-                        <div class="instagram__pic__item set-bg" data-setbg="img/instagram/instagram-2.jpg"></div>
-                        <div class="instagram__pic__item set-bg" data-setbg="img/instagram/instagram-3.jpg"></div>
-                        <div class="instagram__pic__item set-bg" data-setbg="img/instagram/instagram-4.jpg"></div>
-                        <div class="instagram__pic__item set-bg" data-setbg="img/instagram/instagram-5.jpg"></div>
-                        <div class="instagram__pic__item set-bg" data-setbg="img/instagram/instagram-6.jpg"></div>
-                    </div>
-                </div>
-                <div class="col-lg-4">
                     <div class="instagram__text">
-                        <h2>Instagram</h2>
-                        <p>Discover the perfect shades and textures to enhance your beauty effortlessly every day.</p>
-                        <h3>#Regalia</h3>
+                        <div class="home-section-eyebrow">@regalia.luxury</div>
+                        <h2>Beauty Collective</h2>
+                        <p>Discover inspired shade combinations, editorial looks, and everyday elegance shared by our global beauty community.</p>
+                        <h3>#RegaliaLuxury</h3>
+                        <a href="/shop" class="home-view-all">Shop Community Looks <i class="fas fa-arrow-right"></i></a>
                     </div>
                 </div>
             </div>
         </div>
     </section>
-    
-    <section class="latest spad">
-        
-    </section>
-    <%-include("../../views/partials/user/footer")%>
+</div>
+<%-include("../../views/partials/user/footer")%>
+
 
     <script>
         async function addToCart(productId, productName, salePrice) {
@@ -252,7 +1236,12 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ productId, quantity })
                 });
-    
+
+                if (response.redirected) {
+                    window.location.href = response.url;
+                    return;
+                }
+
                 if (response.ok) {
                     Swal.fire({
                         title: 'Product Added to Cart!',
@@ -286,4 +1275,3 @@
             }
         }
     </script>
-    

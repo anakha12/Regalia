@@ -1,11 +1,22 @@
 
+const mongoose=require('mongoose');
 const User=require('../../models/userSchema');
 const Wallet=require('../../models/walletSchema');
 const Category=require('../../models/categorySchema');
-const Product=require('../../models/productSchema')
+const Product=require('../../models/productSchema');
+const Wishlist=require('../../models/wishlistSchema');
 const env= require('dotenv').config();
 const nodemailer= require('nodemailer');
-const bcrypt= require('bcrypt')
+const bcrypt= require('bcrypt');
+
+async function getWishlistProductIds(user) {
+    if (!user) return [];
+    const userId = user._id || user;
+    const wishlist = await Wishlist.findOne({ userId }).select('products.productId').lean();
+    return wishlist && wishlist.products
+        ? wishlist.products.map(item => item.productId.toString())
+        : [];
+}
 
 
 const pageNotFound= async(req,res)=>{
@@ -27,7 +38,7 @@ const loadHome = async (req, res) => {
                 category:{$in:categories.map(category=>category._id)},
                 quantity:{$gt:0}
             }
-        ).sort({ createdOn: -1 }).limit(4);
+        ).populate('category', 'name').sort({ createdOn: -1 }).limit(4);
 
         const userData = user ? await User.findOne({ _id: user._id }) : null;
         res.render('home', { user: userData ,products:productData});
@@ -37,63 +48,103 @@ const loadHome = async (req, res) => {
     }
 };
 
+async function renderShopPage(req, res) {
+    const sessionUser = req.session.user;
+    const userData = sessionUser ? await User.findOne({ _id: sessionUser._id || sessionUser }) : null;
+    const categories = await Category.find({ isListed: true });
+
+    const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
+    const sortOption = typeof req.query.sort === 'string' ? req.query.sort.trim() : '';
+    const searchQuery = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+
+    const rawMin = req.query.minPrice;
+    const rawMax = req.query.maxPrice;
+    const parsedMin = rawMin !== undefined && rawMin !== '' ? parseFloat(rawMin) : NaN;
+    const parsedMax = rawMax !== undefined && rawMax !== '' ? parseFloat(rawMax) : NaN;
+
+    const requestedPage = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const pageLimit = Math.min(48, Math.max(1, parseInt(req.query.limit, 10) || 9));
+
+    const filter = { isBlocked: false };
+
+    if (category) {
+        const isValidListedCategory =
+            mongoose.Types.ObjectId.isValid(category) &&
+            categories.some(cat => cat._id.toString() === category);
+
+        if (!isValidListedCategory) {
+            return res.render('notfound', { user: userData });
+        }
+        filter.category = category;
+    } else {
+        filter.category = { $in: categories.map(cat => cat._id) };
+    }
+
+    if (!Number.isNaN(parsedMin) || !Number.isNaN(parsedMax)) {
+        filter.salePrice = {};
+        if (!Number.isNaN(parsedMin)) filter.salePrice.$gte = parsedMin;
+        if (!Number.isNaN(parsedMax)) filter.salePrice.$lte = parsedMax;
+    }
+
+    if (searchQuery) {
+        const escapedQuery = searchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        filter.productName = { $regex: escapedQuery, $options: 'i' };
+    }
+
+    let sortQuery = { createdAt: -1 };
+    switch (sortOption) {
+        case 'priceLowHigh':
+            sortQuery = { salePrice: 1, createdAt: -1 };
+            break;
+        case 'priceHighLow':
+            sortQuery = { salePrice: -1, createdAt: -1 };
+            break;
+        case 'newArrivals':
+            sortQuery = { createdAt: -1 };
+            break;
+        case 'aToZ':
+            sortQuery = { productName: 1 };
+            break;
+        case 'zToA':
+            sortQuery = { productName: -1 };
+            break;
+        default:
+            sortQuery = { createdAt: -1 };
+    }
+
+    const totalProducts = await Product.countDocuments(filter);
+    const totalPages = Math.max(1, Math.ceil(totalProducts / pageLimit));
+    const currentPage = Math.min(requestedPage, totalPages);
+    const skip = (currentPage - 1) * pageLimit;
+
+    const products = await Product.find(filter)
+        .populate('category', 'name')
+        .collation({ locale: 'en', strength: 1 })
+        .sort(sortQuery)
+        .skip(skip)
+        .limit(pageLimit);
+
+    const wishlistProductIds = await getWishlistProductIds(userData);
+
+    return res.render('shop', {
+        user: userData,
+        categories,
+        products,
+        selectedCategory: category,
+        minPrice: !Number.isNaN(parsedMin) ? String(parsedMin) : '',
+        maxPrice: !Number.isNaN(parsedMax) ? String(parsedMax) : '',
+        searchQuery,
+        sort: sortOption,
+        currentPage,
+        totalPages,
+        totalProducts,
+        wishlistProductIds,
+    });
+}
+
 const loadShop = async (req, res) => {
     try {
-        const user = req.session.user;
-        const categories = await Category.find({ isListed: true });
-       
-        const sortOption = req.query.sort;
-        const { page = 1, limit = 9 } = req.query;
-        const currentPage = parseInt(page);
-        const pageLimit = parseInt(limit);
-        const skip = (currentPage - 1) * pageLimit;
-
-        const productQuery = {
-            isBlocked: false,
-            category: { $in: categories.map(category => category._id) },
-        };
-
-        let sortQuery = {};
-        switch (sortOption) {
-            case 'priceLowHigh':
-                sortQuery = { salePrice: 1 };
-                break;
-            case 'priceHighLow':
-                sortQuery = { salePrice: -1 };
-                break;
-            case 'newArrivals':
-                sortQuery = { createdAt: -1 }; 
-                break;
-            case 'aToZ':
-                sortQuery = { productName: 1 };
-                break;
-            case 'zToA':
-                sortQuery = { productName: -1 };
-                break;
-            default:
-                sortQuery = { createdOn: -1 }; 
-        }
-
-        const totalProducts = await Product.countDocuments(productQuery);
-        const productData = await Product.find(productQuery)
-            .collation({ locale: 'en', strength: 1 }) 
-            .sort(sortQuery)
-            .skip(skip)
-            .limit(pageLimit);
-
-        const totalPages = Math.ceil(totalProducts / pageLimit);
-
-        const userData = user ? await User.findOne({ _id: user._id }) : null;
-
-        res.render('shop', {
-            user: userData,
-            categories,
-            products: productData,
-            selectedCategory: "",
-            currentPage,
-            totalPages,
-            sort: sortOption, 
-        });
+        return await renderShopPage(req, res);
     } catch (error) {
         console.log('Shop page not found', error);
         res.status(500).send('Server error');
@@ -123,9 +174,10 @@ const loadShopDetails = async (req, res) => {
 
         const categories = await Category.find({ isListed: true });
 
-        const user = req.session.user ? await User.findOne({ _id: req.session.user._id }) : null;
+        const user = req.session.user ? await User.findOne({ _id: req.session.user._id || req.session.user }) : null;
+        const wishlistProductIds = await getWishlistProductIds(user);
 
-        res.render('shop-details', { user, categories, product, relatedProducts });
+        res.render('shop-details', { user, categories, product, relatedProducts, wishlistProductIds });
 
     } catch (error) {
         console.error('Error loading product details', error);
@@ -136,49 +188,7 @@ const loadShopDetails = async (req, res) => {
 
 const shop = async (req, res) => {
     try {
-        const { category, minPrice, maxPrice, page = 1, limit = 9 } = req.query;
-       
-
-        const currentPage = parseInt(page);
-        const pageLimit = parseInt(limit);
-        const skip = (currentPage - 1) * pageLimit;
-
-        let filter = {};
-        if (category) {
-            const validCategory = await Category.findOne({ _id: category, isListed: true });
-            if (!validCategory) {
-                return res.render('notfound',{ user: userData})
-            }
-            filter.category = category;
-        }
-        
-        if (minPrice || maxPrice) {
-            filter.salePrice = {};
-            if (minPrice) filter.salePrice.$gte = parseFloat(minPrice);
-            if (maxPrice) filter.salePrice.$lte = parseFloat(maxPrice);
-        }
-
-        const categories = await Category.find({ isListed: true });
-
-        const totalProducts = await Product.countDocuments(filter);
-
-        const products = await Product.find(filter)
-            .collation({ locale: 'en', strength: 2 })
-            .skip(skip)
-            .limit(pageLimit);
-
-        const totalPages = Math.ceil(totalProducts / pageLimit);
-
-        const user = req.session.user || null;
-
-        res.render('shop', {
-            categories,
-            products,
-            user,
-            sort: null,
-            totalPages,
-            currentPage,
-        });
+        return await renderShopPage(req, res);
     } catch (error) {
         console.error("Error fetching products:", error);
         res.status(500).send("An error occurred while loading the shop.");
@@ -186,20 +196,8 @@ const shop = async (req, res) => {
 };
 
 const searchProducts = async (req, res) => {
-    const searchQuery = req.query.q || ""; 
-   
-
     try {
-        
-        const products = await Product.find({
-            productName: { $regex: searchQuery, $options: "i" }
-        });
-
-        
-        const categories = await Category.find(); 
-
-        
-        res.render('shop', { products, categories });
+        return await renderShopPage(req, res);
     } catch (error) {
         console.error("Error fetching products:", error);
         res.status(500).send("An error occurred while fetching products.");
@@ -293,6 +291,7 @@ const signup=async(req,res)=>{
         }
 
         const otp= generateOtp();
+        console.log("otp",otp)
         const emailSent=await sendVerificationEmail(email,otp);
 
         if(!emailSent){
@@ -454,9 +453,15 @@ const login=async(req,res)=>{
 
         req.session.user = {
             _id: findUser._id,
+            name: findUser.name,
             email: findUser.email,
         };
-        res.redirect('/')
+        req.session.save((err) => {
+            if (err) {
+                console.error("Session save error", err);
+            }
+            res.redirect('/');
+        });
     } catch (error) {
         console.error("Login error",error);
         res.render('login',{message:"login failed please try again later"});

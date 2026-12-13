@@ -72,6 +72,7 @@ router.get('/filterShop',userController.shop);
 router.get('/search', userController.searchProducts);
 
 router.post('/addToWishlist',userAuth,wishlistController.addToWishlist);
+router.post('/toggleWishlist',userAuth,wishlistController.toggleWishlist);
 router.get('/wishlist',userAuth,wishlistController.getWishlist);
 router.get('/wishlist/remove/:productId', wishlistController.removeFromWishlist);
 
@@ -95,9 +96,10 @@ router.get('/auth/google/callback',
             email: req.user.email,
             googleId: req.user.googleId  
         };
-       
 
-        res.redirect('/');
+        req.session.save(() => {
+            res.redirect('/');
+        });
     }
 );
 

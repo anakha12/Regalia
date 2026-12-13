@@ -3,192 +3,140 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Animated Login Page</title>
-    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600&display=swap" rel="stylesheet">
-
+    <title>Login — Regalia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Arial', sans-serif;
+        * { margin:0; padding:0; box-sizing:border-box; }
+        :root {
+            --bg: #0d0d0d; --bg-card: #1a1a1a; --gold: #c9a96e;
+            --gold-light: #e8c98a; --text: #f5f0eb; --text-muted: #6b6460;
+            --border: rgba(255,255,255,0.06); --border-gold: rgba(201,169,110,0.4);
         }
-
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            background: linear-gradient(135deg, #71b7e6, #9b59b6);
-            overflow: hidden;
+        body { display:flex; min-height:100vh; font-family:'Inter',sans-serif; background:var(--bg); overflow-x:hidden; }
+        /* Left brand panel */
+        .auth-brand {
+            flex:0 0 48%;
+            background: linear-gradient(150deg, #1a0a2e 0%, #0d0d0d 50%, #1a0d08 100%);
+            display:flex; flex-direction:column; align-items:center; justify-content:center;
+            padding:60px 48px; position:relative; overflow:hidden;
         }
-
-        .login-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-            height: 100%;
+        .auth-brand::before {
+            content:''; position:absolute; top:-30%; left:-30%;
+            width:80%; height:80%;
+            background: radial-gradient(ellipse, rgba(201,169,110,0.12), transparent 70%);
+            border-radius:50%;
         }
-
-        .login-box {
-            background-color: #ffffff;
-            border-radius: 12px;
-            padding: 40px;
-            box-shadow: 0px 15px 30px rgba(0, 0, 0, 0.1);
-            position: relative;
-            overflow: hidden;
-            width: 350px;
-            text-align: center;
-            animation: fadeIn 1s ease-in-out;
+        .auth-brand::after {
+            content:''; position:absolute; bottom:-20%; right:-20%;
+            width:60%; height:60%;
+            background: radial-gradient(ellipse, rgba(124,58,237,0.08), transparent 70%);
+            border-radius:50%;
         }
-
-        .login-box h2 {
-            margin-bottom: 30px;
-            color: #333;
-            font-size: 24px;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 2px;
+        .auth-brand .brand-content { position:relative; z-index:2; text-align:center; }
+        .auth-brand img { height:60px; margin-bottom:40px; }
+        .auth-brand h2 { font-family:'Playfair Display',serif; font-size:36px; color:var(--text); line-height:1.2; margin-bottom:16px; }
+        .auth-brand h2 span { color:var(--gold); font-style:italic; }
+        .auth-brand p { color:rgba(245,240,235,0.5); font-size:14px; line-height:1.7; max-width:280px; }
+        .brand-divider { width:40px; height:1px; background:var(--gold); margin:24px auto; opacity:0.5; }
+        .brand-features { display:flex; flex-direction:column; gap:12px; margin-top:32px; }
+        .brand-feature { display:flex; align-items:center; gap:12px; text-align:left; }
+        .brand-feature i { color:var(--gold); font-size:14px; width:20px; }
+        .brand-feature span { color:rgba(245,240,235,0.55); font-size:13px; }
+        /* Right form panel */
+        .auth-form-panel {
+            flex:1;
+            display:flex; align-items:center; justify-content:center;
+            padding:60px 48px;
+            background: var(--bg);
         }
-
-        .input-box {
-            position: relative;
-            margin-bottom: 30px;
-            width: 100%;
+        .auth-form-wrap { width:100%; max-width:400px; }
+        .auth-form-wrap .eyebrow {
+            font-size:10px; font-weight:700; letter-spacing:0.2em; text-transform:uppercase;
+            color:var(--gold); margin-bottom:10px;
         }
-
-        .input-box input {
-            width: 100%;
-            padding: 10px 0;
-            background: none;
-            border: none;
-            border-bottom: 2px solid #ccc;
-            outline: none;
-            font-size: 16px;
-            color: #333;
-            transition: 0.3s ease;
+        .auth-form-wrap h3 { font-family:'Playfair Display',serif; font-size:32px; color:var(--text); margin-bottom:8px; }
+        .auth-form-wrap p.subtitle { font-size:14px; color:var(--text-muted); margin-bottom:36px; }
+        /* Inputs */
+        .rg-field { margin-bottom:20px; }
+        .rg-field label { display:block; font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px; }
+        .rg-field input {
+            width:100%; padding:13px 16px;
+            background:rgba(255,255,255,0.03); border:1px solid var(--border);
+            border-radius:8px; color:var(--text); font-family:'Inter',sans-serif;
+            font-size:14px; outline:none;
+            transition:border-color 0.2s, background 0.2s;
         }
-
-        .input-box label {
-            position: absolute;
-            top: 50%;
-            left: 0;
-            transform: translateY(-50%);
-            color: #aaa;
-            font-size: 16px;
-            transition: 0.3s ease;
+        .rg-field input:focus { border-color:var(--border-gold); background:rgba(201,169,110,0.04); }
+        .rg-field input::placeholder { color:var(--text-muted); }
+        /* Error */
+        .alert { background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); color:#f87171; padding:10px 14px; border-radius:6px; font-size:13px; margin-bottom:16px; }
+        /* Submit btn */
+        .auth-submit {
+            width:100%; padding:14px;
+            background:linear-gradient(135deg, var(--gold), #a07850);
+            color:var(--bg); font-family:'Inter',sans-serif;
+            font-size:13px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;
+            border:none; border-radius:40px; cursor:pointer;
+            transition:all 0.25s; box-shadow:0 4px 20px rgba(201,169,110,0.3);
+            margin-bottom:14px;
         }
-
-        .input-box input:focus ~ label,
-        .input-box input:valid ~ label {
-            top: -5px;
-            color: #9b59b6;
-            font-size: 12px;
+        .auth-submit:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(201,169,110,0.45); }
+        .auth-google {
+            width:100%; padding:13px;
+            background:rgba(255,255,255,0.04); border:1px solid var(--border);
+            color:var(--text); font-family:'Inter',sans-serif;
+            font-size:13px; font-weight:500;
+            border-radius:40px; cursor:pointer;
+            display:flex; align-items:center; justify-content:center; gap:10px;
+            transition:all 0.2s; margin-bottom:28px;
         }
-
-        .input-box .focus-border {
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: #9b59b6;
-            transition: 0.4s;
-        }
-
-        .input-box input:focus ~ .focus-border {
-            width: 100%;
-        }
-
-        .login-btn {
-            background-color: #9b59b6;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 50px;
-            width: 100%;
-            cursor: pointer;
-            font-size: 16px;
-            transition: 0.3s ease;
-        }
-
-        .login-btn:hover {
-            background-color: #8e44ad;
-            transform: scale(1.05);
-        }
-
-        .google-btn {
-            background-color: #dd4b39;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 50px;
-            width: 100%;
-            cursor: pointer;
-            font-size: 16px;
-            margin-top: 15px;
-            transition: 0.3s ease;
-        }
-
-        .google-btn:hover {
-            background-color: #c23321;
-            transform: scale(1.05);
-        }
-
-        .signup-link {
-            margin-top: 20px;
-            font-size: 14px;
-            color: #777;
-        }
-
-        .signup-link a {
-            color: #9b59b6;
-            text-decoration: none;
-        }
-
-        .signup-link a:hover {
-            text-decoration: underline;
-        }
-        .alert{
-            color: red;
-        }
-        @keyframes fadeIn {
-            0% {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+        .auth-google:hover { border-color:var(--border-gold); background:rgba(201,169,110,0.05); }
+        .auth-google img { width:18px; }
+        .auth-link { text-align:center; font-size:13px; color:var(--text-muted); }
+        .auth-link a { color:var(--gold); font-weight:600; }
+        @media (max-width:768px) { .auth-brand { display:none; } .auth-form-panel { padding:40px 24px; } }
     </style>
 </head>
 <body>
-    <div class="login-container">
-        <div class="login-box">
-            <h2>Login</h2>
-            <!-- Updated form action to point to the login route -->
+    <div class="auth-brand">
+        <div class="brand-content">
+            <img src="/img/logo.png" alt="Regalia">
+            <h2>Welcome to <span>Regalia</span></h2>
+            <div class="brand-divider"></div>
+            <p>Discover luxury beauty products curated for those who appreciate the finest in cosmetics.</p>
+            <div class="brand-features">
+                <div class="brand-feature"><i class="fas fa-star"></i><span>Premium quality products</span></div>
+                <div class="brand-feature"><i class="fas fa-truck"></i><span>Free shipping above ₹999</span></div>
+                <div class="brand-feature"><i class="fas fa-undo"></i><span>30-day hassle-free returns</span></div>
+                <div class="brand-feature"><i class="fas fa-lock"></i><span>Secure checkout</span></div>
+            </div>
+        </div>
+    </div>
+    <div class="auth-form-panel">
+        <div class="auth-form-wrap">
+            <p class="eyebrow">Welcome Back</p>
+            <h3>Sign In</h3>
+            <p class="subtitle">Enter your credentials to access your account</p>
             <form action="/login" method="POST">
-                <div class="input-box">
-                    <input type="text" name="email" required>
-                    <label>Email</label>
-                    <span class="focus-border"></span>
+                <div class="rg-field">
+                    <label>Email Address</label>
+                    <input type="text" name="email" placeholder="you@example.com" required>
                 </div>
-                <div class="input-box">
-                    <input type="password" name="password" required>
+                <div class="rg-field">
                     <label>Password</label>
-                    <span class="focus-border"></span>
+                    <input type="password" name="password" placeholder="••••••••" required>
                 </div>
                 <% if (locals.message && message.length>0) { %>
-                    <div class="alert "><%= message %></div>
+                    <div class="alert"><%= message %></div>
                 <% } %>
-                <button type="submit" class="login-btn">Login</button>
+                <button type="submit" class="auth-submit">Sign In to Regalia</button>
             </form>
-            <!-- Google Sign-in Button links to /auth/google -->
-            <button type="button" class="google-btn" onclick="window.location.href='/auth/google'">Sign in with Google</button>
-            <p class="signup-link">Don't have an account? <a href="/signup">Sign up</a></p>
+            <button type="button" class="auth-google" onclick="window.location.href='/auth/google'">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+                Continue with Google
+            </button>
+            <p class="auth-link">Don't have an account? <a href="/signup">Create one</a></p>
         </div>
     </div>
 </body>

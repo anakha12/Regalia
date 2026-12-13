@@ -4,291 +4,287 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
-<!-- Breadcrumb Section Begin -->
-<section class="breadcrumb-option">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="breadcrumb__text">
-                    <h4>Check Out</h4>
-                    <div class="breadcrumb__links">
-                        <a href="/">Home</a>
-                        <a href="/shop">Shop</a>
-                        <span>Check Out</span>
+<div class="checkout-page-wrapper">
+    <!-- Breadcrumb Section Begin -->
+    <section class="breadcrumb-option">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="breadcrumb__text">
+                        <h4>Checkout</h4>
+                        <div class="breadcrumb__links">
+                            <a href="/">Home</a>
+                            <a href="/shop">Shop</a>
+                            <span>Checkout</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</section>
-<!-- Breadcrumb Section End -->
+    </section>
+    <!-- Breadcrumb Section End -->
 
-<!-- Checkout Section Begin -->
-<section class="checkout spad">
-    <div class="container">
-        <div class="row">
-            <!-- Left Column: Product Details and Address Form -->
-            <div class="col-lg-8 col-md-12" >
-                <h6 class="checkout__title">Your Order</h6>
-                <!-- Product Details Table -->
-                <div class="checkout__order__products">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Product Name</th>
-                                <th>Product Image</th>
-                                <th>Price</th>
-                                 
-                                <th>Quantity</th>
-                                <th>Total After Offer</th>
-                            </tr>
-                        </thead>
-                        
-                        <tbody>
-                            <% if (cartItems.length === 0) { %>
+    <!-- Checkout Section Begin -->
+    <section class="checkout spad">
+        <div class="container">
+            <div class="row">
+                <!-- Left Column: Product Details and Address Form -->
+                <div class="col-lg-8 col-md-12">
+                    <h6 class="checkout__title"><i class="fas fa-shopping-bag" style="color:var(--gold-primary);margin-right:10px;"></i>Review Your Items</h6>
+                    <!-- Product Details Table -->
+                    <div class="checkout__order__products__card">
+                        <table class="checkout-table">
+                            <thead>
                                 <tr>
-                                    <td colspan="6" class="text-center">Your cart is empty.</td>
+                                    <th>Product</th>
+                                    <th>Item</th>
+                                    <th>Price</th>
+                                    <th>Qty</th>
+                                    <th>Total</th>
                                 </tr>
-                            <% } else { %>
-                                <% cartItems.forEach(item => { %>
+                            </thead>
+                            <tbody>
+                                <% if (cartItems.length === 0) { %>
                                     <tr>
-                                        <td><%= item.productId.productName %></td>
-                                        <td><img src="/uploads/product-images/<%= item.productId.productImage && item.productId.productImage.length > 0 ? item.productId.productImage[0] : 'default-image.jpg' %>" alt="<%= item.productId.productName %>" style="width: 100px; height: auto;"></td>
-                                        <td>₹<%= item.productId.regularPrice %></td>
-                                        
-                                        
-                                        
-                                        <td><%= item.quantity %></td>
-                                        <td>₹<%= item.totalPrice.toFixed(2) %></td>
+                                        <td colspan="5" style="text-align:center;padding:36px;color:var(--text-muted);">Your cart is empty.</td>
                                     </tr>
+                                <% } else { %>
+                                    <% cartItems.forEach(item => { %>
+                                        <tr>
+                                            <td style="width:80px;">
+                                                <img src="/uploads/product-images/<%= item.productId.productImage && item.productId.productImage.length > 0 ? item.productId.productImage[0] : 'default-image.jpg' %>" alt="<%= item.productId.productName %>" class="checkout-table product-thumb" style="width:64px;height:64px;border-radius:6px;object-fit:cover;border:1px solid var(--border-subtle);">
+                                            </td>
+                                            <td>
+                                                <span class="product-title" style="color:var(--text-primary);font-weight:600;"><%= item.productId.productName %></span>
+                                            </td>
+                                            <td>
+                                                <span class="product-price">₹<%= item.productId.regularPrice %></span>
+                                            </td>
+                                            <td>
+                                                <span style="display:inline-block;padding:2px 10px;background:rgba(255,255,255,0.06);border-radius:4px;color:var(--text-primary);font-weight:600;"><%= item.quantity %></span>
+                                            </td>
+                                            <td>
+                                                <span class="product-price" style="font-size:16px;">₹<%= item.totalPrice.toFixed(2) %></span>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <input type="hidden" id="cartTotal" value="<%= cartTotal %>">
+                    
+                    <h6 class="checkout__title"><i class="fas fa-map-marker-alt" style="color:var(--gold-primary);margin-right:10px;"></i>Delivery Address</h6>
+                    <input type="hidden" name="userAddresses" id="userAddresses" value="<%= userAddresses && userAddresses.length > 0 ? userAddresses[0] : '' %>">
+
+                    <% if (userAddresses && userAddresses.length > 0) { %>
+                        <form action="/checkout/select-address" method="POST" id="addressSelectForm">
+                            <div class="checkout-address-grid">
+                                <% userAddresses.forEach((address, index) => { %>
+                                    <label class="address-card-label" for="address-<%= index %>">
+                                        <input 
+                                            type="radio" 
+                                            name="selectedAddress" 
+                                            value="<%= address._id %>" 
+                                            id="address-<%= index %>" 
+                                            class="address-radio"
+                                            <% if (index === 0) { %> checked <% } %>>
+                                        <div class="address-card <%= index === 0 ? 'selected' : '' %>">
+                                            <span class="address-badge"><%= address.addressType || 'Home' %></span>
+                                            <div class="address-name"><%= address.name %></div>
+                                            <div class="address-details">
+                                                <% if (address.landMark) { %>Near <%= address.landMark %>,<br><% } %>
+                                                <%= address.city %>, <%= address.state %> - <%= address.pincode %>
+                                            </div>
+                                            <div class="address-phone">
+                                                <i class="fas fa-phone-alt"></i> <%= address.phone %>
+                                                <% if (address.altPhone) { %> / <%= address.altPhone %><% } %>
+                                            </div>
+                                        </div>
+                                    </label>
                                 <% }); %>
-                            <% } %>
-                        </tbody>
-                        
-                    </table>
-                </div>
-                <input type="hidden" id="cartTotal" value="<%= cartTotal %>">
-                <h6 class="checkout__title">Billing Details</h6>
-                <input type="hidden" name="userAddresses" id="userAddresses" value="<%= userAddresses[0] %>">
-                <% if (userAddresses && userAddresses.length > 0) { %>
-                    <p>Your Addresses:</p>
-                    <form action="/checkout/select-address" method="POST" style="display: flex; flex-wrap: wrap; gap: 20px; margin-top: 10px;">
-                        <% userAddresses.forEach((address, index) => { %>
-                            <div style="border: 1px solid #ccc; padding: 15px; border-radius: 5px; width: 250px; position: relative; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); display: flex; flex-direction: column;">
-                                <input 
-                                    type="radio" 
-                                    name="selectedAddress" 
-                                    value="<%= address._id %>" 
-                                    id="address-<%= index %>" 
-                                    <% if (index === 0) { %> checked <% } %>
-                                    style="position: absolute; top: 10px; left: 10px; width: 16px; height: 16px;">
-                                
-                                <label for="address-<%= index %>" style="margin-left: 30px;">
-                                    <strong><%= address.addressType %> Address:</strong><br>
-                                    Name: <%= address.name %><br>
-                                    City: <%= address.city %><br>
-                                    Landmark: <%= address.landMark %><br>
-                                    State: <%= address.state %><br>
-                                    Pincode: <%= address.pincode %><br>
-                                    Phone: <%= address.phone %><br>
-                                    <% if (address.altPhone) { %>
-                                        Alt Phone: <%= address.altPhone %><br>
-                                    <% } %>
-                                </label>
                             </div>
-                        <% }); %>
-                    </form>
-                    <% if (userAddresses.length < 3) { %>
-                        <div style="margin-top: 20px;">
-                            <a href="/addAddressCart">
-                                <button class="btn btn-primary w-70">
-                                    Add Another Address
-                                </button>
+                        </form>
+
+                        <% if (userAddresses.length < 3) { %>
+                            <div style="margin-top: 15px; margin-bottom: 30px;">
+                                <a href="/addAddressCart" class="btn-coupon-action" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;">
+                                    <i class="fas fa-plus"></i> Add Another Address
+                                </a>
+                            </div>
+                        <% } %>
+
+                    <% } else { %>
+                        <div style="background:var(--bg-card);border:1px dashed var(--border-gold);border-radius:var(--radius-md);padding:30px;text-align:center;margin-bottom:30px;">
+                            <p style="color:var(--text-secondary);margin-bottom:16px;">No saved address found. Please add a shipping address to proceed.</p>
+                            <a href="/addAddressCart" class="primary-btn" style="display:inline-block;padding:10px 24px;">
+                                <i class="fas fa-plus"></i> Add Address
                             </a>
                         </div>
                     <% } %>
+                </div>
 
-                <% } else { %>
-                    <p>No saved address. Please add an address below.</p>
-                    <div>
-                        <a href="/addAddressCart">
-                          <button class="btn btn-primary w-70">
-                            Add address
-                          </button>
-                        </a>
-                      </div>
-                <% } %>
+                <!-- Right Column: Cart Summary and Payment -->
+                <div class="col-lg-4 col-md-12">
+                    <div class="checkout__order" style="position: sticky; top: 100px;">
+                        <h4 class="order__title">Order Summary</h4>
+                        
+                        <div class="checkout__order__products">
+                            <span>Item</span>
+                            <span>Total</span>
+                        </div>
+                        <ul class="checkout__total__products">
+                            <% cartItems.forEach(item => { %>
+                                <li>
+                                    <span style="max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><%= item.productId.productName %></span>
+                                    <span>₹<%= item.totalPrice.toFixed(2) %></span>
+                                </li>
+                            <% }); %>
+                        </ul>
 
+                        <ul class="checkout__total__all">
+                            <li>Subtotal <span>₹<%= subtotal.toFixed(2) %></span></li>
+                            <li>Offer Discount <span style="color:var(--success);">- ₹<%= offer.toFixed(2) %></span></li>
+                            <li>Delivery Charge <span id="deliveryCharge">₹<%= deliveryCharge.toFixed(2) %></span></li>
+                            
+                            <% if (coupons) { %>
+                                <li class="coupon-discount">
+                                    <span>Coupon (<%= coupons.couponCode %>)</span>
+                                    <span>- ₹<%= coupons.discount.toFixed(2) %></span>
+                                </li>
+                                <li class="order-grand-total">Total <span id="couponDiscountAmount">₹<%= coupons.discountedPrice.toFixed(2) %></span></li>
+                            <% } else { %>
+                                <li class="coupon-discount" style="display:none;">
+                                    <span>Coupon Discount</span>
+                                    <span>₹0</span>
+                                </li>
+                                <li class="order-grand-total">Total <span>₹<%= cartTotal.toFixed(2) %></span></li>
+                            <% } %>
+                            
+                            <input type="hidden" name="totalCheckoutAmount" id="totalCheckoutAmount" 
+                                   value="<%= coupons ? coupons.discountedPrice : cartTotal %>">
+                        </ul>
+
+                        <!-- Coupon Section -->
+                        <div class="checkout-coupon-section">
+                            <input type="text" id="ExCouponCode" value="<%= coupons?.couponCode %>" class="d-none">
+                            <% if (!coupons) { %>
+                                <div class="checkout-coupon-header">
+                                    <span class="checkout-coupon-label">Promo Code</span>
+                                    <button type="button" id="selectCoupon" class="checkout-coupon-browse" title="View available coupons">
+                                        <i class="fas fa-tag"></i> View Coupons
+                                    </button>
+                                </div>
+                                <div id="couponControls" class="checkout-coupon-box">
+                                    <input type="text" id="couponCode" placeholder="Enter coupon code" class="checkout-coupon-input">
+                                    <button type="button" id="applyCoupon" class="btn-coupon-action btn-coupon-apply">
+                                        Apply
+                                    </button>
+                                </div>
+                            <% } else { %>
+                                <div id="couponControls" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(201,169,110,0.08);border:1px dashed var(--gold-primary);border-radius:var(--radius-sm);padding:10px 14px;">
+                                    <span style="font-size:13px;color:var(--gold-primary);font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                                        <i class="fas fa-check-circle"></i> Applied: <%= coupons.couponCode %>
+                                    </span>
+                                    <button type="button" id="removeCoupon" class="btn-coupon-action btn-coupon-remove">
+                                        Remove
+                                    </button>
+                                </div>
+                            <% } %>
+                        </div>
+
+                        <!-- Payment Methods -->
+                        <div class="payment-methods-title">Select Payment Method</div>
+                        <div class="payment-options-list">
+                            <label class="payment-option-card" for="payment">
+                                <div class="payment-option-info">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                    <span>Cash on Delivery</span>
+                                </div>
+                                <input type="checkbox" id="payment">
+                            </label>
+
+                            <label class="payment-option-card" for="paypal">
+                                <div class="payment-option-info">
+                                    <i class="fas fa-credit-card"></i>
+                                    <span>Razorpay / Cards / UPI</span>
+                                </div>
+                                <input type="checkbox" id="paypal">
+                            </label>
+
+                            <label class="payment-option-card" for="wallet">
+                                <div class="payment-option-info">
+                                    <i class="fas fa-wallet"></i>
+                                    <span>Regalia Wallet</span>
+                                </div>
+                                <input type="checkbox" id="wallet">
+                            </label>
+                        </div>
+
+                        <button id="proceedToPay" class="primary-btn" style="width:100%;justify-content:center;padding:14px;font-size:14px;letter-spacing:1px;">
+                            <span>Place Order</span> <i class="fas fa-arrow-right" style="position:relative;z-index:1;"></i>
+                        </button>
+                    </div>
+                </div>
             </div>
+        </div>
+    </section>
 
-            <!-- Right Column: Cart Summary and Payment -->
-<div class="col-lg-4 col-md-12" style="position: sticky; top: 0; height: 100vh;">
-    <div class="checkout__order">
-        <h4 class="order__title">Your Order Summary</h4>
-        <div class="checkout__order__products">Product <span>Total</span></div>
-        <ul class="checkout__total__products">
-            <% cartItems.forEach(item => { %>
-                <li><%= item.productId.productName %> <span>₹<%= item.totalPrice.toFixed(2) %></span></li>
-            <% }); %>
-        </ul>
-        <ul class="checkout__total__all">
-            <li>Subtotal <span>₹<%= subtotal.toFixed(2) %></span></li>
-            <li>Offer <span>₹<%= offer.toFixed(2) %></span></li>
-            <li>Delivery Charge <span id="deliveryCharge">₹<%= deliveryCharge.toFixed(2) %></span></li>
-            <% if (coupons) { %>
-                <li class="coupon-discount">
-                    Coupon Discount (<%= coupons.couponCode %>)
-                    <span>₹<%= coupons.discount.toFixed(2) %></span>
-                </li>
-                <li >Total <span id="couponDiscountAmount">₹<%= coupons.discountedPrice.toFixed(2) %></span></li>
-            <% } else { %>
-                <li class="coupon-discount">Coupon Discount <span>₹0</span></li>
-                
-
-                <li>Total <span >₹<%= cartTotal.toFixed(2) %></span></li>
-            <% } %>
-
-            <input type="hidden" name="totalCheckoutAmount" id="totalCheckoutAmount" 
-            value="<%= coupons ? coupons.discountedPrice : cartTotal %>">
-     
-            
-        </ul>
-        
-
-       <!-- Coupon Discount -->
-<div class="cart__discount" style="margin: 20px 0; display: flex; align-items: center;">
- 
-
-    <div id="couponControls" style="display: flex; align-items: center; gap: 20px;">
-        <input type="text" id="ExCouponCode" value="<%= coupons?.couponCode %>" class="hidden">
-        <% if (!coupons) { %>
-            <input type="text" id="couponCode" placeholder="Coupon code" style="width: 60%; padding: 8px; border: 1px solid #ddd; margin-right: 10px; ">
-            <button type="button" id="selectCoupon" style="padding: 10px 20px; background: #0f0f0f; color: #fff; border: none; cursor: pointer;">
-                Coupons
+    <!-- Modal for Coupons (Dark Luxury) -->
+    <div id="couponModal" style="display: none;">
+        <h4><i class="fas fa-gift" style="margin-right:8px;"></i>Available Coupons</h4>
+        <div id="couponList">
+            <!-- Coupons dynamically injected here -->
+        </div>
+        <div style="text-align: center;">
+            <button id="closeCouponModal" class="btn-coupon-action" style="padding: 9px 24px;">
+                Close
             </button>
-            <button type="button" id="applyCoupon" style="padding: 10px 20px; background: #070707; color: #fff; border: none; cursor: pointer;">
-                Apply
-            </button>
-        <% } else { %>
-            <button type="button" id="removeCoupon" style="padding: 10px 20px; background: #070707; color: #fff; border: none; cursor: pointer; margin-left: 10px;">
-                Remove 
-            </button>
-        <% } %>
-    </div>
-    
-</div>
-
-<!-- Modal for Coupons -->
-<div id="couponModal" style="
-    display: none; 
-    position: fixed; 
-    top: 50%; 
-    left: 50%; 
-    transform: translate(-50%, -50%); 
-    z-index: 1000; 
-    background: #fff; 
-    padding: 20px; 
-    border-radius: 10px; 
-    width: 400px; 
-    box-shadow: 0 4px 8px rgba(0,0,0,0.3);">
-    <h4 style="margin-bottom: 20px; color: #333; text-align: center;">Select a Coupon</h4>
-    <div id="couponList" style="margin-bottom: 20px; max-height: 200px; overflow-y: auto;">
-        <!-- Coupons will be dynamically added here -->
-    </div>
-    <div style="text-align: center;">
-        <button id="closeCouponModal" style="padding: 10px 20px; background: #080808; color: #fff; border: none; cursor: pointer;">
-            Close
-        </button>
-    </div>
-</div>
-
-<!-- Overlay for Modal -->
-<div id="modalOverlay" style="
-    display: none; 
-    position: fixed; 
-    top: 0; 
-    left: 0; 
-    width: 100%; 
-    height: 100%; 
-    background: rgba(0, 0, 0, 0.5); 
-    z-index: 999;">
-</div>
-
-
-        
-        <div class="checkout__input__checkbox">
-            <label for="payment">
-                Cash on delivery
-                <input type="checkbox" id="payment">
-                <span class="checkmark"></span>
-            </label>
-        </div>
-        <div class="checkout__input__checkbox">
-            <label for="paypal">
-                Razorpay
-                <input type="checkbox" id="paypal">
-                <span class="checkmark"></span>
-            </label>
-        </div>
-        <div class="checkout__input__checkbox">
-            <label for="wallet">
-                Wallet
-                <input type="checkbox" id="wallet">
-                <span class="checkmark"></span>
-            </label>
-        </div>
-        
-        <button id="proceedToPay" class="site-btn">Place Order</button>
-    </div>
-</div>
-
-
-
         </div>
     </div>
-</section>
-<br><br>
-<br><br>
-<br><br>
-<br><br>
-<br><br>
-<br><br>
+
+    <!-- Overlay for Modal -->
+    <div id="modalOverlay" style="display: none;"></div>
+</div>
 <!-- Checkout Section End -->
+
 <script> 
 
 document.addEventListener('DOMContentLoaded', () => {
     const removeCouponButton = document.getElementById('removeCoupon');
     const couponCodeInput = document.getElementById('ExCouponCode');
-    removeCouponButton.addEventListener('click', async () => {
-       
-        try {
-            const couponDiscountAmount = document.getElementById('couponDiscountAmount');
-           const totalPrice = parseFloat(couponDiscountAmount.textContent || 0);
+    if (removeCouponButton) {
+        removeCouponButton.addEventListener('click', async () => {
+            try {
+                const couponDiscountAmount = document.getElementById('couponDiscountAmount');
+                const totalPrice = parseFloat((couponDiscountAmount && couponDiscountAmount.textContent || '0').replace(/[^0-9.-]/g, '')) || 0;
 
+                const removeResponse = await fetch('/removeCoupon', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ couponCode: couponCodeInput.value, totalPrice }),
+                });
 
-const removeResponse = await fetch('/removeCoupon', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ couponCode:couponCodeInput.value, totalPrice }),
-        });
+                if (!removeResponse.ok) {
+                    throw new Error(`HTTP error! status: ${removeResponse.status}`);
+                }
 
-        if (!removeResponse.ok) {
-            throw new Error(`HTTP error! status: ${removeResponse.status}`);
-        }
+                const removeData = await removeResponse.json();
 
-            const removeData = await removeResponse.json();
-
-            if (removeData.success) {
-                Swal.fire('Success', 'Coupon removed successfully.', 'success');
-                location.reload();
-            } else {
-                Swal.fire('Error', removeData.message || 'Failed to remove the coupon.', 'error');
+                if (removeData.success) {
+                    Swal.fire('Success', 'Coupon removed successfully.', 'success').then(() => {
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire('Error', removeData.message || 'Failed to remove the coupon.', 'error');
+                }
+            } catch (error) {
+                console.error('Error removing coupon:', error);
+                Swal.fire('Error', 'Failed to remove the coupon.', 'error');
             }
-        } catch (error) {
-            console.error('Error removing coupon:', error);
-            Swal.fire('Error', 'Failed to remove the coupon.', 'error');
-        }
-    });
+        });
+    }
 });
 
 
@@ -509,94 +505,110 @@ if (selectedElement) {
     }
 });
 
-document.getElementById('selectCoupon').addEventListener('click', async () => {
-    const couponModal = document.getElementById('couponModal');
-    const couponList = document.getElementById('couponList');
-    
-    couponModal.style.display = 'block';
+const selectCouponBtn = document.getElementById('selectCoupon');
+if (selectCouponBtn) {
+    selectCouponBtn.addEventListener('click', async () => {
+        const couponModal = document.getElementById('couponModal');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const couponList = document.getElementById('couponList');
+        
+        couponModal.style.display = 'block';
+        if (modalOverlay) modalOverlay.style.display = 'block';
 
-    try {
-        const response = await fetch('/fetchCoupons');
-        const data = await response.json();
+        try {
+            const response = await fetch('/fetchCoupons');
+            const data = await response.json();
 
-        if (data.success) {
-            // Populate the modal with coupons
-            couponList.innerHTML = data.coupons.map(coupon => `
-                <label style="display: flex; align-items: center; margin-bottom: 10px; cursor: pointer;">
-                    <input type="radio" name="coupon" value="${coupon?.couponCode}" id="coupon-${coupon?.couponCode}" style="
-                        margin-right: 10px; 
-                        transform: scale(0.8);
-                        width: 14px;
-                        height: 14px;
-                    ">
-                    <strong>${coupon?.couponCode}</strong> - ${coupon?.description}
-                </label>
-            `).join('');
-        } else {
-            couponList.innerHTML = '<p>No coupons available.</p>';
+            if (data.success && data.coupons && data.coupons.length > 0) {
+                couponList.innerHTML = data.coupons.map(coupon => `
+                    <label class="coupon-item-label">
+                        <input type="radio" name="coupon" value="${coupon?.couponCode}" id="coupon-${coupon?.couponCode}" style="accent-color:var(--gold-primary);width:16px;height:16px;">
+                        <div>
+                            <strong>${coupon?.couponCode}</strong>
+                            <div style="font-size:12px;color:var(--text-muted);margin-top:2px;">${coupon?.description || 'Exclusive discount'}</div>
+                        </div>
+                    </label>
+                `).join('');
+            } else {
+                couponList.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:16px;">No coupons available right now.</p>';
+            }
+        } catch (error) {
+            console.error('Failed to fetch coupons:', error);
+            couponList.innerHTML = '<p style="text-align:center;color:var(--error);padding:16px;">Error loading coupons.</p>';
         }
-    } catch (error) {
-        console.error('Failed to fetch coupons:', error);
-        couponList.innerHTML = '<p>Error loading coupons.</p>';
-    }
-});
+    });
+}
 
-document.getElementById('closeCouponModal').addEventListener('click', () => {
+function closeCouponPopup() {
     document.getElementById('couponModal').style.display = 'none';
-});
+    const modalOverlay = document.getElementById('modalOverlay');
+    if (modalOverlay) modalOverlay.style.display = 'none';
+}
+
+document.getElementById('closeCouponModal').addEventListener('click', closeCouponPopup);
+const overlayEl = document.getElementById('modalOverlay');
+if (overlayEl) overlayEl.addEventListener('click', closeCouponPopup);
 
 document.getElementById('couponList').addEventListener('change', (event) => {
     if (event.target.name === 'coupon') {
         const selectedCoupon = event.target.value;
         document.getElementById('couponCode').value = selectedCoupon;
-        document.getElementById('couponModal').style.display = 'none';
+        closeCouponPopup();
     }
 });
 
-document.getElementById('applyCoupon').addEventListener('click', async () => {
-    const totalPrice = parseFloat(document.getElementById('cartTotal').value || 0);
-    const couponCode = document.getElementById('couponCode').value.trim();
-
-    if (!couponCode) {
-        Swal.fire('Error', 'Please enter or select a coupon code.', 'error');
-        return;
-    }
-
-    try {
-        const response = await fetch('/applyCoupon', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ couponCode, totalPrice })
+// Single-choice behavior for payment methods with visual active card
+const paymentCheckboxes = ['payment', 'paypal', 'wallet'];
+paymentCheckboxes.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+        el.addEventListener('change', function() {
+            if (this.checked) {
+                paymentCheckboxes.forEach(otherId => {
+                    if (otherId !== id) {
+                        const otherEl = document.getElementById(otherId);
+                        if (otherEl) otherEl.checked = false;
+                    }
+                });
+            }
         });
-
-        const data = await response.json();
-
-        if (data.success) {
-            window.location.reload()
-            Swal.fire('Success', `Coupon applied: ${couponCode}`, 'success');
-            // const couponElement=document.querySelector('.checkout__total__all li:nth-child(3) span');
-            // const totalElement = document.querySelector('.checkout__total__all li:nth-child(4) span'); 
-
-            // couponElement.textContent=`$${data.discount}`;
-            // totalElement.textContent = `$${data.discountedPrice}`;
-           
-            // document.getElementById('cartTotal').value = data.discountedPrice
-          
-
-            document.getElementById('couponCode').style.display = 'none';
-            document.getElementById('selectCoupon').style.display = 'none';
-
-           
-
-
-        } else {
-            Swal.fire('Error', data.message || 'Invalid coupon.', 'error');
-        }
-    } catch (error) {
-        console.error('Error applying coupon:', error);
-        Swal.fire('Error', 'Failed to apply the coupon.', 'error');
     }
 });
+
+
+const applyCouponBtn = document.getElementById('applyCoupon');
+if (applyCouponBtn) {
+    applyCouponBtn.addEventListener('click', async () => {
+        const totalPrice = parseFloat(document.getElementById('cartTotal').value || 0);
+        const couponCode = document.getElementById('couponCode').value.trim();
+
+        if (!couponCode) {
+            Swal.fire('Error', 'Please enter or select a coupon code.', 'error');
+            return;
+        }
+
+        try {
+            const response = await fetch('/applyCoupon', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ couponCode, totalPrice })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                Swal.fire('Success', `Coupon applied: ${couponCode}`, 'success').then(() => {
+                    window.location.reload();
+                });
+            } else {
+                Swal.fire('Error', data.message || 'Invalid coupon.', 'error');
+            }
+        } catch (error) {
+            console.error('Error applying coupon:', error);
+            Swal.fire('Error', 'Failed to apply the coupon.', 'error');
+        }
+    });
+}
 
 </script>
 

@@ -1,61 +1,75 @@
 <%- include("../../views/partials/user/header") %>
 
-<div class="container" style="display: flex; justify-content: center; align-items: center; min-height: 60vh;">
-    <div class="message-box" style="text-align: center; background: white; padding: 50px 70px; border-radius: 10px; box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15); animation: slideIn 1s ease-in-out;">
-        <h1 style="font-size: 2.5em; color: #333; margin-bottom: 20px; animation: popIn 1s ease-out;">Oops!</h1>
-        <p style="font-size: 1.2em; color: #555; margin-bottom: 25px; animation: fadeIn 2s ease-in-out;">The product or category you are looking for is not available right now.</p>
-        <button onclick="window.location.href='/shop'" class="btn" style="padding: 12px 25px; font-size: 1em; color: white; background: #007bff; border: none; border-radius: 5px; cursor: pointer; transition: all 0.3s ease; animation: pulse 2s infinite;">Go to Shop</button>
-    </div>
-</div>
-<br>
-<br>
-<br>
-<br>
-<!-- Footer Include -->
-<%- include("../../views/partials/user/footer") %>
-
-<!-- Animations -->
 <style>
-@keyframes slideIn {
-    from {
-        transform: translateY(50px);
-        opacity: 0;
-    }
-    to {
-        transform: translateY(0);
-        opacity: 1;
-    }
+@keyframes slideIn { from { transform:translateY(40px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+@keyframes floatUp { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+.notfound-section {
+    padding: 100px 0;
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
-
-@keyframes popIn {
-    0% {
-        transform: scale(0.8);
-        opacity: 0;
-    }
-    100% {
-        transform: scale(1);
-        opacity: 1;
-    }
+.notfound-card {
+    text-align: center;
+    background: #1a1a1a;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 20px;
+    padding: 60px 48px;
+    max-width: 520px;
+    margin: 0 auto;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    animation: slideIn 0.6s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+    overflow: hidden;
 }
-
-@keyframes fadeIn {
-    0% {
-        opacity: 0;
-    }
-    100% {
-        opacity: 1;
-    }
+.notfound-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, transparent, #c9a96e, transparent);
 }
-
-@keyframes pulse {
-    0%, 100% {
-        transform: scale(1);
-    }
-    50% {
-        transform: scale(1.05);
-    }
+.notfound-icon {
+    font-size: 64px;
+    animation: floatUp 2.5s ease-in-out infinite;
+    margin-bottom: 24px;
+    display: block;
+}
+.notfound-card h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 28px; color: #f5f0eb;
+    margin-bottom: 14px; animation: slideIn 0.8s ease;
+}
+.notfound-card p {
+    font-size: 15px; color: #6b6460; margin-bottom: 36px;
+    line-height: 1.7; animation: slideIn 1s ease;
+}
+.notfound-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 32px;
+    background: linear-gradient(135deg, #c9a96e, #a07850);
+    color: #0d0d0d; font-weight: 700; font-size: 12px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    border: none; border-radius: 40px; cursor: pointer;
+    text-decoration: none; transition: all 0.25s;
+    box-shadow: 0 4px 20px rgba(201,169,110,0.3);
+    animation: slideIn 1.2s ease;
+}
+.notfound-btn:hover {
+    transform: translateY(-2px); color: #0d0d0d;
+    box-shadow: 0 8px 30px rgba(201,169,110,0.45);
 }
 </style>
 
-</body>
-</html>
+<section class="notfound-section">
+    <div class="container">
+        <div class="notfound-card">
+            <span class="notfound-icon">🔍</span>
+            <h1>Not Found</h1>
+            <p>The product or category you are looking for is not available right now. It may have been removed or is temporarily out of stock.</p>
+            <button onclick="window.location.href='/shop'" class="notfound-btn">
+                <i class="fas fa-arrow-left"></i> Browse Shop
+            </button>
+        </div>
+    </div>
+</section>
+
+<%- include("../../views/partials/user/footer") %>

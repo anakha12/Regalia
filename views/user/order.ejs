@@ -1,179 +1,459 @@
 <%- include("../../views/partials/user/header") %>
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script> 
+
 <style>
-  .container {
+/* =====================================================
+   REGALIA — Luxury Dark Orders Page Styles
+   ===================================================== */
+.order-page-wrapper {
+    background-color: var(--bg-primary, #0d0d0d);
+    color: var(--text-primary, #f5f0eb);
+    min-height: 100vh;
+    padding-bottom: 70px;
+}
+
+/* Breadcrumb */
+.breadcrumb-option {
+    background: #141414;
+    padding: 35px 0;
+    border-bottom: 1px solid var(--border-subtle, rgba(201,169,110,0.15));
+    margin-bottom: 40px;
+}
+.breadcrumb__text h4 {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold-primary, #c9a96e);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+.breadcrumb__links a {
+    color: var(--text-secondary, #b8b0a8);
+    font-size: 14px;
+    transition: color 0.2s ease;
+}
+.breadcrumb__links a:hover {
+    color: var(--gold-light, #e8c98a);
+}
+.breadcrumb__links span {
+    font-size: 14px;
+    color: var(--gold-primary, #c9a96e);
+    margin-left: 8px;
+}
+.breadcrumb__links span::before {
+    content: "•";
+    margin-right: 8px;
+    color: var(--text-muted, #6b6460);
+}
+
+.orders-container {
     max-width: 1200px;
     margin: auto;
-    padding: 20px;
-  }
+    padding: 0 15px;
+}
 
-  h3 {
+.orders-title {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold-primary, #c9a96e);
     text-align: center;
-    margin-bottom: 20px;
-  }
+    margin-bottom: 35px;
+    letter-spacing: 1px;
+}
 
-  .order-card {
+/* Order Card */
+.order-card {
     display: flex;
     flex-wrap: wrap;
-    margin-bottom: 20px;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    padding: 15px;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-  }
+    margin-bottom: 25px;
+    border: 1px solid var(--border-subtle, rgba(201,169,110,0.2));
+    border-radius: var(--radius-md, 12px);
+    padding: 24px;
+    background: var(--bg-card, #1a1a1a);
+    box-shadow: var(--shadow-card, 0 4px 24px rgba(0, 0, 0, 0.45));
+    transition: all 0.3s ease;
+}
+.order-card:hover {
+    border-color: var(--border-gold, rgba(201,169,110,0.45));
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+}
 
-  .order-header {
-    flex: 1 1 40%;
-    padding-right: 15px;
-    border-right: 1px solid #ddd;
-  }
-
-  .order-header h4 {
-    font-size: 16px;
-    margin-bottom: 10px;
-  }
-
-  .order-header p {
+/* Left side: Order details header */
+.order-header {
+    flex: 1 1 38%;
+    padding-right: 24px;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+.order-header h4 {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold-primary, #c9a96e);
+    margin-bottom: 14px;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid rgba(201,169,110,0.15);
+    padding-bottom: 8px;
+}
+.order-header p {
     font-size: 14px;
-    margin: 5px 0;
-  }
+    margin: 7px 0;
+    color: var(--text-secondary, #b8b0a8);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
 
-  .ordered-items {
-    flex: 1 1 60%;
+/* Right side: Ordered products */
+.ordered-items {
+    flex: 1 1 62%;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 15px;
-    padding-left: 15px;
-  }
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    padding-left: 24px;
+}
 
-  .item-card {
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    padding: 10px;
-    background: #f9f9f9;
+.item-card {
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-sm, 6px);
+    padding: 16px;
+    background: var(--bg-secondary, #141414);
     text-align: center;
     font-size: 14px;
-  }
+    transition: all 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.item-card:hover {
+    border-color: rgba(201, 169, 110, 0.3);
+    background: #181818;
+}
+.item-card h3 {
+    margin: 8px 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary, #f5f0eb);
+    line-height: 1.3;
+}
+.item-card p {
+    font-size: 13px;
+    color: var(--text-secondary, #b8b0a8);
+    margin: 4px 0;
+}
 
-  .product-image {
+.product-image {
     width: 100%;
-    height: auto;
-    max-height: 100px;
+    height: 110px;
     object-fit: cover;
-    margin-bottom: 5px;
-  }
+    margin-bottom: 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(201,169,110,0.2);
+    background: #0d0d0d;
+}
 
-  .cancel-button, .return-button, .download-invoice-button {
-    background-color: #0a0a0a;
+/* Status Badges */
+.overall-status span,
+.item-card span[class*="status-"] {
+    display: inline-block;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: var(--radius-full, 9999px);
+    font-size: 12px;
+    text-transform: capitalize;
+}
+
+.status-pending {
+    background: rgba(251, 191, 36, 0.12);
+    color: #fbbf24 !important;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+}
+.status-processing {
+    background: rgba(45, 212, 191, 0.12);
+    color: #2dd4bf !important;
+    border: 1px solid rgba(45, 212, 191, 0.3);
+}
+.status-placed {
+    background: rgba(96, 165, 250, 0.12);
+    color: #60a5fa !important;
+    border: 1px solid rgba(96, 165, 250, 0.3);
+}
+.status-shipped {
+    background: rgba(56, 189, 248, 0.12);
+    color: #38bdf8 !important;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+}
+.status-out-for-delivery {
+    background: rgba(234, 179, 8, 0.12);
+    color: #eab308 !important;
+    border: 1px solid rgba(234, 179, 8, 0.3);
+}
+.status-delivered {
+    background: rgba(74, 222, 128, 0.12);
+    color: #4ade80 !important;
+    border: 1px solid rgba(74, 222, 128, 0.3);
+}
+.status-returned {
+    background: rgba(192, 132, 252, 0.12);
+    color: #c084fc !important;
+    border: 1px solid rgba(192, 132, 252, 0.3);
+}
+.status-cancelled {
+    background: rgba(248, 113, 113, 0.12);
+    color: #f87171 !important;
+    border: 1px solid rgba(248, 113, 113, 0.3);
+}
+.status-failed {
+    background: rgba(248, 113, 113, 0.12);
+    color: #f87171 !important;
+    border: 1px solid rgba(248, 113, 113, 0.3);
+    padding: 3px 10px;
+    border-radius: 9999px;
+}
+.status-default {
+    background: rgba(107, 100, 96, 0.12);
+    color: #b8b0a8 !important;
+    border: 1px solid rgba(107, 100, 96, 0.3);
+}
+
+/* Action Buttons */
+.cancel-button {
+    background: transparent;
+    color: #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: var(--radius-full, 9999px);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    margin-top: 8px;
+    width: 100%;
+}
+.cancel-button:hover {
+    background: #f87171;
+    color: #0d0d0d;
+    box-shadow: 0 2px 10px rgba(248, 113, 113, 0.3);
+}
+
+.return-button {
+    background: transparent;
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: var(--radius-full, 9999px);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    margin-top: 8px;
+    width: 100%;
+}
+.return-button:hover {
+    background: #fbbf24;
+    color: #0d0d0d;
+}
+
+.download-invoice-button {
+    background: linear-gradient(135deg, var(--gold-primary, #c9a96e), var(--gold-dark, #a07850));
+    color: #0d0d0d;
+    border: none;
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: var(--radius-full, 9999px);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    margin-top: 6px;
+    width: 100%;
+}
+.download-invoice-button:hover {
+    background: linear-gradient(135deg, var(--gold-light, #e8c98a), var(--gold-primary, #c9a96e));
+    box-shadow: 0 4px 12px rgba(201,169,110,0.3);
+}
+
+.retry-button {
+    background: linear-gradient(135deg, #f87171, #dc2626);
     color: white;
     border: none;
-    padding: 5px 10px;
+    padding: 5px 14px;
+    margin-top: 6px;
     font-size: 12px;
+    font-weight: 600;
+    border-radius: var(--radius-full, 9999px);
     cursor: pointer;
-    transition: background-color 0.3s ease;
-    margin-top: 5px;
-  }
+    transition: all 0.25s ease;
+    display: inline-block;
+}
+.retry-button:hover {
+    background: #ef4444;
+    box-shadow: 0 2px 12px rgba(239, 68, 68, 0.4);
+}
 
-  .cancel-button:hover, .return-button:hover, .download-invoice-button:hover {
-    background-color: #333;
-  }
+/* Pagination */
+.product__pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding-top: 30px;
+    margin-top: 20px;
+}
+.product__pagination a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border-subtle, rgba(201,169,110,0.2));
+    border-radius: 50%;
+    color: var(--text-secondary, #b8b0a8);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    background: var(--bg-card, #1a1a1a);
+}
+.product__pagination a:hover {
+    color: var(--gold-light, #e8c98a);
+    border-color: var(--gold-primary, #c9a96e);
+    background: rgba(201,169,110,0.1);
+}
+.product__pagination a.active {
+    background: linear-gradient(135deg, var(--gold-primary, #c9a96e), var(--gold-dark, #a07850));
+    color: #0d0d0d;
+    border-color: var(--gold-primary, #c9a96e);
+}
 
-  hr {
-    border: none;
-    border-top: 1px solid #ddd;
-  }
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .order-header {
+        flex: 1 1 100%;
+        padding-right: 0;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding-bottom: 18px;
+        margin-bottom: 18px;
+    }
+    .ordered-items {
+        flex: 1 1 100%;
+        padding-left: 0;
+    }
+}
 </style>
 
-<div class="container">
-  <h3>YOUR ORDERS</h3>
-
-  <% if (orders && orders.length > 0) { %>
-    <% orders.forEach(order => { %>
-      <div class="order-card">
-        <!-- Left side: Order details -->
-        <div class="order-header">
-          <h4>ORDER ID: <%= order.orderId %></h4>
-          <p>Order Date: <%= new Date(order.invoiceDate).toLocaleDateString() %></p>
-          <p>Total Price: ₹<%= order.totalPrice.toFixed(2) %></p>
-          <p>Discount Applied: ₹<%= order.discount %></p>
-          <p>Delivery Charge : ₹<%= order.deliveryCharge %></p>
-          <% if (order.couponApplied) { %>
-            <p>Coupon Applied: ₹<%= order.couponApplied.couponAmount %></p>
-          <% } else { %>
-            <p>Coupon Applied: ₹0</p>
-          <% } %>
-          <p class="overall-status">
-            Overall Status: 
-            <% let statuses = order.Ordereditems.map(item => item.status); %>
-            <% let priority = { 'Pending': 1, 'Placed': 2, 'Processing': 3, 'Shipped': 4, 'Out for Delivery': 5, 'Delivered': 6, 'Cancelled': 0 }; %>
-            <% let maxStatus = statuses.reduce((max, status) => priority[status] > priority[max] ? status : max, statuses[0]); %>
-            <span class="status-<%= maxStatus.toLowerCase().replace(/\s+/g, '-') %>"><%= maxStatus %></span>
-          </p>
-          <p>Payment Status: 
-            <% if (order.paymentStatus === 'Failed') { %>
-              <span class="status-failed" style="color: red; font-weight: bold;">Failed</span>
-              <button class="retry-button" onclick="retryPayment('<%= order._id %>', '<%= order.totalPrice %>')">Retry Payment</button>
-            <% } else { %>
-              <span class="status-<%= order.paymentStatus.toLowerCase() %>" style="color: rgb(10, 109, 25); font-weight: bold;"><%= order.paymentStatus %></span>
-            <% } %>
-          </p>
-          <p>Payment Method : <%= order.paymentMethod %></p>
-
-        </div>
-
-        <!-- Right side: Ordered products -->
-        <div class="ordered-items">
-          <% order.Ordereditems.forEach(item => { %>
-            <div class="item-card">
-              <% if (item.images && item.images.length > 0) { %>
-                <img src="/uploads/product-images/<%= item.images[0] %>" alt="<%= item.name %>" class="product-image">
-              <% } else { %>
-                <img src="/images/default-product.jpg" alt="Default Image" class="product-image">
-              <% } %>
-              <h3><%= item.name || 'Product Name Unavailable' %></h3>
-              <p>Quantity: <%= item.quantity %></p>
-              <p>Price Before Discount: ₹<%= item.totalPrice.toFixed(2) %></p>
-
-              <p>Price After Discount: ₹<%= item.price.toFixed(2) %></p>
-              <p>
-                Status: 
-                <span class="status-<%= item.status.toLowerCase().replace(/\s+/g, '-') %>">
-                  <%= item.status %>
-                </span>
-              </p>
-              <% if (['Pending', 'Processing', 'Placed', 'Shipped', 'Out for Delivery'].includes(item.status) && order.paymentStatus !== 'Failed') { %>
-                <button class="cancel-button" onclick="cancelOrder('<%= order._id %>', '<%= item.product._id %>')">Cancel</button>
-              <% } else if (['Delivered'].includes(item.status)) { %>
-                <button class="return-button" onclick="returnOrder('<%= order._id %>', '<%= item.product._id %>')">Return</button>
-                <button class="download-invoice-button" onclick="downloadInvoice('<%= order._id %>', '<%= item.product._id %>')">Download Invoice</button>
-              <% } %>
+<div class="order-page-wrapper">
+    <!-- Breadcrumb Section Begin -->
+    <section class="breadcrumb-option">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="breadcrumb__text">
+                        <h4>My Orders</h4>
+                        <div class="breadcrumb__links">
+                            <a href="/">Home</a>
+                            <a href="/userProfile">Profile</a>
+                            <span>Orders</span>
+                        </div>
+                    </div>
+                </div>
             </div>
-          <% }) %>
         </div>
-      </div>
-    <% }) %>
-  <% } else { %>
-    <p>You have no orders.</p>
-  <% } %>
-</div>
-<div class="row">
-  <div class="col-lg-12">
-      <div class="product__pagination">
-          <% if (totalPages > 1) { %>
-              <% for (let i = 1; i <= totalPages; i++) { %>
-                  <a href="/order?page=<%= i %>&limit=4" 
-                     class="<%= i === currentPage ? 'active' : '' %>">
-                      <%= i %>
-                  </a>
-              <% } %>
-          <% } %>
-      </div>
-  </div>
-</div>
-<br>
-<br>
-<%- include("../../views/partials/user/footer") %>
+    </section>
+    <!-- Breadcrumb Section End -->
 
+    <div class="orders-container">
+        <h3 class="orders-title">YOUR ORDERS</h3>
+
+        <% if (orders && orders.length > 0) { %>
+            <% orders.forEach(order => { %>
+                <div class="order-card">
+                    <!-- Left side: Order details -->
+                    <div class="order-header">
+                        <h4>ORDER ID: <%= formatOrderId(order.orderId, order._id) %></h4>
+                        <p>Order Date: <span><%= new Date(order.invoiceDate).toLocaleDateString() %></span></p>
+                        <p>Total Price: <span style="color: var(--gold-primary, #c9a96e); font-weight: 700;">₹<%= order.totalPrice.toFixed(2) %></span></p>
+                        <p>Discount Applied: <span>₹<%= order.discount %></span></p>
+                        <p>Delivery Charge : <span>₹<%= order.deliveryCharge %></span></p>
+                        <% if (order.couponApplied) { %>
+                            <p>Coupon Applied: <span>₹<%= order.couponApplied.couponAmount %></span></p>
+                        <% } else { %>
+                            <p>Coupon Applied: <span>₹0</span></p>
+                        <% } %>
+                        <p class="overall-status">
+                            Overall Status: 
+                            <% let statuses = order.Ordereditems.map(item => item.status); %>
+                            <% let priority = { 'Pending': 1, 'Placed': 2, 'Processing': 3, 'Shipped': 4, 'Out for Delivery': 5, 'Delivered': 6, 'Cancelled': 0 }; %>
+                            <% let maxStatus = statuses.reduce((max, status) => priority[status] > priority[max] ? status : max, statuses[0]); %>
+                            <span class="status-<%= maxStatus.toLowerCase().replace(/\s+/g, '-') %>"><%= maxStatus %></span>
+                        </p>
+                        <p>Payment Status: 
+                            <% if (order.paymentStatus === 'Failed') { %>
+                                <span class="status-failed">Failed</span>
+                                <button class="retry-button" onclick="retryPayment('<%= order._id %>', '<%= order.totalPrice %>')">Retry Payment</button>
+                            <% } else { %>
+                                <span class="status-<%= order.paymentStatus.toLowerCase() %>" style="color: #4ade80; font-weight: bold;"><%= order.paymentStatus %></span>
+                            <% } %>
+                        </p>
+                        <p>Payment Method : <span><%= order.paymentMethod %></span></p>
+                    </div>
+
+                    <!-- Right side: Ordered products -->
+                    <div class="ordered-items">
+                        <% order.Ordereditems.forEach(item => { %>
+                            <div class="item-card">
+                                <% if (item.images && item.images.length > 0) { %>
+                                    <img src="/uploads/product-images/<%= item.images[0] %>" alt="<%= item.name %>" class="product-image">
+                                <% } else { %>
+                                    <img src="/images/default-product.jpg" alt="Default Image" class="product-image">
+                                <% } %>
+                                <h3><%= item.name || 'Product Name Unavailable' %></h3>
+                                <p>Quantity: <%= item.quantity %></p>
+                                <p>Price Before Discount: ₹<%= item.totalPrice.toFixed(2) %></p>
+                                <p>Price After Discount: ₹<%= item.price.toFixed(2) %></p>
+                                <p>
+                                    Status: 
+                                    <span class="status-<%= item.status.toLowerCase().replace(/\s+/g, '-') %>">
+                                        <%= item.status %>
+                                    </span>
+                                </p>
+                                <% if (['Pending', 'Processing', 'Placed', 'Shipped', 'Out for Delivery'].includes(item.status) && order.paymentStatus !== 'Failed') { %>
+                                    <button class="cancel-button" onclick="cancelOrder('<%= order._id %>', '<%= item.product._id %>')">Cancel</button>
+                                <% } else if (['Delivered'].includes(item.status)) { %>
+                                    <button class="return-button" onclick="returnOrder('<%= order._id %>', '<%= item.product._id %>')">Return</button>
+                                    <button class="download-invoice-button" onclick="downloadInvoice('<%= order._id %>', '<%= item.product._id %>')">Download Invoice</button>
+                                <% } %>
+                            </div>
+                        <% }) %>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <div style="text-align: center; padding: 60px 20px; background: var(--bg-card, #1a1a1a); border-radius: var(--radius-md, 12px); border: 1px solid var(--border-subtle, rgba(201,169,110,0.15));">
+                <p style="color: var(--text-secondary, #b8b0a8); font-size: 16px;">You have no orders.</p>
+                <a href="/shop" class="download-invoice-button" style="display: inline-block; width: auto; padding: 12px 30px; text-decoration: none; margin-top: 15px;">Explore Products</a>
+            </div>
+        <% } %>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="product__pagination">
+                <% if (totalPages > 1) { %>
+                    <% for (let i = 1; i <= totalPages; i++) { %>
+                        <a href="/order?page=<%= i %>&limit=4" 
+                           class="<%= i === currentPage ? 'active' : '' %>">
+                            <%= i %>
+                        </a>
+                    <% } %>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include("../../views/partials/user/footer") %>
 
 <script>
 function cancelOrder(orderId, productId) {
@@ -242,148 +522,10 @@ function downloadInvoice(orderId, productId) {
     const url = `/orders/invoice/${orderId}/${productId}`;
     window.open(url, '_blank');
 }
-
 </script>
 
-<style>
-  .order-card {
-    border: 1px solid #ccc;
-    padding: 20px;
-   
-    margin-bottom: 20px;
-    background-color: #f9f9f9;
-  }
-
-  .order-header {
-    margin-bottom: 10px;
-  }
-
-  .order-id {
-    font-size: 0.85em;
-    color: #555;
-  }
-  .cancel-button {
-    background-color: #111111; 
-    color: white; 
-    border: none;
-    padding: 2px 10px;
-    
-    font-size: 14px;
-    cursor: pointer;
-    transition: background-color 0.3s ease, transform 0.2s ease;
-}
-.retry-button{
-    background-color: #111111; 
-    color: white; 
-    border: none;
-    padding: 2px 10px;
-    margin-top: 10px;
-    font-size: 14px;
-    cursor: pointer;
-    transition: background-color 0.3s ease, transform 0.2s ease;
-}
-.return-button {
-    background-color: #111111; 
-    color: white; 
-    border: none;
-    padding: 2px 10px;
-    
-    font-size: 14px;
-    cursor: pointer;
-    transition: background-color 0.3s ease, transform 0.2s ease;
-}
-.download-invoice-button{
-   background-color: #111111; 
-    color: white; 
-    border: none;
-    padding: 2px 10px;
-    
-    font-size: 14px;
-    cursor: pointer;
-    transition: background-color 0.3s ease, transform 0.2s ease;
-}
-
-
-  .ordered-items {
-    display: flex;
-    flex-wrap: wrap;
-  }
-
-  .item-card {
-    border: 1px solid #ddd;
-    padding: 10px;
-    margin: 10px;
-
-    background-color: #fff;
-    flex: 1 1 calc(50% - 20px);
-    max-width: 300px;
-  }
-
-  .product-info {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-  }
-
-  .product-image {
-    width: 50px;
-    height: 50px;
-    object-fit: cover;
-    border-radius: 4px;
-  }
-
-  .item-card h3 {
-    margin: 0;
-    font-size: 1.1em;
-  }
-
-  .product-status span,
-  .overall-status span {
-    font-weight: bold;
-    padding: 3px 6px;
-   
-  }
-
-  .status-pending {
-  color: #d8945c;
-    
-  }
-
-  .status-processing {
-    color: #b0f1ea;
-  }
-
-  .status-shipped {
-    color: #8fd7f3;
-  }
-  .status-returned {
-    color: #9c567f;
-  }
-  .status-delivered {
-   color: #28c263;
-  }
-
-  .status-placed {
-    color: #b9dcfc; 
-  }
-
-  .status-out-for-delivery {
-    color: #535a63;
-  }
-
-  .status-cancelled {
-    color: #bb2116;
-  }
-
-  .status-default {
-   color: #808080;
-  }
-</style>
 <script>
-  function retryPayment(orderId, amount) {
-  
-
+function retryPayment(orderId, amount) {
     fetch('/createOrder', {
         method: 'POST',
         headers: {
@@ -486,6 +628,4 @@ function downloadInvoice(orderId, productId) {
         });
     });
 }
-
-
 </script>

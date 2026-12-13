@@ -1,70 +1,320 @@
 <%- include("../../views/partials/admin/header") %>
 <head>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@10/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="/css/admin-design-system.css">
 </head>
 
-<div class="content-header">
-    <div>
-        <h2 class="content-title card-title">Orders</h2>
+<style>
+    .orders-page-container {
+        padding: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-header-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .page-title-group h2 {
+        font-size: 24px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0 0 4px 0;
+    }
+
+    .page-title-group p {
+        font-size: 13.5px;
+        color: var(--adm-text-secondary);
+        margin: 0;
+    }
+
+    /* Table Container */
+    .dark-table-card {
+        background: var(--adm-bg-card);
+        border: 1px solid var(--adm-border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+        margin-bottom: 24px;
+    }
+
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .dark-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .dark-table thead {
+        background: rgba(255, 255, 255, 0.025);
+        border-bottom: 1px solid var(--adm-border);
+    }
+
+    .dark-table th {
+        padding: 14px 18px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--adm-text-muted);
+        white-space: nowrap;
+    }
+
+    .dark-table td {
+        padding: 16px 18px;
+        font-size: 13.5px;
+        color: var(--adm-text-secondary);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        vertical-align: middle;
+    }
+
+    .dark-table tbody tr:hover td {
+        background: rgba(124, 58, 237, 0.04);
+        color: var(--adm-text-primary);
+    }
+
+    .dark-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .order-id-badge {
+        font-family: monospace;
+        font-size: 12.5px;
+        color: var(--adm-violet-light);
+        background: rgba(124, 58, 237, 0.1);
+        border: 1px solid var(--adm-border-violet);
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+    .price-txt {
+        font-weight: 600;
+        color: #ffffff;
+    }
+
+    /* Status Badges */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+    }
+
+    .status-Delivered {
+        background: rgba(16, 185, 129, 0.12);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .status-Cancelled {
+        background: rgba(239, 68, 68, 0.12);
+        color: #f87171;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .status-Pending {
+        background: rgba(245, 158, 11, 0.12);
+        color: #fbbf24;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .status-Processing {
+        background: rgba(59, 130, 246, 0.12);
+        color: #60a5fa;
+        border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .status-Placed {
+        background: rgba(124, 58, 237, 0.12);
+        color: var(--adm-violet-light);
+        border: 1px solid var(--adm-border-violet);
+    }
+
+    .status-Shipped, .status-Out-for-Delivery {
+        background: rgba(6, 182, 212, 0.12);
+        color: #22d3ee;
+        border: 1px solid rgba(6, 182, 212, 0.3);
+    }
+
+    /* Actions */
+    .order-actions-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn-order-action {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 12px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: all 0.15s ease;
+    }
+
+    .btn-update-status {
+        background: rgba(16, 185, 129, 0.1);
+        border-color: rgba(16, 185, 129, 0.35);
+        color: #34d399;
+    }
+
+    .btn-update-status:hover {
+        background: #10b981;
+        color: #ffffff;
+    }
+
+    .btn-cancel-order {
+        background: rgba(239, 68, 68, 0.1);
+        border-color: rgba(239, 68, 68, 0.35);
+        color: #f87171;
+    }
+
+    .btn-cancel-order:hover {
+        background: #ef4444;
+        color: #ffffff;
+    }
+
+    /* Pagination */
+    .pagination-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-top: 24px;
+    }
+
+    .adm-pages {
+        display: flex;
+        gap: 6px;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .adm-pages li a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 36px;
+        padding: 0 8px;
+        border-radius: 8px;
+        background: var(--adm-bg-card);
+        border: 1px solid var(--adm-border);
+        color: var(--adm-text-secondary);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+
+    .adm-pages li.active a,
+    .adm-pages li a:hover {
+        background: var(--adm-violet);
+        border-color: var(--adm-violet);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+    }
+</style>
+
+<div class="orders-page-container">
+    <!-- Header -->
+    <div class="page-header-wrap">
+        <div class="page-title-group">
+            <h2>Orders Management</h2>
+            <p>Monitor order lifecycle, dispatch stages, and manage individual item fulfillment</p>
+        </div>
     </div>
-</div>
 
-<div class="right mt-5">
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th scope="col"><b>Order ID</b></th>
-                <th scope="col"><b>User Email</b></th>
-                <th scope="col"><b>Total Amount</b></th>
-                <th scope="col"><b>Product Name</b></th>
-                <th scope="col"><b>Quantity</b></th>
-                <th scope="col"><b>Order Status</b></th>
-                <th scope="col"><b>Actions</b></th>
-            </tr>
-        </thead>
-        <tbody>
-            <% orders.forEach(order => { %>
-                <% order.Ordereditems.forEach(item => { %>
-                  <tr>
-                    <td><%= order.orderId %></td>
-                    <td><%= order.userId.email %></td>
-                    <td><%= item.totalPrice %></td>
-                    <td><%= item.product.productName %></td>
-                    <td><%= item.quantity %></td>
-                    <td id="item-status-<%= item._id %>"><%= item.status %></td>
-                    <td>
-                      <% if (item.status !== "Cancelled") { %>
-                        <button class="btn btn-success btn-sm" 
-                          onclick="updateItemStatus('<%= order._id %>', '<%= item.product._id %>', '<%= item._id %>')">
-                          Update Item Status
-                        </button>
-              
-                        <button class="btn btn-danger btn-sm" 
-                          onclick="cancelOrder('<%= order._id %>','<%= item.product._id %>','<%= item.quantity %>')">
-                          Cancel Order
-                        </button>
-                      <% } %>
-                    </td>
-                  </tr>
-                <% }) %>
-              <% }) %>
-              
+    <!-- Orders Table -->
+    <div class="dark-table-card">
+        <div class="table-responsive">
+            <table class="dark-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Order ID</th>
+                        <th scope="col">Customer Email</th>
+                        <th scope="col">Amount</th>
+                        <th scope="col">Product Item</th>
+                        <th scope="col">Qty</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Order Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% orders.forEach(order => { %>
+                        <% order.Ordereditems.forEach(item => { %>
+                          <tr>
+                            <td>
+                                <span class="order-id-badge"><%= formatOrderId(order.orderId, order._id) %></span>
+                            </td>
+                            <td><%= order.userId ? order.userId.email : 'N/A' %></td>
+                            <td>
+                                <span class="price-txt">₹<%= item.totalPrice %></span>
+                            </td>
+                            <td>
+                                <span style="font-weight: 500; color: #ffffff;"><%= item.product ? item.product.productName : 'Product' %></span>
+                            </td>
+                            <td>
+                                <span style="padding: 2px 8px; background: var(--adm-bg-card2); border-radius: 4px; font-weight: 600;"><%= item.quantity %></span>
+                            </td>
+                            <td>
+                                <span class="status-badge status-<%= item.status.replace(/\s+/g, '-') %>" id="item-status-<%= item._id %>"><%= item.status %></span>
+                            </td>
+                            <td>
+                              <div class="order-actions-wrap" id="status-<%= order._id %>">
+                                <% if (item.status !== "Cancelled") { %>
+                                  <button class="btn-order-action btn-update-status" 
+                                    onclick="updateItemStatus('<%= order._id %>', '<%= item.product._id %>', '<%= item._id %>')">
+                                    <i class="material-icons" style="font-size: 15px;">sync_alt</i>
+                                    <span>Update Status</span>
+                                  </button>
+                        
+                                  <button class="btn-order-action btn-cancel-order" 
+                                    onclick="cancelOrder('<%= order._id %>','<%= item.product._id %>','<%= item.quantity %>')">
+                                    <i class="material-icons" style="font-size: 15px;">cancel</i>
+                                    <span>Cancel</span>
+                                  </button>
+                                <% } else { %>
+                                  <span style="color: var(--adm-text-muted); font-size: 12px; font-style: italic;">No actions available</span>
+                                <% } %>
+                              </div>
+                            </td>
+                          </tr>
+                        <% }) %>
+                      <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
 
-
-        </tbody>
-    </table>
-</div>
-
-<div class="container mt-3">
-    <nav aria-label="Page navigation">
-        <ul class="pagination justify-content-center mb-20" style="margin-right: 200px;">
+    <!-- Pagination -->
+    <div class="pagination-wrapper">
+        <ul class="adm-pages">
             <% for (let i = 1; i <= totalPages; i++) { %>
-            <li class="page-item <%= (i === currentPage) ? 'active' : '' %>">
-                <a class="page-link" href="?page=<%= i %>"><%= i %></a>
+            <li class="<%= (i === currentPage) ? 'active' : '' %>">
+                <a href="?page=<%= i %>"><%= i %></a>
             </li>
             <% } %>
         </ul>
-    </nav>
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10/dist/sweetalert2.min.js"></script>
@@ -72,7 +322,8 @@
 <script>
    function updateItemStatus(orderId, productId, itemId) {
     const statuses = ["Pending", "Processing", "Placed", "Shipped", "Out for Delivery", "Delivered"];
-    const currentStatus = document.getElementById(`item-status-${itemId}`).innerText;
+    const statusElem = document.getElementById(`item-status-${itemId}`);
+    const currentStatus = statusElem ? statusElem.innerText.trim() : '';
     const currentIndex = statuses.indexOf(currentStatus);
 
     if (currentStatus === 'Cancelled') {
@@ -91,6 +342,8 @@
         title: `Update item status to "${nextStatus}"?`,
         icon: 'question',
         showCancelButton: true,
+        confirmButtonColor: '#7c3aed',
+        cancelButtonColor: '#475569',
         confirmButtonText: 'Yes, update it!',
         cancelButtonText: 'No, keep current status'
     }).then((result) => {
@@ -101,8 +354,11 @@
                 data: { orderId: orderId, productId: productId, newStatus: nextStatus },
                 success: (response) => {
                     if (response.success) {
-                        document.getElementById(`item-status-${itemId}`).innerText = nextStatus;
-                        Swal.fire('Success', `Item status updated to "${nextStatus}"`, 'success');
+                        if (statusElem) {
+                            statusElem.innerText = nextStatus;
+                            statusElem.className = `status-badge status-${nextStatus.replace(/\s+/g, '-')}`;
+                        }
+                        Swal.fire('Success', `Item status updated to "${nextStatus}"`, 'success').then(() => location.reload());
                     } else {
                         Swal.fire('Error', 'Failed to update item status', 'error');
                     }
@@ -115,15 +371,14 @@
     });
 }
 
-
-
-  
 function cancelOrder(orderId, productId, quantity) {
     Swal.fire({
         title: 'Are you sure?',
         text: "This will cancel the order.",
         icon: 'warning',
         showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#475569',
         confirmButtonText: 'Yes, cancel it!',
         cancelButtonText: 'No, keep it'
     }).then((result) => {
@@ -134,11 +389,8 @@ function cancelOrder(orderId, productId, quantity) {
                 data: { orderId: orderId, productId: productId },
                 success: (response) => {
                     if (response.success) {
-                       
-                        document.getElementById(`status-${orderId}`).innerText = 'Cancelled';
-                        Swal.fire('Cancelled', response.message, 'success');
+                        Swal.fire('Cancelled', response.message, 'success').then(() => location.reload());
                     } else {
-                        
                         Swal.fire('Error', response.message, 'error');
                     }
                 },
@@ -150,7 +402,6 @@ function cancelOrder(orderId, productId, quantity) {
         }
     });
 }
-
 </script>
 
 <%- include("../../views/partials/admin/footer") %>

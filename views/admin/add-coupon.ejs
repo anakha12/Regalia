@@ -1,97 +1,94 @@
 <%- include("../../views/partials/admin/header") %>
 
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<style>
-    .error-message {
-      color: red;
-    }
-</style>
-
-<div class="container mt-5">
-    <div class="card shadow-lg">
-        <div class="card-header text-white">
-            <h2 class="content-title">Add Coupons</h2>
+<div class="adm-form-page">
+    <div class="adm-page-header">
+        <div>
+            <h2>Add New Coupon</h2>
+            <p>Create promotional discount codes, usage limits, and expiration rules</p>
         </div>
-        <div class="card-body">
-            <form onsubmit=" handleFormSubmit(event)">
-                <div id="couponContainer">
-                    <div class="coupon-fields">
-                        <h4 class="text-secondary">Coupon</h4>
+        <a href="/admin/coupon" class="adm-btn-secondary">
+            <i class="material-icons" style="font-size: 17px;">arrow_back</i>
+            <span>Back to Coupons</span>
+        </a>
+    </div>
+
+    <div class="adm-form-card">
+        <form onsubmit="handleFormSubmit(event)">
+            <div id="couponContainer">
+                <div class="coupon-fields">
+                    <div class="adm-sub-card">
+                        <h5 class="adm-sub-card-title">
+                            <i class="material-icons">confirmation_number</i>
+                            Coupon Details
+                        </h5>
                         <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="coupon_code" class="form-label">Coupon Code</label>
-                                <input type="text" id="code1" name="coupon_code" class="form-control" placeholder="Enter coupon code" >
-                                <div id="coupon_code-error" class="error-message"></div>
+                            <div class="col-md-4 mb-3">
+                                <label for="code1" class="adm-field-label">Coupon Code</label>
+                                <input type="text" id="code1" name="coupon_code" class="adm-form-control" placeholder="e.g. REGALIA20">
+                                <div id="coupon_code-error" class="adm-error-msg error-message"></div>
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <label for="coupon_paymentType" class="form-label">Payment Type</label>
-                                <select id="paymentType1" name="coupon_paymentType" class="form-control" >
-                                    <option value="fixed">Amount</option>
-                                </select>
-                                <div id="coupon_paymentType-error" class="error-message"></div>
+                            <div class="col-md-4 mb-3">
+                                <label for="amount1" class="adm-field-label">Coupon Amount (₹)</label>
+                                <input type="number" id="amount1" name="coupon_amount" class="adm-form-control" placeholder="Enter discount amount">
+                                <div id="coupon_amount-error" class="adm-error-msg error-message"></div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="expiryDate1" class="adm-field-label">Expiry Date</label>
+                                <input type="date" id="expiryDate1" name="coupon_expiryDate" class="adm-form-control">
+                                <div id="coupon_expiryDate-error" class="adm-error-msg error-message"></div>
                             </div>
                         </div>
+
+                        <div class="mb-3">
+                            <label for="description1" class="adm-field-label">Description</label>
+                            <textarea id="description1" name="coupon_description" class="adm-form-control" placeholder="Enter coupon description"></textarea>
+                            <div id="coupon_description-error" class="adm-error-msg error-message"></div>
+                        </div>
+                    </div>
+
+                    <div class="adm-sub-card" style="margin-bottom: 0;">
+                        <h5 class="adm-sub-card-title">
+                            <i class="material-icons">tune</i>
+                            Limits &amp; Eligibility
+                        </h5>
                         <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="coupon_amount" class="form-label">Coupon Amount</label>
-                                <input type="number" id="amount1" name="coupon_amount" class="form-control" placeholder="Enter coupon amount" >
-                                <div id="coupon_amount-error" class="error-message"></div>
+                            <div class="col-md-4 mb-3 mb-md-0">
+                                <label for="totalLimit1" class="adm-field-label">Total Usage Limit</label>
+                                <input type="number" id="totalLimit1" name="coupon_totalLimit" class="adm-form-control" placeholder="Enter total usage limit">
+                                <div id="coupon_totalLimit-error" class="adm-error-msg error-message"></div>
                             </div>
-                            <div class="col-md-6 mb-3">
-                                <label for="coupon_description" class="form-label">Description</label>
-                                <textarea id="description1" name="coupon_description" class="form-control" placeholder="Enter description" ></textarea>
-                                <div id="coupon_description-error" class="error-message"></div>
+                            <div class="col-md-4 mb-3 mb-md-0">
+                                <label for="perUserLimit1" class="adm-field-label">Per User Limit</label>
+                                <input type="number" id="perUserLimit1" name="coupon_perUserLimit" class="adm-form-control" placeholder="Enter per user limit">
+                                <div id="coupon_perUserLimit-error" class="adm-error-msg error-message"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="minPurchase1" class="adm-field-label">Minimum Purchase (₹)</label>
+                                <input type="number" id="minPurchase1" name="coupon_minPurchase" class="adm-form-control" placeholder="Enter minimum purchase amount">
+                                <div id="coupon_minPurchase-error" class="adm-error-msg error-message"></div>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="coupon_totalLimit" class="form-label">Total Usage Limit</label>
-                                <input type="number" id="totalLimit1" name="coupon_totalLimit" class="form-control" placeholder="Enter total usage limit" >
-                                <div id="coupon_totalLimit-error" class="error-message"></div>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label for="coupon_perUserLimit" class="form-label">Per User Limit</label>
-                                <input type="number" id="perUserLimit1" name="coupon_perUserLimit" class="form-control" placeholder="Enter per user limit" >
-                                <div id="coupon_perUserLimit-error" class="error-message"></div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="coupon_minPurchase" class="form-label">Minimum Purchase</label>
-                                <input type="number" id="minPurchase1" name="coupon_minPurchase" class="form-control" placeholder="Enter minimum purchase amount" >
-                                <div id="coupon_minPurchase-error" class="error-message"></div>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label for="coupon_maxDiscount" class="form-label">Maximum Discount</label>
-                                <input type="number" id="maxDiscount1" name="coupon_maxDiscount" class="form-control" placeholder="Enter maximum discount (optional)">
-                                <div id="coupon_maxDiscount-error" class="error-message"></div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="coupon_expiryDate" class="form-label">Expiry Date</label>
-                                <input type="date" id="expiryDate1" name="coupon_expiryDate" class="form-control" >
-                                <div id="coupon_expiryDate-error" class="error-message"></div>
-                            </div>
-                        </div>
-                        <hr>
                     </div>
                 </div>
-                <div class="d-flex justify-content-between">
-                    <button type="submit" class="btn btn-primary" id="submitCoupons">Submit Coupons</button>
-                </div>
-            </form>
-        </div>
+            </div>
+
+            <div class="adm-form-actions">
+                <a href="/admin/coupon" class="adm-btn-secondary">Cancel</a>
+                <button type="submit" class="adm-btn-primary" id="submitCoupons">
+                    <i class="material-icons" style="font-size: 18px;">add_circle</i>
+                    <span>Create Coupon</span>
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@10/dist/sweetalert2.min.js"></script>
 <script>
-   
     function handleFormSubmit(event) {
-       
         event.preventDefault();
         if (!validationForm()) {
-            return; 
+            return;
         }
 
         const couponsData = [];
@@ -99,17 +96,13 @@
         couponFields.forEach((couponField, index) => {
             const coupon = {
                 code: document.getElementsByName('coupon_code')[index].value.trim(),
-                paymentType: document.getElementsByName('coupon_paymentType')[index].value,
                 amount: document.getElementsByName('coupon_amount')[index].value.trim(),
                 description: document.getElementsByName('coupon_description')[index].value.trim(),
                 totalLimit: document.getElementsByName('coupon_totalLimit')[index].value.trim(),
                 perUserLimit: document.getElementsByName('coupon_perUserLimit')[index].value.trim(),
                 minPurchase: document.getElementsByName('coupon_minPurchase')[index].value.trim(),
-                maxDiscount: document.getElementsByName('coupon_maxDiscount')[index].value.trim(),
                 expiryDate: document.getElementsByName('coupon_expiryDate')[index].value.trim()
-            
             };
-
             couponsData.push(coupon);
         });
 
@@ -120,25 +113,29 @@
             },
             body: JSON.stringify({ coupons: couponsData })
         })
-        .then(response => response.json())
-        .then(data => {
+        .then(async response => {
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.message || data.error || 'Failed to add coupon.');
+            }
+            return data;
+        })
+        .then(() => {
             Swal.fire({
                 icon: 'success',
                 title: 'Coupon Added Successfully!',
                 text: 'Your coupon has been added.',
-                timer: 3000,
+                timer: 2500,
                 showConfirmButton: false
             }).then(() => {
-        window.location.reload(); 
-    });
+                window.location.href = '/admin/coupon';
+            });
         })
         .catch(error => {
             Swal.fire({
                 icon: 'error',
-                title: 'Network Error!',
-                text: 'Something went wrong. Please try again later.',
-                timer: 3000,
-                showConfirmButton: false
+                title: 'Error',
+                text: error.message || 'Something went wrong. Please try again later.'
             });
         });
     }
@@ -153,62 +150,51 @@
         const couponTotalLimit = document.getElementsByName("coupon_totalLimit")[0].value.trim();
         const couponPerUserLimit = document.getElementsByName("coupon_perUserLimit")[0].value.trim();
         const couponMinPurchase = document.getElementsByName("coupon_minPurchase")[0].value.trim();
-        const couponMaxDiscount = document.getElementsByName("coupon_maxDiscount")[0].value.trim();
         const couponExpiryDate = document.getElementsByName("coupon_expiryDate")[0].value.trim();
         const today = new Date().toISOString().split("T")[0];
+
         if (couponCode === '') {
             displayErrorMessage("coupon_code-error", "Coupon Code is required!");
             isValid = false;
         }
-
-        if (isNaN(couponAmount) || couponAmount <= 0) {
+        if (isNaN(couponAmount) || parseFloat(couponAmount) <= 0) {
             displayErrorMessage("coupon_amount-error", "Coupon Amount should be a valid number!");
             isValid = false;
         }
-
         if (couponDescription === '') {
             displayErrorMessage("coupon_description-error", "Description is required!");
             isValid = false;
         }
-
         if (couponTotalLimit === '') {
             displayErrorMessage("coupon_totalLimit-error", "Total Usage Limit is required!");
             isValid = false;
         }
-
         if (couponPerUserLimit === '') {
             displayErrorMessage("coupon_perUserLimit-error", "Per User Limit is required!");
             isValid = false;
         }
-
         if (couponMinPurchase === '') {
             displayErrorMessage("coupon_minPurchase-error", "Minimum Purchase is required!");
             isValid = false;
         }
-
-        if (couponMaxDiscount && isNaN(couponMaxDiscount)) {
-            displayErrorMessage("coupon_maxDiscount-error", "Maximum Discount should be a valid number!");
+        if (couponExpiryDate === '') {
+            displayErrorMessage("coupon_expiryDate-error", "Expiry Date is required!");
+            isValid = false;
+        } else if (couponExpiryDate < today) {
+            displayErrorMessage("coupon_expiryDate-error", "Invalid Expiry Date! Date cannot be in the past.");
             isValid = false;
         }
-        if (couponExpiryDate === '') {
-        displayErrorMessage("coupon_expiryDate-error", "Expiry Date is required!");
-        isValid = false;
-    } else if (couponExpiryDate < today) {
-        displayErrorMessage("coupon_expiryDate-error", "Invalid Expiry Date! Date cannot be in the past.");
-        isValid = false;
-    }
         if (couponMinPurchase !== '' && couponAmount !== '' && parseFloat(couponMinPurchase) <= parseFloat(couponAmount)) {
-        displayErrorMessage("coupon_minPurchase-error", "Minimum Purchase amount should be greater than Coupon Amount!");
-        isValid = false;
-    }
+            displayErrorMessage("coupon_minPurchase-error", "Minimum Purchase amount should be greater than Coupon Amount!");
+            isValid = false;
+        }
 
         return isValid;
     }
 
     function displayErrorMessage(elementId, message) {
-        let errorElement = document.getElementById(elementId);
+        const errorElement = document.getElementById(elementId);
         errorElement.innerHTML = message;
-      
     }
 
     function clearErrorMessage() {
@@ -216,3 +202,5 @@
         errorMessages.forEach(error => error.innerHTML = '');
     }
 </script>
+
+<%- include("../../views/partials/admin/footer") %>

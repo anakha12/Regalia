@@ -1,45 +1,110 @@
 <%- include("../../views/partials/admin/header") %>
+<link rel="stylesheet" href="/css/admin-design-system.css">
+
 <style>
-  body {
-      font-family: Arial, sans-serif;
-      background-color: #f4f4f4;
+  .admin-error-wrap {
+      min-height: calc(100vh - 160px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+  }
+
+  .admin-error-card {
+      background: var(--adm-bg-card);
+      border: 1px solid var(--adm-border);
+      border-radius: 20px;
+      padding: 50px 40px;
+      max-width: 520px;
+      width: 100%;
       text-align: center;
-      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      position: relative;
+      overflow: hidden;
   }
 
-  h1 {
-      color: #333;
+  .admin-error-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 20%;
+      right: 20%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #ef4444, transparent);
   }
 
-  p {
-      color: #666;
-      margin-bottom: 20px;
+  .error-icon-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      color: #ef4444;
   }
 
-  button {
-      background-color: #007bff;
-      color: #fff;
+  .error-icon-circle .material-icons {
+      font-size: 38px;
+  }
+
+  .admin-error-card h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 12px;
+  }
+
+  .admin-error-card p {
+      font-size: 14px;
+      color: var(--adm-text-secondary);
+      line-height: 1.6;
+      margin-bottom: 30px;
+  }
+
+  .btn-return-dashboard {
+      background: linear-gradient(135deg, var(--adm-violet) 0%, #6d28d9 100%);
+      color: #ffffff;
       border: none;
-      padding: 10px 20px;
-      border-radius: 5px;
+      border-radius: 10px;
+      padding: 12px 28px;
+      font-size: 14px;
+      font-weight: 600;
       cursor: pointer;
-      transition: background-color 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 20px rgba(124, 58, 237, 0.35);
+      transition: all 0.2s ease;
   }
 
-  button:hover {
-      background-color: #b30000;
+  .btn-return-dashboard:hover {
+      background: linear-gradient(135deg, var(--adm-violet-light) 0%, var(--adm-violet) 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(124, 58, 237, 0.45);
   }
 </style>
 
+<div class="admin-error-wrap">
+  <div class="admin-error-card">
+    <div class="error-icon-circle">
+      <i class="material-icons">error_outline</i>
+    </div>
+    <h1>Admin Error Encountered</h1>
+    <p>An unexpected system error occurred while processing this administrative request. Please return to the executive dashboard.</p>
+    <button class="btn-return-dashboard" onclick="godashboard()">
+      <i class="material-icons" style="font-size: 18px;">dashboard</i>
+      <span>Return to Dashboard</span>
+    </button>
+  </div>
+</div>
 
-  <h1>Error Page Admin</h1>
-  <p>An error occurred.</p>
-  <button onclick="godashboard()">Go to Home Page</button>
-
-  <script>
-      function godashboard() {
-          window.location.href = "/admin";
-      }
-  </script>
+<script>
+    function godashboard() {
+        window.location.href = "/admin";
+    }
+</script>
 
 <%- include("../../views/partials/admin/footer") %>

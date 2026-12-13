@@ -1,61 +1,389 @@
 <%- include("../../views/partials/admin/header") %>
-<div class="content-header row">
-    <div class="d-flex justify-content-between align-items-center">
-        <h2 class="content-title card-title">Customers</h2>
-       
+<link rel="stylesheet" href="/css/admin-design-system.css">
+
+<style>
+    .customers-page-container {
+        padding: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-header-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .page-title-group h2 {
+        font-size: 24px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0 0 4px 0;
+    }
+
+    .page-title-group p {
+        font-size: 13.5px;
+        color: var(--adm-text-secondary);
+        margin: 0;
+    }
+
+    /* Search Bar */
+    .table-actions-bar {
+        background: var(--adm-bg-card);
+        border: 1px solid var(--adm-border);
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .search-form-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex: 1;
+        max-width: 480px;
+    }
+
+    .search-input-group {
+        position: relative;
+        width: 100%;
+        display: flex;
+        align-items: center;
+    }
+
+    .search-input-group .search-icon {
+        position: absolute;
+        left: 14px;
+        color: var(--adm-text-muted);
+        font-size: 18px;
+        pointer-events: none;
+    }
+
+    .search-input-group input {
+        width: 100%;
+        background: var(--adm-bg-card2);
+        border: 1px solid var(--adm-border);
+        border-radius: 10px;
+        padding: 10px 16px 10px 42px;
+        color: #ffffff;
+        font-size: 13.5px;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input-group input:focus {
+        border-color: var(--adm-violet);
+        box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.2);
+    }
+
+    .btn-search {
+        background: var(--adm-violet);
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        padding: 10px 18px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.15s ease;
+    }
+
+    .btn-search:hover {
+        background: var(--adm-violet-light);
+    }
+
+    /* Table Container */
+    .dark-table-card {
+        background: var(--adm-bg-card);
+        border: 1px solid var(--adm-border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+        margin-bottom: 24px;
+    }
+
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .dark-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .dark-table thead {
+        background: rgba(255, 255, 255, 0.025);
+        border-bottom: 1px solid var(--adm-border);
+    }
+
+    .dark-table th {
+        padding: 14px 20px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--adm-text-muted);
+        white-space: nowrap;
+    }
+
+    .dark-table td {
+        padding: 16px 20px;
+        font-size: 13.5px;
+        color: var(--adm-text-secondary);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        vertical-align: middle;
+    }
+
+    .dark-table tbody tr:hover td {
+        background: rgba(124, 58, 237, 0.04);
+        color: var(--adm-text-primary);
+    }
+
+    .dark-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Customer details */
+    .customer-user-cell {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .customer-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(124, 58, 237, 0.2), rgba(157, 92, 255, 0.1));
+        border: 1px solid var(--adm-border-violet);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--adm-violet-light);
+        flex-shrink: 0;
+    }
+
+    .customer-name {
+        font-weight: 600;
+        color: #ffffff;
+        font-size: 14px;
+    }
+
+    /* Badges */
+    .badge-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+    }
+
+    .badge-status.active {
+        background: rgba(16, 185, 129, 0.12);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-status.blocked {
+        background: rgba(239, 68, 68, 0.12);
+        color: #f87171;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    /* Action buttons */
+    .btn-action-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 7px 16px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        border: 1px solid transparent;
+    }
+
+    .btn-action-danger {
+        border-color: rgba(239, 68, 68, 0.4);
+        color: #f87171;
+        background: rgba(239, 68, 68, 0.08);
+    }
+
+    .btn-action-danger:hover {
+        background: #ef4444;
+        color: #ffffff;
+        border-color: #ef4444;
+    }
+
+    .btn-action-success {
+        border-color: rgba(16, 185, 129, 0.4);
+        color: #34d399;
+        background: rgba(16, 185, 129, 0.08);
+    }
+
+    .btn-action-success:hover {
+        background: #10b981;
+        color: #ffffff;
+        border-color: #10b981;
+    }
+
+    /* Pagination */
+    .pagination-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-top: 24px;
+    }
+
+    .adm-pages {
+        display: flex;
+        gap: 6px;
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .adm-pages li a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 36px;
+        padding: 0 8px;
+        border-radius: 8px;
+        background: var(--adm-bg-card);
+        border: 1px solid var(--adm-border);
+        color: var(--adm-text-secondary);
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+
+    .adm-pages li.active a,
+    .adm-pages li a:hover {
+        background: var(--adm-violet);
+        border-color: var(--adm-violet);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+    }
+</style>
+
+<div class="customers-page-container">
+    <!-- Header -->
+    <div class="page-header-wrap">
+        <div class="page-title-group">
+            <h2>Customers Directory</h2>
+            <p>Manage customer profiles, access permissions and account status</p>
+        </div>
     </div>
-</div>         
+
+    <!-- Search Toolbar -->
+    <div class="table-actions-bar">
+        <form action="/admin/users/" method="get" class="search-form-wrap">
+            <div class="search-input-group">
+                <i class="material-icons search-icon">search</i>
+                <input type="text" placeholder="Search customers by name or email..." name="search">
+            </div>
+            <button class="btn-search" type="submit">Search</button>
+        </form>
+    </div>
+
+    <!-- Customers Table -->
+    <div class="dark-table-card">
+        <div class="table-responsive">
+            <table class="dark-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Customer</th>
+                        <th scope="col">Email Address</th>
+                        <th scope="col">Phone Number</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Access Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% for(let i = 0; i < data.length; i++) { %>
+                        <tr>
+                            <td>
+                                <div class="customer-user-cell">
+                                    <div class="customer-avatar">
+                                        <%= data[i].name ? data[i].name.charAt(0).toUpperCase() : 'U' %>
+                                    </div>
+                                    <span class="customer-name"><%= data[i].name %></span>
+                                </div>
+                            </td>
+                            <td><%= data[i].email %></td>
+                            <td><%= data[i].phone || 'N/A' %></td>
+                            <td>
+                                <% if(data[i].isBlocked === false) { %>
+                                    <span class="badge-status active">
+                                        <span class="status-dot"></span>
+                                        Active
+                                    </span>
+                                <% } else { %>
+                                    <span class="badge-status blocked">
+                                        <span class="status-dot"></span>
+                                        Blocked
+                                    </span>
+                                <% } %>
+                            </td>
+                            <td>
+                                <% if(data[i].isBlocked === false) { %>
+                                    <a href="/admin/blockCustomer?id=<%= data[i]._id %>" class="btn-action-outline btn-action-danger" style="text-decoration: none;">
+                                        <i class="material-icons" style="font-size: 15px;">lock</i>
+                                        <span>Block</span>
+                                    </a>
+                                <% } else { %>
+                                    <a href="/admin/unblockCustomer?id=<%= data[i]._id %>" class="btn-action-outline btn-action-success" style="text-decoration: none;">
+                                        <i class="material-icons" style="font-size: 15px;">lock_open</i>
+                                        <span>Unblock</span>
+                                    </a>
+                                <% } %>
+                            </td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
         </div>
-        
-            <header class="card-header text-center mb-20">
-                <form action="/admin/users/" method="get" class="d-inline">
-                    <div class="input-group input-group-sm border border-1 border-grey rounded-pill" style="width: 500px; margin-left: 230px;">
-                        <input type="text" class="form-control border-0 rounded-pill" placeholder="Search customers..." name="search">
-                        <button class="btn  border-0" type="submit">Search</button>
-                    </div>
-                </form>
-            </header>
-            <div class="right mt-5">
-                <table class="table table-striped">
-                    <thead>
-                      <tr>
-                        <th scope="col"><b>Name</b></th>
-                        <th scope="col"><b>Email</b></th>
-                        <th scope="col"><b>Phone No</b></th>
-                        <th scope="col"><b>Action</b></th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                        <%for(let i=0;i<data.length;i++){%>
-                            <tr>
-                                <td><%=data[i].name%></td>
-                                <td><%=data[i].email%></td>
-                                <td><%=data[i].phone%></td>
-                                <td> 
-                                    <%if(data[i].isBlocked===false){%>
-                                        <button class="btn btn-danger" style="width: 80px;">
-                                            <a href="/admin/blockCustomer?id=<%=data[i]._id%>" class="text-white" style="text-decoration: none;">Block</a>
-                                        </button>
-                                        <%}else{%>
-                                        <button class="btn btn-success" style="width: 80px;">
-                                            <a href="/admin/unblockCustomer?id=<%=data[i]._id%>" class="text-white" style="text-decoration: none;">Unblock</a>
-                                        </button> 
-                                        <%}%>
-                                </td>
-                            </tr>
-                            <%}%>
-                    </tbody>
-                  </table>
-        </div>
-        <div class="container mt-3">
-            <nav aria-label="Page navigation">
-                <ul class="pagination justify-content-center mb-20" style="margin-right: 200px;">
-                    <%for(let i=1;i<=totalPages;i++){%>
-                        <li class="page-item <%=(i===currentPage) ? 'active' : '' %>">
-                            <a class="page-link" href="?page=<%= i %>"><%= i %></a>
-                        </li>
-                        <%}%>
-                </ul>
-            </nav>
-        </div>
-        <%- include("../../views/partials/admin/footer") %>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-wrapper">
+        <ul class="adm-pages">
+            <% for(let i = 1; i <= totalPages; i++) { %>
+                <li class="<%= (i === currentPage) ? 'active' : '' %>">
+                    <a href="?page=<%= i %>"><%= i %></a>
+                </li>
+            <% } %>
+        </ul>
+    </div>
+</div>
+
+<%- include("../../views/partials/admin/footer") %>

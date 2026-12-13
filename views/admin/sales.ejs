@@ -1,152 +1,513 @@
 <%- include("../../views/partials/admin/header") %>
-<style>
-        .filter-section {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-        .metrics-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-        }
-        .metric-card {
-            flex: 1;
-            min-width: 200px;
-            padding: 15px;
-           
-            
-            text-align: center;
-        }
-        .card{
-          background-color: rgb(255, 255, 255);
-        }
-        .metric-card h5 {
-            margin: 10px 0;
-            border: none;
-        }
-        .report-container {
-        margin: 20px auto;
-        max-width: 1200px;
-        padding: 20px;
-      
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-        @media print {
-         .report-container {
-            margin: 0;
-            box-shadow: none;
-          }
-        }
-
-</style>
+<link rel="stylesheet" href="/css/admin-design-system.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<div class="d-flex justify-content-end mb-4">
-  <form method="GET" action="/admin/sales" onsubmit="console.log('Filter:', this.filter.value, 'Start Date:', this.startDate.value, 'End Date:', this.endDate.value)">
-    <select name="filter" class="form-select w-auto me-2" onchange="toggleDateInputs(this.value)">
-      <option value="" disabled selected>Select Filter</option>
-      <option value="daily" <%= filter === 'daily' ? 'selected' : '' %>>Daily</option>
-      <option value="weekly" <%= filter === 'weekly' ? 'selected' : '' %>>Weekly</option>
-      <option value="monthly" <%= filter === 'monthly' ? 'selected' : '' %>>Monthly</option>
-      <option value="yearly" <%= filter === 'yearly' ? 'selected' : '' %>>Yearly</option>
-      <option value="custom" <%= filter === 'custom' ? 'selected' : '' %>>Custom Range</option>
-    </select>
-  
-    <div id="custom-date-range" style="display: none;">
-      <input type="date" name="startDate" class="form-control w-auto me-2" placeholder="Start Date" value="<%= startDate %>">
-      <input type="date" name="endDate" class="form-control w-auto me-2" placeholder="End Date" value="<%= endDate %>">
+
+<style>
+    .sales-page-container {
+        padding: 30px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-header-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+
+    .page-title-group h2 {
+        font-size: 24px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0 0 4px 0;
+    }
+
+    .page-title-group p {
+        font-size: 13.5px;
+        color: var(--adm-text-secondary);
+        margin: 0;
+    }
+
+    /* Filter & Export Toolbar */
+    .sales-toolbar {
+        background: var(--adm-bg-card);
+        border: 1px solid var(--adm-border);
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .filter-form-wrap {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .adm-select {
+        background: var(--adm-bg-card2);
+        color: var(--adm-text-primary);
+        border: 1px solid var(--adm-border);
+        border-radius: 8px;
+        padding: 9px 14px;
+        font-size: 13px;
+        outline: none;
+        cursor: pointer;
+        transition: border-color 0.15s ease;
+    }
+
+    .adm-select:focus {
+        border-color: var(--adm-violet);
+    }
+
+    .custom-date-box {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .adm-date-input {
+        background: var(--adm-bg-card2);
+        color: #ffffff;
+        border: 1px solid var(--adm-border);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font-size: 13px;
+        outline: none;
+        color-scheme: dark;
+    }
+
+    .adm-date-input:focus {
+        border-color: var(--adm-violet);
+    }
+
+    .btn-sales-filter {
+        background: var(--adm-violet);
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: background 0.15s ease;
+    }
+
+    .btn-sales-filter:hover {
+        background: var(--adm-violet-light);
+    }
+
+    .export-btns-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-export {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 9px 18px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        border: 1px solid transparent;
+    }
+
+    .btn-export-pdf {
+        background: linear-gradient(135deg, var(--adm-violet) 0%, #6d28d9 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+    }
+
+    .btn-export-pdf:hover {
+        background: linear-gradient(135deg, var(--adm-violet-light) 0%, var(--adm-violet) 100%);
+        transform: translateY(-1px);
+    }
+
+    .btn-export-excel {
+        background: rgba(16, 185, 129, 0.12);
+        border-color: rgba(16, 185, 129, 0.35);
+        color: #34d399;
+    }
+
+    .btn-export-excel:hover {
+        background: #10b981;
+        color: #ffffff;
+    }
+
+    /* Report Print/Display Container */
+    #salesReport {
+        background: var(--adm-bg-base);
+    }
+
+    /* Metrics 4-Box Grid */
+    .metrics-row-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .metric-card-box {
+        background: var(--adm-bg-card);
+        border: 1px solid var(--adm-border);
+        border-radius: 16px;
+        padding: 22px 24px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .metric-card-box::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, var(--box-accent, var(--adm-violet)), transparent);
+    }
+
+    .metric-card-box h5 {
+        font-size: 15px;
+        font-weight: 700;
+        color: #ffffff;
+        margin: 0 0 16px 0;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--adm-border);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .metric-card-box h5 .material-icons {
+        font-size: 19px;
+        color: var(--box-accent, var(--adm-violet-light));
+    }
+
+    .metric-item-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        font-size: 13px;
+        color: var(--adm-text-secondary);
+    }
+
+    .metric-item-row:last-child {
+        border-bottom: none;
+    }
+
+    .metric-val-highlight {
+        font-weight: 700;
+        color: #ffffff;
+    }
+
+    /* Order Details Dark Table */
+    .dark-table-card {
+        background: var(--adm-bg-card);
+        border: 1px solid var(--adm-border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+        margin-top: 24px;
+    }
+
+    .table-card-header {
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--adm-border);
+    }
+
+    .table-card-header h5 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: #ffffff;
+    }
+
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .dark-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .dark-table thead {
+        background: rgba(255, 255, 255, 0.025);
+        border-bottom: 1px solid var(--adm-border);
+    }
+
+    .dark-table th {
+        padding: 14px 20px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--adm-text-muted);
+        white-space: nowrap;
+    }
+
+    .dark-table td {
+        padding: 14px 20px;
+        font-size: 13px;
+        color: var(--adm-text-secondary);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        vertical-align: middle;
+    }
+
+    .dark-table tbody tr:hover td {
+        background: rgba(124, 58, 237, 0.04);
+        color: var(--adm-text-primary);
+    }
+
+    .dark-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .order-id-badge {
+        font-family: monospace;
+        font-size: 12.5px;
+        color: var(--adm-violet-light);
+        background: rgba(124, 58, 237, 0.1);
+        border: 1px solid var(--adm-border-violet);
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-weight: 600;
+    }
+
+    .payment-badge {
+        padding: 3px 8px;
+        background: var(--adm-bg-card2);
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--adm-text-primary);
+        border: 1px solid var(--adm-border);
+    }
+
+    @media print {
+        body {
+            background: #ffffff !important;
+            color: #000000 !important;
+        }
+        .navbar-aside, .main-header, .sales-toolbar, .export-btns-group {
+            display: none !important;
+        }
+        .main-wrap {
+            margin-left: 0 !important;
+        }
+        #salesReport {
+            box-shadow: none !important;
+            padding: 0 !important;
+        }
+        .metric-card-box, .dark-table-card {
+            background: #ffffff !important;
+            border: 1px solid #ccc !important;
+            color: #000000 !important;
+        }
+        .dark-table td, .dark-table th {
+            color: #000000 !important;
+            border-bottom: 1px solid #ddd !important;
+        }
+    }
+</style>
+
+<div class="sales-page-container">
+    <!-- Page Header -->
+    <div class="page-header-wrap">
+        <div class="page-title-group">
+            <h2>Financial & Sales Reports</h2>
+            <p>Comprehensive revenue breakdown, customer acquisition metrics, and order dispatch analytics</p>
+        </div>
+        <div class="export-btns-group">
+            <button id="downloadPdf" class="btn-export btn-export-pdf">
+                <i class="material-icons" style="font-size: 18px;">picture_as_pdf</i>
+                <span>Download PDF</span>
+            </button>
+            <a href="/admin/sales/excel?filter=<%= filter %>&startDate=<%= startDate %>&endDate=<%= endDate %>" class="btn-export btn-export-excel">
+                <i class="material-icons" style="font-size: 18px;">table_chart</i>
+                <span>Download Excel</span>
+            </a>
+        </div>
     </div>
-  
-    <button type="submit" class="btn btn-primary">Filter</button>
-  </form>
-</div>
-<div class="container my-4" id="salesReport">
-    <h3 class="text-center">SALES REPORT</h3>
 
-    <div class="row g-3">
-        <div class="col-md-6">
-          <div class="card p-3">
-            <h5>Summary</h5>
-            <p>Total Orders: <%= totalOrders %></p>
-            <p>Total Customers: <%= totalCustomers %></p>
-
-            <p>Total Revenue: ₹<%= totalRevenue.toFixed(2) %></p>
-            <p>Total Delivery Charge: <%= deliveryCharge.toFixed(2) %></p>
-            <p>Revenue After Discount: ₹<%= revenueAfterDiscount.toFixed(2) %></p>
-          </div>
-        </div>
-        <div class="col-md-6">
-          <div class="card p-3">
-            <h5>Order Status</h5>
-            <p>Pending: <%= statusCounts.Pending || 0 %></p>
-            <p>Delivered: <%= statusCounts.Delivered || 0 %></p>
-            <p>Cancelled: <%= statusCounts.Cancelled || 0 %></p>
-            <p>Processing: <%= statusCounts.Processing || 0 %></p>
-            <p>Placed: <%= statusCounts.Placed || 0 %></p>
-            <p>Shipped: <%= statusCounts.Shipped || 0 %></p>
-            
-          </div>
-        </div>
-      </div>
-
-    <!-- Payment Method Usage -->
-    <div class="row g-3 mt-4">
-      <div class="col-md-6">
-        <div class="card p-3">
-          <h5>Payment Methods</h5>
-          <% Object.entries(paymentMethods).forEach(([method, count]) => { %>
-            <p><%= method %>: <%= count %></p>
-          <% }) %>
-        </div>
-      </div>
-
-      <div class="col-md-6">
-        <div class="card p-3">
-          <h5>Total Discount</h5>
-          <p>Offer: ₹<%= totalDiscount.toFixed(2) %></p>
-          <p>Coupon offer: ₹<%= totalCouponAmount.toFixed(2) %></p>
-          <p>Total Disscount: ₹<%= totalDiscountOffer.toFixed(2) %></p>
+    <!-- Filter Toolbar -->
+    <div class="sales-toolbar">
+        <form method="GET" action="/admin/sales" class="filter-form-wrap" onsubmit="console.log('Filter:', this.filter.value, 'Start Date:', this.startDate.value, 'End Date:', this.endDate.value)">
+            <label style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--adm-text-muted);">Period:</label>
+            <select name="filter" class="adm-select" onchange="toggleDateInputs(this.value)">
+                <option value="" disabled selected>Select Filter</option>
+                <option value="daily" <%= filter === 'daily' ? 'selected' : '' %>>Daily</option>
+                <option value="weekly" <%= filter === 'weekly' ? 'selected' : '' %>>Weekly</option>
+                <option value="monthly" <%= filter === 'monthly' ? 'selected' : '' %>>Monthly</option>
+                <option value="yearly" <%= filter === 'yearly' ? 'selected' : '' %>>Yearly</option>
+                <option value="custom" <%= filter === 'custom' ? 'selected' : '' %>>Custom Range</option>
+            </select>
           
+            <div id="custom-date-range" class="custom-date-box" style="display: none;">
+                <input type="date" name="startDate" class="adm-date-input" placeholder="Start Date" value="<%= startDate %>">
+                <span style="color: var(--adm-text-muted);">to</span>
+                <input type="date" name="endDate" class="adm-date-input" placeholder="End Date" value="<%= endDate %>">
+            </div>
+          
+            <button type="submit" class="btn-sales-filter">
+                <i class="material-icons" style="font-size: 16px;">filter_alt</i>
+                <span>Apply Filter</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Printable Report Container -->
+    <div id="salesReport">
+        <!-- Top Metrics (Row 1) -->
+        <div class="metrics-row-grid">
+            <!-- Box 1: Revenue Summary -->
+            <div class="metric-card-box" style="--box-accent: #7c3aed;">
+                <h5><i class="material-icons">account_balance_wallet</i> Financial Summary</h5>
+                <div class="metric-item-row">
+                    <span>Total Orders:</span>
+                    <span class="metric-val-highlight"><%= totalOrders %></span>
+                </div>
+                <div class="metric-item-row">
+                    <span>Total Customers:</span>
+                    <span class="metric-val-highlight"><%= totalCustomers %></span>
+                </div>
+                <div class="metric-item-row">
+                    <span>Gross Revenue:</span>
+                    <span class="metric-val-highlight" style="color: #38bdf8;">₹<%= totalRevenue.toFixed(2) %></span>
+                </div>
+                <div class="metric-item-row">
+                    <span>Delivery Charges:</span>
+                    <span class="metric-val-highlight">₹<%= deliveryCharge.toFixed(2) %></span>
+                </div>
+                <div class="metric-item-row">
+                    <span>Net Revenue (Post Discount):</span>
+                    <span class="metric-val-highlight" style="color: #34d399;">₹<%= revenueAfterDiscount.toFixed(2) %></span>
+                </div>
+            </div>
+
+            <!-- Box 2: Order Fulfillment Status -->
+            <div class="metric-card-box" style="--box-accent: #10b981;">
+                <h5><i class="material-icons">local_shipping</i> Order Fulfillment Status</h5>
+                <div class="metric-item-row">
+                    <span>Pending:</span>
+                    <span class="metric-val-highlight" style="color: #fbbf24;"><%= statusCounts.Pending || 0 %></span>
+                </div>
+                <div class="metric-item-row">
+                    <span>Placed:</span>
+                    <span class="metric-val-highlight"><%= statusCounts.Placed || 0 %></span>
+                </div>
+                <div class="metric-item-row">
+                    <span>Processing:</span>
+                    <span class="metric-val-highlight"><%= statusCounts.Processing || 0 %></span>
+                </div>
+                <div class="metric-item-row">
+                    <span>Shipped:</span>
+                    <span class="metric-val-highlight"><%= statusCounts.Shipped || 0 %></span>
+                </div>
+                <div class="metric-item-row">
+                    <span>Delivered:</span>
+                    <span class="metric-val-highlight" style="color: #34d399;"><%= statusCounts.Delivered || 0 %></span>
+                </div>
+                <div class="metric-item-row">
+                    <span>Cancelled:</span>
+                    <span class="metric-val-highlight" style="color: #f87171;"><%= statusCounts.Cancelled || 0 %></span>
+                </div>
+            </div>
+
+            <!-- Box 3: Payment Gateway Usage -->
+            <div class="metric-card-box" style="--box-accent: #38bdf8;">
+                <h5><i class="material-icons">credit_card</i> Payment Methods</h5>
+                <% Object.entries(paymentMethods).forEach(([method, count]) => { %>
+                    <div class="metric-item-row">
+                        <span style="text-transform: capitalize;"><%= method %>:</span>
+                        <span class="metric-val-highlight"><%= count %> transactions</span>
+                    </div>
+                <% }) %>
+            </div>
+
+            <!-- Box 4: Discounts & Deductions -->
+            <div class="metric-card-box" style="--box-accent: #f59e0b;">
+                <h5><i class="material-icons">loyalty</i> Discounts & Promotions</h5>
+                <div class="metric-item-row">
+                    <span>Product Catalog Offers:</span>
+                    <span class="metric-val-highlight">₹<%= totalDiscount.toFixed(2) %></span>
+                </div>
+                <div class="metric-item-row">
+                    <span>Coupon Voucher Discounts:</span>
+                    <span class="metric-val-highlight">₹<%= totalCouponAmount.toFixed(2) %></span>
+                </div>
+                <div class="metric-item-row">
+                    <span>Total Discount Given:</span>
+                    <span class="metric-val-highlight" style="color: #fbbf24;">₹<%= totalDiscountOffer.toFixed(2) %></span>
+                </div>
+            </div>
         </div>
-      </div>
 
+        <!-- Orders Detailed Table -->
+        <div class="dark-table-card">
+            <div class="table-card-header">
+                <h5>Detailed Sales Records</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="dark-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Order ID</th>
+                            <th scope="col">Order Date</th>
+                            <th scope="col">Customer</th>
+                            <th scope="col">Payment Method</th>
+                            <th scope="col">Gross Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% orders.forEach(order => { %>
+                          <tr>
+                            <td>
+                                <span class="order-id-badge"><%= formatOrderId(order.orderId, order._id) %></span>
+                            </td>
+                            <td><%= moment(order.createdOn).format('DD/MM/YYYY') %></td>
+                            <td>
+                                <span style="font-weight: 500; color: #ffffff;"><%= order.userId?.name || 'N/A' %></span>
+                            </td>
+                            <td>
+                                <span class="payment-badge"><%= order.paymentMethod || 'N/A' %></span>
+                            </td>
+                            <td>
+                                <span style="font-weight: 700; color: #ffffff;">₹<%= order.totalPrice.toFixed(2) %></span>
+                            </td>
+                          </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
-  
-    <!-- Order Table -->
-    <div class="card mt-4 p-3">
-      <h5>Order Details</h5>
-      <table class="table table-bordered">
-        <thead>
-          <tr>
-            <th>Order ID</th>
-            <th>Date</th>
-            <th>Customer</th>
-            <th>Payment Method</th>
-            <th>Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-            <% orders.forEach(order => { %>
-              <tr>
-                <td><%= order.orderId %></td>
-                <td><%= moment(order.createdOn).format('DD/MM/YYYY') %></td>
-                <td><%= order.userId?.name || 'N/A' %></td>
-                <td><%= order.paymentMethod || 'N/A' %></td>
-                <td>₹<%= order.totalPrice.toFixed(2) %></td>
-              </tr>
-            <% }) %>
-          </tbody>
-      </table>
-    </div>
-  </div>
-  <button id="downloadPdf" class="btn btn-primary ms-2">Download PDF</button>
-  <a href="/admin/sales/excel?filter=<%= filter %>&startDate=<%= startDate %>&endDate=<%= endDate %>" class="btn btn-primary">Download Excel</a>
+</div>
 
-
-  <script>
-
+<script>
     document.getElementById('downloadPdf').addEventListener('click', async function () {
       try {
         const { jsPDF } = window.jspdf;
@@ -173,22 +534,21 @@
       }
     });
 
-  </script>
-  <script>
     function toggleDateInputs(filterValue) {
       const dateRangeDiv = document.getElementById('custom-date-range');
       if (filterValue === 'custom') {
-        dateRangeDiv.style.display = 'block';
+        dateRangeDiv.style.display = 'flex';
       } else {
         dateRangeDiv.style.display = 'none';
       }
     }
   
     window.onload = () => {
-      const filterValue = document.querySelector('[name="filter"]').value;
-      toggleDateInputs(filterValue);
+      const filterSelect = document.querySelector('[name="filter"]');
+      if (filterSelect) {
+        toggleDateInputs(filterSelect.value);
+      }
     };
-  </script>
-  
-  
+</script>
+
 <%- include("../../views/partials/admin/footer") %>

@@ -1,29 +1,93 @@
 <%- include("../../views/partials/user/header") %>
 
 <style>
-/* General Wishlist Section Styling */
+/* =====================================================
+   REGALIA — Luxury Dark Wishlist Page Styles
+   ===================================================== */
+.wishlist-page-wrapper {
+    background-color: var(--bg-primary, #0d0d0d);
+    color: var(--text-primary, #f5f0eb);
+    min-height: 100vh;
+}
+
+/* Breadcrumb */
+.breadcrumb-option {
+    background: #141414;
+    padding: 35px 0;
+    border-bottom: 1px solid var(--border-subtle, rgba(201,169,110,0.15));
+}
+.breadcrumb__text h4 {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold-primary, #c9a96e);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+.breadcrumb__links a {
+    color: var(--text-secondary, #b8b0a8);
+    font-size: 14px;
+    transition: color 0.2s ease;
+}
+.breadcrumb__links a:hover {
+    color: var(--gold-light, #e8c98a);
+}
+.breadcrumb__links span {
+    font-size: 14px;
+    color: var(--gold-primary, #c9a96e);
+    margin-left: 8px;
+}
+.breadcrumb__links span::before {
+    content: "•";
+    margin-right: 8px;
+    color: var(--text-muted, #6b6460);
+}
+
+/* Wishlist Section */
+.wishlist-section.spad {
+    background-color: var(--bg-primary, #0d0d0d);
+    padding: 60px 0 90px;
+}
+.wishlist-section h3 {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--gold-primary, #c9a96e);
+    letter-spacing: 1px;
+    margin-bottom: 30px;
+}
+
+/* Wishlist List */
 .wishlist-products {
     display: flex;
     flex-direction: column;
-    gap: 20px; /* Space between products */
-    margin-top: 20px;
+    gap: 20px;
 }
 
 .wishlist-item {
     display: flex;
-    align-items: flex-start;
-    gap: 20px;
-    padding: 15px;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    background-color: #f9f9f9;
+    align-items: center;
+    gap: 24px;
+    padding: 24px;
+    border: 1px solid var(--border-subtle, rgba(201,169,110,0.15));
+    border-radius: var(--radius-md, 12px);
+    background-color: var(--bg-card, #1a1a1a);
+    box-shadow: var(--shadow-card, 0 4px 24px rgba(0,0,0,0.45));
+    transition: all 0.3s ease;
+}
+.wishlist-item:hover {
+    border-color: var(--border-gold, rgba(201,169,110,0.5));
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    transform: translateY(-2px);
 }
 
 .wishlist-item-image img {
-    width: 80px; /* Small product image */
-    height: 80px;
+    width: 100px;
+    height: 100px;
     object-fit: cover;
-    border-radius: 5px;
+    border-radius: var(--radius-sm, 6px);
+    border: 1px solid rgba(201,169,110,0.25);
+    background: #141414;
 }
 
 .wishlist-item-details {
@@ -31,111 +95,176 @@
 }
 
 .wishlist-item-details h3 {
-    margin: 0 0 5px;
-    font-size: 18px;
-    color: #333;
+    margin: 0 0 8px;
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--text-primary, #f5f0eb);
 }
 
 .wishlist-item-details p {
-    margin: 5px 0;
+    margin: 4px 0;
     font-size: 14px;
-    color: #666;
+    color: var(--text-secondary, #b8b0a8);
+    line-height: 1.5;
+}
+.wishlist-item-details p:last-of-type {
+    color: var(--gold-primary, #c9a96e);
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 17px;
+    font-weight: 700;
+    margin-top: 8px;
 }
 
+/* Actions Row */
 .actions {
     display: flex;
-    justify-content: flex-end; /* Align buttons at the end */
-    gap: 10px;
-    margin-top: 7px; /* Add some space above the buttons */
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+    margin-top: 10px;
 }
 
-.actions button {
-    padding: 5px 15px;
-    font-size: 14px;
+.add-to-cart-btn {
+    padding: 10px 22px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
     cursor: pointer;
     border: none;
-    border-radius: 4px;
-    background-color: black; 
-    color: white; /* White text for contrast */
-    transition: background-color 0.3s ease;
+    border-radius: var(--radius-full, 9999px);
+    background: linear-gradient(135deg, var(--gold-primary, #c9a96e), var(--gold-dark, #a07850));
+    color: #0d0d0d;
+    box-shadow: 0 3px 12px rgba(201,169,110,0.25);
+    transition: all 0.25s ease;
+}
+.add-to-cart-btn:hover {
+    background: linear-gradient(135deg, var(--gold-light, #e8c98a), var(--gold-primary, #c9a96e));
+    box-shadow: 0 5px 18px rgba(201,169,110,0.4);
+    transform: translateY(-1px);
 }
 
-.actions button:hover {
-    background-color: #333; 
+/* Remove Button */
+.cart__close a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(248,113,113,0.12);
+    color: #f87171;
+    border: 1px solid rgba(248,113,113,0.25);
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+.cart__close a:hover {
+    background: #f87171;
+    color: #fff;
+    transform: scale(1.1);
 }
 
-/* Continue Shopping Button */
+/* Empty State */
+.wishlist-empty-state {
+    background: var(--bg-card, #1a1a1a);
+    border: 1px solid var(--border-subtle, rgba(201,169,110,0.15));
+    border-radius: var(--radius-md, 12px);
+    padding: 60px 30px;
+    text-align: center;
+    box-shadow: var(--shadow-card, 0 4px 24px rgba(0,0,0,0.45));
+}
+.wishlist-empty-state i {
+    font-size: 48px;
+    color: var(--gold-primary, #c9a96e);
+    margin-bottom: 20px;
+    display: inline-block;
+}
+.empty-message {
+    color: var(--text-secondary, #b8b0a8);
+    font-size: 16px;
+    margin-bottom: 24px;
+}
 .continue-btn {
     display: inline-block;
-    margin-top: 20px;
-    background-color: black;
-    color: white;
-    padding: 10px 15px;
+    background: linear-gradient(135deg, var(--gold-primary, #c9a96e), var(--gold-dark, #a07850));
+    color: #0d0d0d;
+    padding: 12px 30px;
     text-decoration: none;
-    border-radius: 5px;
-    transition: background-color 0.3s ease;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    border-radius: var(--radius-full, 9999px);
+    box-shadow: 0 4px 16px rgba(201,169,110,0.3);
+    transition: all 0.3s ease;
 }
-
-
 .continue-btn:hover {
-    background-color: #333;
+    background: linear-gradient(135deg, var(--gold-light, #e8c98a), var(--gold-primary, #c9a96e));
+    color: #0d0d0d;
+    box-shadow: 0 6px 22px rgba(201,169,110,0.45);
+    transform: translateY(-2px);
 }
 </style>
 
-<section class="breadcrumb-option">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="breadcrumb__text">
-                    <h4>My Wishlist</h4>
-                    <div class="breadcrumb__links">
-                        <a href="/">Home</a>
-                        <a href="/shop">Shop</a>
-                        <span>Wishlist</span>
+<div class="wishlist-page-wrapper">
+    <!-- Breadcrumb Section Begin -->
+    <section class="breadcrumb-option">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="breadcrumb__text">
+                        <h4>My Wishlist</h4>
+                        <div class="breadcrumb__links">
+                            <a href="/">Home</a>
+                            <a href="/shop">Shop</a>
+                            <span>Wishlist</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
+    <!-- Breadcrumb Section End -->
 
-<section class="wishlist-section spad">
-    <div class="container">
-        <h3>YOUR WISHLIST</h3>
-        <br>
-        <% if (wishlistProducts.length === 0) { %>
-            <p class="empty-message">Your wishlist is currently empty.</p>
-            <a href="/shop" class="continue-btn">Continue Shopping</a>
-        <% } else { %>
-            <div class="wishlist-products">
-                <% wishlistProducts.forEach(product => { %>
-                    <div class="wishlist-item">
-                        <div class="wishlist-item-image">
-                            <img src="/uploads/product-images/<%= product.image ? product.image : 'default-image.jpg' %>" 
-                                 alt="<%= product.name %>">
-                        </div>
-                        <div class="wishlist-item-details">
-                            <h3><%= product.name %></h3>
-                            <p><%= product.description %></p>
-                            <p>Price: ₹<%= product.price.toFixed(2) %></p>
-                            <div class="actions">
-                              
-                               
-                                <form class="addToCartForm" data-product-id="<%= product._id %>" style="display: inline;">
-                                    <button type="submit" class="add-to-cart-btn">Add to Cart</button>
-                                </form>
-                                <td class="cart__close">
-                                    <a href="/wishlist/remove/<%= product._id %>"><i class="fa fa-close"></i></a>
-                                </td>
-                                
+    <section class="wishlist-section spad">
+        <div class="container">
+            <h3>YOUR WISHLIST</h3>
+
+            <% if (wishlistProducts.length === 0) { %>
+                <div class="wishlist-empty-state">
+                    <i class="fa fa-heart-o"></i>
+                    <p class="empty-message">Your wishlist is currently empty.</p>
+                    <a href="/shop" class="continue-btn">Continue Shopping</a>
+                </div>
+            <% } else { %>
+                <div class="wishlist-products">
+                    <% wishlistProducts.forEach(product => { %>
+                        <div class="wishlist-item">
+                            <div class="wishlist-item-image">
+                                <img src="/uploads/product-images/<%= product.image ? product.image : 'default-image.jpg' %>" 
+                                     alt="<%= product.name %>">
+                            </div>
+                            <div class="wishlist-item-details">
+                                <h3><%= product.name %></h3>
+                                <p><%= product.description %></p>
+                                <p>Price: ₹<%= product.price.toFixed(2) %></p>
+                                <div class="actions">
+                                    <form class="addToCartForm" data-product-id="<%= product._id %>" style="display: inline;">
+                                        <button type="submit" class="add-to-cart-btn">Add to Cart</button>
+                                    </form>
+                                    <div class="cart__close" style="display: inline-block;">
+                                        <a href="/wishlist/remove/<%= product._id %>" title="Remove from wishlist"><i class="fa fa-close"></i></a>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                <% }) %>
-            </div>
-        <% } %>
-    </div>
-</section>
+                    <% }) %>
+                </div>
+            <% } %>
+        </div>
+    </section>
+</div>
 
 <%- include("../../views/partials/user/footer") %>
 
@@ -186,5 +315,4 @@
         });
     });
 });
-
 </script>

@@ -15,10 +15,11 @@ const env= require('dotenv').config();
 
 const addToCart = async (req, res) => {
     try {
-        const userId = req.session.user;
-        if (!userId) {
+        const sessionUser = req.session.user;
+        if (!sessionUser) {
             return res.redirect('/login'); 
         }
+        const userId = sessionUser._id || sessionUser;
        
         let  { productId, quantity } = req.body;
         quantity = quantity ? parseInt(quantity, 10) : 1;
@@ -67,26 +68,31 @@ const addToCart = async (req, res) => {
 
 const getCart = async (req, res) => {
     try {
-        const userId = req.session.user;
-        if (!userId) {
+        const sessionUser = req.session.user;
+        if (!sessionUser) {
             return res.redirect('/login');
         }
+        const userId = sessionUser._id || sessionUser;
 
-        const user = await User.findById(userId); // Assuming you have a User model
+        const user = await User.findById(userId);
 
         const cart = await Cart.findOne({ userId }).populate({
             path: 'items.productId',
-            select: 'productName salePrice productImage',
+            select: 'productName salePrice productImage category',
+            populate: {
+                path: 'category',
+                select: 'name',
+            },
         });
-       
 
-        const items = cart && cart.items.length > 0 ? cart.items : [];
+        const items = cart && cart.items.length > 0
+            ? cart.items.filter(item => item.productId)
+            : [];
         const subtotal = items.reduce((sum, item) => sum + item.totalPrice, 0);
-        const total = subtotal; 
+        const total = subtotal;
 
         res.render('cart', {
             user,
-            
             items,
             subtotal,
             total,
@@ -99,12 +105,13 @@ const getCart = async (req, res) => {
 
 const removeFromCart = async (req, res) => {
     try {
-        const userId = req.session.user;
+        const sessionUser = req.session.user;
         const productId = req.params.productId; 
 
-        if (!userId) {
+        if (!sessionUser) {
             return res.redirect('/login');
         }
+        const userId = sessionUser._id || sessionUser;
         const cart = await Cart.findOne({ userId });
 
         if (!cart) {
@@ -124,8 +131,13 @@ const removeFromCart = async (req, res) => {
 const changeQuantity = async (req, res) => {
     const { productId } = req.params;
     const { quantity } = req.body;  
+    const sessionUser = req.session.user;
+    if (!sessionUser) {
+        return res.status(401).json({ message: 'Unauthorized' });
+    }
+    const userId = sessionUser._id || sessionUser;
   
-    const cart = await Cart.findOne({ userId: req.session.user });
+    const cart = await Cart.findOne({ userId });
     
     if (!cart) {
         return res.status(404).json({ message: 'Cart not found' });
@@ -162,7 +174,11 @@ const changeQuantity = async (req, res) => {
 };
 const Checkout = async (req, res) => {
     try {
-        const userId = req.session.user; 
+        const sessionUser = req.session.user;
+        if (!sessionUser) {
+            return res.redirect('/login');
+        }
+        const userId = sessionUser._id || sessionUser; 
         const coupons =req.session.appliedCoupon || null;
         console.log(coupons);
 
@@ -208,10 +224,11 @@ const Checkout = async (req, res) => {
 
 const getCartCount = async (req, res) => {
     try {
-        const userId = req.session.user; 
-        if (!userId) {
+        const sessionUser = req.session.user; 
+        if (!sessionUser) {
             return res.json({ count: 0 });
         }
+        const userId = sessionUser._id || sessionUser;
 
         const cart = await Cart.findOne({ userId });
         const totalCount = cart 

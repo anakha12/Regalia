@@ -1,193 +1,969 @@
 <%- include("../../views/partials/admin/header") %>
+<link rel="stylesheet" href="/css/admin-design-system.css?v=2.2">
 
 <style>
-    .filter-container {
-      margin-bottom: 20px;
-      text-align: right;
+    .dashboard-wrapper {
+        padding: 28px 30px 44px;
+        max-width: 1440px;
+        margin: 0 auto;
     }
-  
-    .filter-container select {
-      padding: 8px 12px;
-      font-size: 16px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      outline: none;
-      background-color: #f9f9f9;
-      cursor: pointer;
-    }
-  
-    .container {
-      max-width: 1300px;
-      margin: 0 auto;
-      padding: 20px;
-    }
-  
-    .chart-container {
-      background: #fff;
-      padding: 20px;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      margin-bottom: 30px;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-      position: relative;
-       
-    }
-  
-    canvas {
-      display: block;
-      max-height: 400px;
-      width: 100%;
-      margin: 0 auto;
-    }
-  
-    .top-lists {
-      display: flex;
-      justify-content: space-between;
-      gap: 20px;
-    }
-  
-    .list-section {
-      flex: 1;
-      background: #fefefe;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      padding: 20px;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    }
-  
-    .list-section h2 {
-      font-size: 18px;
-      margin-bottom: 10px;
-    }
-  
-    .list-section ul {
-      list-style-type: none;
-      padding: 0;
-    }
-  
-    .list-section ul li {
-      font-size: 14px;
-      padding: 5px 0;
-      border-bottom: 1px solid #eee;
-    }
-  
-    .list-section ul li:last-child {
-      border-bottom: none;
-    }
-  </style>
-  
 
-<div class="container">
-  <h1>Admin Dashboard</h1>
+    /* Header */
+    .dash-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 26px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--adm-border);
+    }
 
-  <!-- Filter Dropdown -->
-  <div class="filter-container">
-    <label for="filter">View Data:</label>
-    <select id="filter">
-      <option value="weekly">Weekly</option>
-      <option value="monthly" selected>Monthly</option>
-      <option value="yearly">Yearly</option>
-    </select>
-  </div>
+    .dash-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--adm-text-primary);
+        letter-spacing: -0.02em;
+        margin: 0 0 4px 0;
+    }
 
-  <!-- Chart Container -->
-  <div class="chart-container">
-    <canvas id="salesChart"></canvas>
-  </div>
+    .dash-subtitle {
+        font-size: 13.5px;
+        color: var(--adm-text-secondary);
+        margin: 0;
+    }
 
-  <!-- Top Lists -->
-  <div class="top-lists">
-    <div class="list-section">
-      <h2>Top 10 Best-Selling Products</h2>
-      <ul>
-        <% topProducts.forEach(product => { %>
-          <li><%= product.productDetails.productName %> - <%= product.totalSold %> sold</li>
-        <% }) %>
-      </ul>
+    .dash-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .dash-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 15px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--adm-border);
+        background: var(--adm-bg-card);
+        color: var(--adm-text-primary);
+        transition: all 0.2s ease;
+    }
+
+    .dash-action-btn:hover {
+        border-color: var(--adm-border-violet);
+        background: var(--adm-bg-card2);
+        color: var(--adm-text-primary);
+        transform: translateY(-1px);
+    }
+
+    .dash-action-btn.primary {
+        background: linear-gradient(135deg, #7c3aed, #6d28d9);
+        border-color: rgba(157, 92, 255, 0.5);
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(124, 58, 237, 0.28);
+    }
+
+    .dash-action-btn.primary:hover {
+        box-shadow: 0 6px 20px rgba(124, 58, 237, 0.42);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .kpi-card {
+        position: relative;
+        background: var(--adm-bg-card);
+        border: 1px solid var(--adm-border);
+        border-radius: 14px;
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+        overflow: hidden;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .kpi-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--kpi-accent, var(--adm-violet));
+        opacity: 0.85;
+    }
+
+    .kpi-card:hover {
+        border-color: var(--adm-border-violet);
+        transform: translateY(-2px);
+    }
+
+    .kpi-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .kpi-label {
+        font-size: 11.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--adm-text-secondary);
+        margin-bottom: 6px;
+    }
+
+    .kpi-value {
+        font-size: 26px;
+        font-weight: 700;
+        color: var(--adm-text-primary);
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+    }
+
+    .kpi-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+        background: var(--kpi-icon-bg, rgba(124, 58, 237, 0.14));
+        color: var(--kpi-accent, #9d5cff);
+        border: 1px solid var(--kpi-icon-border, rgba(124, 58, 237, 0.28));
+    }
+
+    .kpi-footer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 12.5px;
+        color: var(--adm-text-secondary);
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .kpi-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+    }
+
+    .kpi-pill.success {
+        background: rgba(16, 185, 129, 0.14);
+        color: #34d399;
+    }
+
+    .kpi-pill.warn {
+        background: rgba(245, 158, 11, 0.14);
+        color: #fbbf24;
+    }
+
+    /* Section Card Base */
+    .dash-card {
+        background: var(--adm-bg-card);
+        border: 1px solid var(--adm-border);
+        border-radius: 14px;
+        padding: 22px 24px;
+        margin-bottom: 24px;
+    }
+
+    .dash-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .dash-card-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--adm-text-primary);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .dash-card-title i {
+        color: var(--adm-violet-light);
+        font-size: 15px;
+    }
+
+    .dash-card-sub {
+        font-size: 12.5px;
+        color: var(--adm-text-secondary);
+        margin-top: 3px;
+    }
+
+    /* Chart Controls & Summary */
+    .chart-controls-wrap {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+    .period-metrics {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 6px 12px;
+        background: var(--adm-bg-card2);
+        border: 1px solid var(--adm-border);
+        border-radius: 10px;
+        font-size: 12.5px;
+    }
+
+    .period-metric-item span {
+        color: var(--adm-text-secondary);
+        margin-right: 4px;
+    }
+
+    .period-metric-item strong {
+        color: var(--adm-text-primary);
+        font-weight: 600;
+    }
+
+    .range-pills {
+        display: inline-flex;
+        background: var(--adm-bg-card2);
+        border: 1px solid var(--adm-border);
+        border-radius: 10px;
+        padding: 3px;
+        gap: 3px;
+    }
+
+    .range-pill {
+        border: none;
+        background: transparent;
+        color: var(--adm-text-secondary);
+        font-size: 12.5px;
+        font-weight: 600;
+        padding: 6px 14px;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+
+    .range-pill:hover {
+        color: var(--adm-text-primary);
+    }
+
+    .range-pill.active {
+        background: var(--adm-violet);
+        color: #ffffff;
+        box-shadow: 0 2px 8px rgba(124, 58, 237, 0.35);
+    }
+
+    .chart-box {
+        position: relative;
+        height: 350px;
+        width: 100%;
+    }
+
+    /* Recent Orders Table */
+    .recent-table-wrap {
+        overflow-x: auto;
+    }
+
+    .recent-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .recent-table th {
+        text-align: left;
+        padding: 10px 14px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--adm-text-secondary);
+        border-bottom: 1px solid var(--adm-border);
+        white-space: nowrap;
+    }
+
+    .recent-table td {
+        padding: 13px 14px;
+        font-size: 13.5px;
+        color: var(--adm-text-primary);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        vertical-align: middle;
+    }
+
+    .recent-table tbody tr:hover {
+        background: rgba(124, 58, 237, 0.05);
+    }
+
+    .recent-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .order-id-pill {
+        font-family: 'Inter', monospace;
+        font-weight: 600;
+        font-size: 12.5px;
+        color: var(--adm-violet-light);
+        background: rgba(124, 58, 237, 0.12);
+        border: 1px solid rgba(124, 58, 237, 0.25);
+        padding: 4px 9px;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+
+    .cust-name {
+        font-weight: 600;
+        color: var(--adm-text-primary);
+    }
+
+    .cust-email {
+        font-size: 12px;
+        color: var(--adm-text-secondary);
+    }
+
+    .status-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-chip::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .status-chip.delivered { background: rgba(16, 185, 129, 0.14); color: #34d399; }
+    .status-chip.cancelled { background: rgba(239, 68, 68, 0.14); color: #f87171; }
+    .status-chip.shipped   { background: rgba(56, 189, 248, 0.14); color: #38bdf8; }
+    .status-chip.pending   { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
+
+    .view-all-link {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--adm-violet-light);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .view-all-link:hover {
+        color: #c4b5fd;
+    }
+
+    /* Top Lists Grid */
+    .top-lists-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .top-lists-grid .dash-card {
+        margin-bottom: 0;
+    }
+
+    .leader-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .leader-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 13px;
+        border-radius: 10px;
+        background: var(--adm-bg-card2);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        transition: border-color 0.2s ease;
+    }
+
+    .leader-item:hover {
+        border-color: var(--adm-border-violet);
+    }
+
+    .rank-badge {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        flex-shrink: 0;
+        background: rgba(148, 163, 184, 0.12);
+        color: var(--adm-text-secondary);
+    }
+
+    .rank-badge.r1 { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .rank-badge.r2 { background: rgba(203, 213, 225, 0.18); color: #e2e8f0; border: 1px solid rgba(203, 213, 225, 0.3); }
+    .rank-badge.r3 { background: rgba(217, 119, 6, 0.18); color: #fb923c; border: 1px solid rgba(217, 119, 6, 0.3); }
+
+    .leader-thumb {
+        width: 38px;
+        height: 38px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: var(--adm-bg-base);
+        border: 1px solid var(--adm-border);
+        flex-shrink: 0;
+    }
+
+    .leader-main {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .leader-name-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 5px;
+    }
+
+    .leader-name {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--adm-text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .leader-metrics {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .leader-rev {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--adm-text-secondary);
+    }
+
+    .sold-pill {
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 600;
+        background: rgba(124, 58, 237, 0.16);
+        color: #c4b5fd;
+        white-space: nowrap;
+    }
+
+    .progress-track {
+        width: 100%;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #7c3aed, #38bdf8);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 36px 16px;
+        color: var(--adm-text-secondary);
+        font-size: 13.5px;
+    }
+
+    @media (max-width: 1200px) {
+        .kpi-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .top-lists-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .dashboard-wrapper {
+            padding: 18px 16px 32px;
+        }
+        .kpi-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="dashboard-wrapper">
+    <!-- Page Header -->
+    <div class="dash-header">
+        <div>
+            <h1 class="dash-title">Admin Dashboard</h1>
+            <p class="dash-subtitle">Live store performance, sales trends, recent orders &amp; top performers</p>
+        </div>
+        <div class="dash-actions">
+            <a href="/admin/sales" class="dash-action-btn">
+                <i class="fas fa-file-invoice-dollar"></i> Sales Report
+            </a>
+            <a href="/admin/orderList" class="dash-action-btn">
+                <i class="fas fa-shopping-bag"></i> Orders
+            </a>
+            <a href="/admin/addProducts" class="dash-action-btn primary">
+                <i class="fas fa-plus"></i> Add Product
+            </a>
+        </div>
     </div>
-    <div class="list-section">
-      <h2>Top 10 Best-Selling Categories</h2>
-      <ul>
-        <% topCategories.forEach(category => { %>
-          <li><%= category.categoryDetails.name %> - <%= category.totalSold %> sold</li>
-        <% }) %>
-      </ul>
+
+    <!-- Real Database KPI Cards -->
+    <div class="kpi-grid">
+        <div class="kpi-card" style="--kpi-accent: #9d5cff; --kpi-icon-bg: rgba(124, 58, 237, 0.16); --kpi-icon-border: rgba(157, 92, 255, 0.3);">
+            <div class="kpi-top">
+                <div>
+                    <div class="kpi-label">Total Revenue</div>
+                    <div class="kpi-value">&#8377;<%= Math.round(stats.totalRevenue || 0).toLocaleString('en-IN') %></div>
+                </div>
+                <div class="kpi-icon-box">
+                    <i class="fas fa-indian-rupee-sign"></i>
+                </div>
+            </div>
+            <div class="kpi-footer">
+                <span>Avg. order value:</span>
+                <strong style="color: var(--adm-text-primary);">&#8377;<%= Math.round(stats.avgOrderValue || 0).toLocaleString('en-IN') %></strong>
+            </div>
+        </div>
+
+        <div class="kpi-card" style="--kpi-accent: #38bdf8; --kpi-icon-bg: rgba(56, 189, 248, 0.14); --kpi-icon-border: rgba(56, 189, 248, 0.28);">
+            <div class="kpi-top">
+                <div>
+                    <div class="kpi-label">Total Orders</div>
+                    <div class="kpi-value"><%= (stats.totalOrders || 0).toLocaleString('en-IN') %></div>
+                </div>
+                <div class="kpi-icon-box">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+            </div>
+            <div class="kpi-footer">
+                <span class="kpi-pill success"><%= stats.deliveredOrders || 0 %> delivered</span>
+                <span class="kpi-pill warn"><%= stats.pendingOrders || 0 %> in progress</span>
+            </div>
+        </div>
+
+        <div class="kpi-card" style="--kpi-accent: #34d399; --kpi-icon-bg: rgba(16, 185, 129, 0.14); --kpi-icon-border: rgba(16, 185, 129, 0.28);">
+            <div class="kpi-top">
+                <div>
+                    <div class="kpi-label">Customers</div>
+                    <div class="kpi-value"><%= (stats.totalCustomers || 0).toLocaleString('en-IN') %></div>
+                </div>
+                <div class="kpi-icon-box">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+            <div class="kpi-footer">
+                <span>Registered storefront accounts</span>
+            </div>
+        </div>
+
+        <div class="kpi-card" style="--kpi-accent: #fbbf24; --kpi-icon-bg: rgba(245, 158, 11, 0.14); --kpi-icon-border: rgba(245, 158, 11, 0.28);">
+            <div class="kpi-top">
+                <div>
+                    <div class="kpi-label">Active Products</div>
+                    <div class="kpi-value"><%= (stats.totalProducts || 0).toLocaleString('en-IN') %></div>
+                </div>
+                <div class="kpi-icon-box">
+                    <i class="fas fa-box-open"></i>
+                </div>
+            </div>
+            <div class="kpi-footer">
+                <span>Across <strong style="color: var(--adm-text-primary);"><%= stats.listedCategories || 0 %></strong> active categories</span>
+            </div>
+        </div>
     </div>
-  </div>
+
+    <!-- Dual-Axis Sales & Orders Chart -->
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <div>
+                <h2 class="dash-card-title">
+                    <i class="fas fa-chart-area"></i> Revenue &amp; Order Overview
+                </h2>
+                <div class="dash-card-sub">Excludes failed payments and cancelled/returned items</div>
+            </div>
+            <div class="chart-controls-wrap">
+                <div class="period-metrics">
+                    <div class="period-metric-item">
+                        <span>Period Revenue:</span>
+                        <strong id="periodRevenue">&#8377;0</strong>
+                    </div>
+                    <div class="period-metric-item">
+                        <span>Orders:</span>
+                        <strong id="periodOrders">0</strong>
+                    </div>
+                </div>
+                <div class="range-pills" role="group" aria-label="Chart range">
+                    <button type="button" class="range-pill" data-range="weekly">Weekly</button>
+                    <button type="button" class="range-pill active" data-range="monthly">Monthly</button>
+                    <button type="button" class="range-pill" data-range="yearly">Yearly</button>
+                </div>
+            </div>
+        </div>
+        <div class="chart-box">
+            <canvas id="salesChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="dash-card">
+        <div class="dash-card-header">
+            <div>
+                <h2 class="dash-card-title">
+                    <i class="fas fa-clock"></i> Recent Orders
+                </h2>
+                <div class="dash-card-sub">Latest customer orders placed on Regalia</div>
+            </div>
+            <a href="/admin/orderList" class="view-all-link">
+                View all orders <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <% if (recentOrders && recentOrders.length > 0) { %>
+            <div class="recent-table-wrap">
+                <table class="recent-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Payment</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% recentOrders.forEach((order) => {
+                            const statusLower = (order.status || 'Pending').toLowerCase();
+                            let chipClass = 'pending';
+                            if (statusLower === 'delivered') chipClass = 'delivered';
+                            else if (statusLower === 'cancelled') chipClass = 'cancelled';
+                            else if (statusLower === 'shipped' || statusLower === 'out for delivery') chipClass = 'shipped';
+                        %>
+                            <tr>
+                                <td>
+                                    <span class="order-id-pill"><%= formatOrderId(order.orderId, order._id) %></span>
+                                </td>
+                                <td>
+                                    <div class="cust-name"><%= order.userId?.name || 'Customer' %></div>
+                                    <div class="cust-email"><%= order.userId?.email || '' %></div>
+                                </td>
+                                <td>
+                                    <%= new Date(order.createdOn).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) %>
+                                </td>
+                                <td>
+                                    <span style="text-transform: uppercase; font-size: 12px; font-weight: 600;"><%= order.paymentMethod || 'N/A' %></span>
+                                    <span class="cust-email"> &middot; <%= order.paymentStatus || 'Pending' %></span>
+                                </td>
+                                <td style="font-weight: 600;">
+                                    &#8377;<%= Math.round(order.totalPrice || 0).toLocaleString('en-IN') %>
+                                </td>
+                                <td>
+                                    <span class="status-chip <%= chipClass %>"><%= order.status %></span>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            </div>
+        <% } else { %>
+            <div class="empty-state">No orders found in the database yet.</div>
+        <% } %>
+    </div>
+
+    <!-- Top Products & Top Categories -->
+    <div class="top-lists-grid">
+        <!-- Top 10 Products -->
+        <div class="dash-card">
+            <div class="dash-card-header">
+                <div>
+                    <h2 class="dash-card-title">
+                        <i class="fas fa-trophy"></i> Top 10 Best-Selling Products
+                    </h2>
+                    <div class="dash-card-sub">Ranked by net units sold</div>
+                </div>
+                <a href="/admin/products" class="view-all-link">Catalog <i class="fas fa-arrow-right"></i></a>
+            </div>
+
+            <% if (topProducts && topProducts.length > 0) {
+                const maxProdSold = Math.max(...topProducts.map(p => p.totalSold || 0), 1);
+            %>
+                <ul class="leader-list">
+                    <% topProducts.forEach((product, index) => {
+                        const rankClass = index === 0 ? 'r1' : index === 1 ? 'r2' : index === 2 ? 'r3' : '';
+                        const pct = Math.max(6, Math.round(((product.totalSold || 0) / maxProdSold) * 100));
+                        const imgFile = product.productDetails?.productImage?.[0] || '';
+                    %>
+                        <li class="leader-item">
+                            <span class="rank-badge <%= rankClass %>"><%= index + 1 %></span>
+                            <% if (imgFile) { %>
+                                <img
+                                    class="leader-thumb"
+                                    src="/uploads/re-image/<%= imgFile %>"
+                                    alt="<%= product.productDetails.productName %>"
+                                    onerror="if (!this.dataset.triedAlt) { this.dataset.triedAlt='1'; this.src='/uploads/product-images/<%= imgFile %>'; } else { this.style.display='none'; }"
+                                />
+                            <% } %>
+                            <div class="leader-main">
+                                <div class="leader-name-row">
+                                    <span class="leader-name"><%= product.productDetails.productName %></span>
+                                    <div class="leader-metrics">
+                                        <span class="leader-rev">&#8377;<%= Math.round(product.totalRevenue || 0).toLocaleString('en-IN') %></span>
+                                        <span class="sold-pill"><%= product.totalSold %> sold</span>
+                                    </div>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill" style="width: <%= pct %>%"></div>
+                                </div>
+                            </div>
+                        </li>
+                    <% }); %>
+                </ul>
+            <% } else { %>
+                <div class="empty-state">No product sales data yet.</div>
+            <% } %>
+        </div>
+
+        <!-- Top 10 Categories -->
+        <div class="dash-card">
+            <div class="dash-card-header">
+                <div>
+                    <h2 class="dash-card-title">
+                        <i class="fas fa-layer-group"></i> Top 10 Best-Selling Categories
+                    </h2>
+                    <div class="dash-card-sub">Ranked by net category volume</div>
+                </div>
+                <a href="/admin/category" class="view-all-link">Categories <i class="fas fa-arrow-right"></i></a>
+            </div>
+
+            <% if (topCategories && topCategories.length > 0) {
+                const maxCatSold = Math.max(...topCategories.map(c => c.totalSold || 0), 1);
+            %>
+                <ul class="leader-list">
+                    <% topCategories.forEach((category, index) => {
+                        const rankClass = index === 0 ? 'r1' : index === 1 ? 'r2' : index === 2 ? 'r3' : '';
+                        const pct = Math.max(6, Math.round(((category.totalSold || 0) / maxCatSold) * 100));
+                    %>
+                        <li class="leader-item">
+                            <span class="rank-badge <%= rankClass %>"><%= index + 1 %></span>
+                            <div class="leader-main">
+                                <div class="leader-name-row">
+                                    <span class="leader-name"><%= category.categoryDetails.name %></span>
+                                    <div class="leader-metrics">
+                                        <span class="leader-rev">&#8377;<%= Math.round(category.totalRevenue || 0).toLocaleString('en-IN') %></span>
+                                        <span class="sold-pill"><%= category.totalSold %> sold</span>
+                                    </div>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-fill" style="width: <%= pct %>%"></div>
+                                </div>
+                            </div>
+                        </li>
+                    <% }); %>
+                </ul>
+            <% } else { %>
+                <div class="empty-state">No category sales data yet.</div>
+            <% } %>
+        </div>
+    </div>
 </div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous"></script>
 <script>
   document.addEventListener('DOMContentLoaded', () => {
-    const salesChartElement = document.getElementById('salesChart');
-    const filterElement = document.getElementById('filter');
-    let chartInstance;
+    const canvas = document.getElementById('salesChart');
+    const rangeButtons = document.querySelectorAll('.range-pill');
+    const periodRevenueEl = document.getElementById('periodRevenue');
+    const periodOrdersEl = document.getElementById('periodOrders');
+    let currentRange = 'monthly';
+    let chartInstance = null;
+
+    const formatINR = (val) => '₹' + Math.round(Number(val) || 0).toLocaleString('en-IN');
 
     const fetchChartData = async (range) => {
       try {
-        const response = await fetch(`/admin/dashboard/chart-data?range=${range}`);
-        if (!response.ok) {
-          throw new Error(`Failed to fetch data: ${response.statusText}`);
-        }
-        const data = await response.json();
-        console.log("Fetched Data:", data);
-        return data;
+        const response = await fetch(`/admin/dashboard/chart-data?range=${encodeURIComponent(range)}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return await response.json();
       } catch (error) {
-        console.error("Error fetching chart data:", error);
+        console.error('Error fetching chart data:', error);
         return { labels: [], totalOrdersData: [], revenueData: [] };
       }
     };
 
-    const updateChart = async () => {
-      const range = filterElement.value;
-      const { labels, totalOrdersData, revenueData } = await fetchChartData(range);
+    const renderChart = async (range) => {
+      const { labels = [], totalOrdersData = [], revenueData = [] } = await fetchChartData(range);
+
+      const sumRevenue = revenueData.reduce((acc, v) => acc + (Number(v) || 0), 0);
+      const sumOrders = totalOrdersData.reduce((acc, v) => acc + (Number(v) || 0), 0);
+      periodRevenueEl.textContent = formatINR(sumRevenue);
+      periodOrdersEl.textContent = sumOrders.toLocaleString('en-IN');
+
+      const ctx = canvas.getContext('2d');
+      const revGradient = ctx.createLinearGradient(0, 0, 0, 340);
+      revGradient.addColorStop(0, 'rgba(124, 58, 237, 0.78)');
+      revGradient.addColorStop(1, 'rgba(124, 58, 237, 0.14)');
 
       if (chartInstance) {
         chartInstance.destroy();
       }
 
-      chartInstance = new Chart(salesChartElement.getContext('2d'), {
-        type: 'bar',
+      chartInstance = new Chart(ctx, {
         data: {
           labels,
           datasets: [
             {
-              label: 'Total Orders',
-              data: totalOrdersData,
-              backgroundColor: 'rgba(75, 192, 192, 0.5)',
-              borderColor: 'rgba(75, 192, 192, 1)',
-              borderWidth: 1,
+              type: 'bar',
+              label: 'Revenue (₹)',
+              data: revenueData,
+              yAxisID: 'yRevenue',
+              backgroundColor: revGradient,
+              borderColor: '#9d5cff',
+              borderWidth: 1.5,
+              borderRadius: 6,
+              maxBarThickness: 44,
+              order: 2,
             },
             {
-              label: 'Revenue',
-              data: revenueData,
-              backgroundColor: 'rgba(54, 162, 235, 0.5)',
-              borderColor: 'rgba(54, 162, 235, 1)',
-              borderWidth: 1,
+              type: 'line',
+              label: 'Orders',
+              data: totalOrdersData,
+              yAxisID: 'yOrders',
+              borderColor: '#38bdf8',
+              backgroundColor: 'rgba(56, 189, 248, 0.15)',
+              borderWidth: 2.5,
+              tension: 0.35,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              pointBackgroundColor: '#38bdf8',
+              pointBorderColor: '#161b27',
+              pointBorderWidth: 2,
+              order: 1,
             },
           ],
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: {
-            x: {
-              stacked: false,
+          interaction: {
+            mode: 'index',
+            intersect: false,
+          },
+          plugins: {
+            legend: {
+              labels: {
+                color: '#cbd5e1',
+                usePointStyle: true,
+                pointStyle: 'circle',
+                padding: 18,
+                font: { family: 'Inter', size: 12, weight: '600' },
+              },
             },
-            y: {
-              beginAtZero: true,
+            tooltip: {
+              backgroundColor: '#1e2536',
+              titleColor: '#f1f5f9',
+              bodyColor: '#cbd5e1',
+              borderColor: 'rgba(157, 92, 255, 0.35)',
+              borderWidth: 1,
+              padding: 12,
+              callbacks: {
+                label(context) {
+                  if (context.dataset.yAxisID === 'yRevenue') {
+                    return ` Revenue: ${formatINR(context.parsed.y)}`;
+                  }
+                  return ` Orders: ${context.parsed.y}`;
+                },
+              },
             },
           },
-          barPercentage: 0.8,
-          categoryPercentage: 0.9,
+          scales: {
+            x: {
+              ticks: { color: '#94a3b8', font: { family: 'Inter', size: 11.5 } },
+              grid: { color: 'rgba(255, 255, 255, 0.04)' },
+            },
+            yRevenue: {
+              type: 'linear',
+              position: 'left',
+              beginAtZero: true,
+              ticks: {
+                color: '#a78bfa',
+                font: { family: 'Inter', size: 11 },
+                callback: (val) => formatINR(val),
+              },
+              grid: { color: 'rgba(255, 255, 255, 0.05)' },
+            },
+            yOrders: {
+              type: 'linear',
+              position: 'right',
+              beginAtZero: true,
+              ticks: {
+                color: '#38bdf8',
+                precision: 0,
+                font: { family: 'Inter', size: 11 },
+              },
+              grid: { drawOnChartArea: false },
+            },
+          },
         },
       });
     };
 
-    filterElement.addEventListener('change', updateChart);
-    updateChart(); // Initialize on page load
+    rangeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.dataset.range;
+        if (selected === currentRange) return;
+        currentRange = selected;
+        rangeButtons.forEach((b) => b.classList.toggle('active', b === btn));
+        renderChart(currentRange);
+      });
+    });
+
+    renderChart(currentRange);
   });
 </script>
-
-
 
 <%- include("../../views/partials/admin/footer") %>

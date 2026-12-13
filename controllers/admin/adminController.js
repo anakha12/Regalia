@@ -43,16 +43,40 @@ const login = async (req, res) => {
 
 
 const loadDashboard = async (req, res) => {
-    try {
-      const topProducts = await Order.aggregate([
+  try {
+    const [
+      topProducts,
+      topCategories,
+      totalCustomers,
+      totalProducts,
+      listedCategories,
+      totalOrders,
+      pendingOrders,
+      deliveredOrders,
+      cancelledOrders,
+      revenueAgg,
+      recentOrders,
+    ] = await Promise.all([
+      Order.aggregate([
+        { $match: { paymentStatus: { $ne: "Failed" }, status: { $ne: "Cancelled" } } },
         { $unwind: "$Ordereditems" },
+        { $match: { "Ordereditems.status": { $nin: ["Cancelled", "Returned"] } } },
         {
           $group: {
             _id: "$Ordereditems.product",
             totalSold: { $sum: "$Ordereditems.quantity" },
+            totalRevenue: {
+              $sum: {
+                $cond: [
+                  { $gt: ["$Ordereditems.totalPrice", 0] },
+                  "$Ordereditems.totalPrice",
+                  "$Ordereditems.price",
+                ],
+              },
+            },
           },
         },
-        { $sort: { totalSold: -1 } },
+        { $sort: { totalSold: -1, totalRevenue: -1 } },
         { $limit: 10 },
         {
           $lookup: {
@@ -63,10 +87,11 @@ const loadDashboard = async (req, res) => {
           },
         },
         { $unwind: "$productDetails" },
-      ]);
-  
-      const topCategories = await Order.aggregate([
+      ]),
+      Order.aggregate([
+        { $match: { paymentStatus: { $ne: "Failed" }, status: { $ne: "Cancelled" } } },
         { $unwind: "$Ordereditems" },
+        { $match: { "Ordereditems.status": { $nin: ["Cancelled", "Returned"] } } },
         {
           $lookup: {
             from: "products",
@@ -80,37 +105,80 @@ const loadDashboard = async (req, res) => {
           $group: {
             _id: "$productDetails.category",
             totalSold: { $sum: "$Ordereditems.quantity" },
+            totalRevenue: {
+              $sum: {
+                $cond: [
+                  { $gt: ["$Ordereditems.totalPrice", 0] },
+                  "$Ordereditems.totalPrice",
+                  "$Ordereditems.price",
+                ],
+              },
+            },
           },
         },
-        { $sort: { totalSold: -1 } },
+        { $sort: { totalSold: -1, totalRevenue: -1 } },
         { $limit: 10 },
         {
           $lookup: {
-            from: "categories", 
+            from: "categories",
             localField: "_id",
             foreignField: "_id",
             as: "categoryDetails",
           },
         },
         { $unwind: "$categoryDetails" },
-      ]);
-  
-      const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May'];
-      const totalOrdersData = [10, 20, 30, 40, 50];
-      const revenueData = [100, 200, 300, 400, 500];
-  
-      res.render('dashboard', {
-        topProducts,
-        topCategories,
-        labels: [], 
-        totalOrdersData: [],
-        revenueData: [],
-      });
-    } catch (err) {
-      console.error(err);
-      res.status(500).send("Internal Server Error");
-    }
-  };
+      ]),
+      User.countDocuments({ isAdmin: false }),
+      Product.countDocuments({ isBlocked: false }),
+      Category.countDocuments({ isListed: true }),
+      Order.countDocuments(),
+      Order.countDocuments({
+        status: { $in: ["Pending", "Processing", "Placed", "Shipped", "Out for Delivery"] },
+      }),
+      Order.countDocuments({ status: "Delivered" }),
+      Order.countDocuments({ status: "Cancelled" }),
+      Order.aggregate([
+        { $match: { paymentStatus: { $ne: "Failed" }, status: { $ne: "Cancelled" } } },
+        {
+          $group: {
+            _id: null,
+            totalRevenue: { $sum: { $ifNull: ["$totalPrice", 0] } },
+            activeOrdersCount: { $sum: 1 },
+          },
+        },
+      ]),
+      Order.find()
+        .populate("userId", "name email")
+        .sort({ createdOn: -1 })
+        .limit(6)
+        .lean(),
+    ]);
+
+    const totalRevenue = revenueAgg[0]?.totalRevenue || 0;
+    const activeOrdersCount = revenueAgg[0]?.activeOrdersCount || 0;
+    const avgOrderValue = activeOrdersCount > 0 ? totalRevenue / activeOrdersCount : 0;
+
+    res.render("dashboard", {
+      topProducts,
+      topCategories,
+      recentOrders,
+      stats: {
+        totalRevenue,
+        avgOrderValue,
+        totalOrders,
+        pendingOrders,
+        deliveredOrders,
+        cancelledOrders,
+        totalCustomers,
+        totalProducts,
+        listedCategories,
+      },
+    });
+  } catch (err) {
+    console.error("Error loading dashboard:", err);
+    res.status(500).send("Internal Server Error");
+  }
+};
   
 
 
@@ -136,83 +204,145 @@ const logout = async (req, res) => {
 
 const loadChartData = async (req, res) => {
   try {
-    const { range } = req.query;
+    const activeRange = ["weekly", "monthly", "yearly"].includes(req.query.range)
+      ? req.query.range
+      : "monthly";
 
-    let startDate;
     const endDate = new Date();
+    endDate.setHours(23, 59, 59, 999);
+    let startDate = new Date(endDate);
 
-    if (range === "weekly") {
-      startDate = new Date();
+    if (activeRange === "weekly") {
       startDate.setDate(endDate.getDate() - 6);
-    } else if (range === "monthly") {
-      startDate = new Date();
-      startDate.setMonth(endDate.getMonth() - 1);
-    } else if (range === "yearly") {
-      startDate = new Date();
-      startDate.setFullYear(endDate.getFullYear() - 1);
+      startDate.setHours(0, 0, 0, 0);
+    } else if (activeRange === "monthly") {
+      startDate.setDate(endDate.getDate() - 29);
+      startDate.setHours(0, 0, 0, 0);
+    } else {
+      startDate = new Date(endDate.getFullYear(), endDate.getMonth() - 11, 1, 0, 0, 0, 0);
     }
 
-    const ordersData = await Order.aggregate([
-      {
-        $match: {
-          createdOn: { $gte: startDate, $lte: endDate },
-          paymentStatus: "Success",
-        },
-      },
-      {
-        $unwind: "$Ordereditems",
-      },
-      {
-        $match: {
-          "Ordereditems.status": { $nin: ["Cancelled", "Returned"] },
-        },
-      },
-      {
-        $group: {
-          _id: range === "yearly"
-            ? { $dateToString: { format: "%Y-%m", date: "$createdOn" } } 
-            : range === "monthly"
-            ? { weekOfMonth: { $ceil: { $divide: [{ $dayOfMonth: "$createdOn" }, 7] } } }
-            : { $dayOfWeek: "$createdOn" }, 
-          totalOrders: { $sum: 1 },
-          revenue: { $sum: "$Ordereditems.totalPrice" },
-        },
-      },
-      { $sort: { "_id.weekOfMonth": 1 } },
-    ]);
+    const orders = await Order.find({
+      createdOn: { $gte: startDate, $lte: endDate },
+      paymentStatus: { $ne: "Failed" },
+      status: { $ne: "Cancelled" },
+    })
+      .select("createdOn totalPrice Ordereditems.status Ordereditems.totalPrice Ordereditems.price")
+      .lean();
+
+    const validOrders = orders
+      .map((order) => {
+        const activeItems = (order.Ordereditems || []).filter(
+          (item) => item.status !== "Cancelled" && item.status !== "Returned"
+        );
+        if (activeItems.length === 0) return null;
+        const revenue =
+          Number(order.totalPrice) > 0
+            ? Number(order.totalPrice)
+            : activeItems.reduce(
+                (sum, item) => sum + (Number(item.totalPrice) || Number(item.price) || 0),
+                0
+              );
+        return {
+          createdOn: new Date(order.createdOn),
+          revenue,
+        };
+      })
+      .filter(Boolean);
 
     const labels = [];
     const totalOrdersData = [];
     const revenueData = [];
 
-    if (range === "weekly") {
-      const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-      for (let i = 0; i < 7; i++) {
-        const day = days[i];
-        const match = ordersData.find((data) => data._id === i + 1);
-        labels.push(day);
-        totalOrdersData.push(match ? match.totalOrders : 0);
-        revenueData.push(match ? match.revenue : 0);
+    if (activeRange === "weekly") {
+      const bucketMap = new Map();
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(endDate);
+        d.setDate(endDate.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+          d.getDate()
+        ).padStart(2, "0")}`;
+        const label = d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric" });
+        bucketMap.set(key, { label, orders: 0, revenue: 0 });
       }
-    } else if (range === "monthly") {
-      for (let i = 1; i <= 4; i++) {
-        const weekLabel = `Week ${i}`;
-        const match = ordersData.find((data) => data._id.weekOfMonth === i);
-        labels.push(weekLabel);
-        totalOrdersData.push(match ? match.totalOrders : 0);
-        revenueData.push(match ? match.revenue : 0);
+
+      for (const order of validOrders) {
+        const d = order.createdOn;
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+          d.getDate()
+        ).padStart(2, "0")}`;
+        const bucket = bucketMap.get(key);
+        if (bucket) {
+          bucket.orders += 1;
+          bucket.revenue += order.revenue;
+        }
       }
-    } else if (range === "yearly") {
-      const months = [
-        "January", "February", "March", "April", "May", "June",
-        "July", "August", "September", "October", "November", "December",
-      ];
-      for (let i = 0; i < 12; i++) {
-        const yearMonth = `${endDate.getFullYear()}-${String(i + 1).padStart(2, "0")}`;
-        const match = ordersData.find((data) => data._id === yearMonth);
-        labels.push(months[i]);
-        totalOrdersData.push(match ? match.totalOrders : 0);
-        revenueData.push(match ? match.revenue : 0);
+
+      for (const bucket of bucketMap.values()) {
+        labels.push(bucket.label);
+        totalOrdersData.push(bucket.orders);
+        revenueData.push(Math.round(bucket.revenue));
+      }
+    } else if (activeRange === "monthly") {
+      // Split the rolling 30-day window into 5 equal 6-day buckets so every day is captured
+      const buckets = [];
+      for (let b = 0; b < 5; b++) {
+        const bStart = new Date(startDate);
+        bStart.setDate(startDate.getDate() + b * 6);
+        bStart.setHours(0, 0, 0, 0);
+
+        const bEnd = new Date(bStart);
+        bEnd.setDate(bStart.getDate() + 5);
+        bEnd.setHours(23, 59, 59, 999);
+
+        const startTxt = bStart.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+        const endTxt = bEnd.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+        buckets.push({
+          start: bStart.getTime(),
+          end: bEnd.getTime(),
+          label: `${startTxt} – ${endTxt}`,
+          orders: 0,
+          revenue: 0,
+        });
+      }
+
+      for (const order of validOrders) {
+        const ts = order.createdOn.getTime();
+        const bucket = buckets.find((b) => ts >= b.start && ts <= b.end);
+        if (bucket) {
+          bucket.orders += 1;
+          bucket.revenue += order.revenue;
+        }
+      }
+
+      for (const bucket of buckets) {
+        labels.push(bucket.label);
+        totalOrdersData.push(bucket.orders);
+        revenueData.push(Math.round(bucket.revenue));
+      }
+    } else {
+      const bucketMap = new Map();
+      for (let i = 11; i >= 0; i--) {
+        const d = new Date(endDate.getFullYear(), endDate.getMonth() - i, 1);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        const label = d.toLocaleDateString("en-IN", { month: "short", year: "2-digit" });
+        bucketMap.set(key, { label, orders: 0, revenue: 0 });
+      }
+
+      for (const order of validOrders) {
+        const d = order.createdOn;
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        const bucket = bucketMap.get(key);
+        if (bucket) {
+          bucket.orders += 1;
+          bucket.revenue += order.revenue;
+        }
+      }
+
+      for (const bucket of bucketMap.values()) {
+        labels.push(bucket.label);
+        totalOrdersData.push(bucket.orders);
+        revenueData.push(Math.round(bucket.revenue));
       }
     }
 

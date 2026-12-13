@@ -1,313 +1,380 @@
 <%- include("../../views/partials/user/header") %>
+
 <style>
-  /* General Adjustments */
-  body {
-    font-family: 'Arial', sans-serif;
-    background-color: #f9f9f9;
-    color: #333;
-    margin: 0;
-    padding: 0;
-  }
-  
-  /* Main Container and Breadcrumb Styles */
-  .main {
-    padding: 40px 0;
-  }
-  .page-header.breadcrumb-wrap {
-    background-color: #f5f5f5;
-    padding: 20px 0;
-  }
-  .breadcrumb {
+/* =====================================================
+   REGALIA — Luxury Dark Profile Page Styles
+   ===================================================== */
+.profile-page-wrapper {
+    background-color: var(--bg-primary, #0d0d0d);
+    color: var(--text-primary, #f5f0eb);
+    min-height: 100vh;
+    padding-bottom: 70px;
+}
+
+/* Profile Banner / Breadcrumb */
+.profile-header-banner {
+    background: linear-gradient(135deg, #141414 0%, #1a1a1a 50%, #141414 100%);
+    border-bottom: 1px solid var(--border-subtle, rgba(201,169,110,0.15));
+    padding: 35px 0;
+    margin-bottom: 40px;
+}
+.profile-breadcrumb {
     display: flex;
     align-items: center;
-    font-size: 16px;
-    color: #333;
-  }
-  .breadcrumb a {
-    color: #007bff;
+    font-size: 14px;
+    color: var(--text-secondary, #b8b0a8);
+}
+.profile-breadcrumb a {
+    color: var(--text-secondary, #b8b0a8);
     text-decoration: none;
-    margin: 0 5px;
-    position: relative;
-  }
-  .breadcrumb a:hover {
-    color: #0056b3;
-  }
-  .breadcrumb span {
-    margin: 0 5px;
-    color: #666;
-  }
-  .breadcrumb a::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background-color: #007bff;
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.3s ease;
-  }
-  .breadcrumb a:hover::after {
-    transform: scaleX(1);
-  }
-  
-  /* Card Styles */
-  .card {
-    
-    background-color: #fff;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    margin-bottom: 20px;
-  }
-  .card-header {
-    background-color: #121313;
-    color: #fff;
+    transition: color 0.2s ease;
+}
+.profile-breadcrumb a:hover {
+    color: var(--gold-light, #e8c98a);
+}
+.profile-breadcrumb span {
+    margin: 0 10px;
+    color: var(--text-muted, #6b6460);
+}
+.profile-breadcrumb span.current {
+    color: var(--gold-primary, #c9a96e);
+}
+
+/* Dashboard Sidebar Menu */
+.dashboard-menu {
+    background: var(--bg-card, #1a1a1a);
+    border: 1px solid var(--border-subtle, rgba(201,169,110,0.15));
+    border-radius: var(--radius-md, 12px);
+    padding: 18px 12px;
+    box-shadow: var(--shadow-card, 0 4px 24px rgba(0,0,0,0.45));
+    margin-bottom: 30px;
+}
+.dashboard-menu .nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+.dashboard-menu .nav-item {
+    margin: 0;
+}
+.dashboard-menu .nav-link {
+    color: var(--text-secondary, #b8b0a8);
+    font-size: 15px;
+    font-weight: 500;
+    padding: 12px 18px;
+    border-radius: var(--radius-sm, 6px);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    border-left: 3px solid transparent;
+}
+.dashboard-menu .nav-link i {
+    font-size: 16px;
+    color: var(--gold-primary, #c9a96e);
+}
+.dashboard-menu .nav-link:hover {
+    color: var(--gold-light, #e8c98a);
+    background: rgba(201,169,110,0.08);
+    padding-left: 22px;
+}
+.dashboard-menu .nav-link.active {
+    color: var(--gold-primary, #c9a96e);
+    font-weight: 600;
+    background: rgba(201,169,110,0.12);
+    border-left: 3px solid var(--gold-primary, #c9a96e);
+}
+
+/* Profile Card */
+.dashboard-content .card {
+    background: var(--bg-card, #1a1a1a);
+    border: 1px solid var(--border-subtle, rgba(201,169,110,0.15));
+    border-radius: var(--radius-md, 12px);
+    box-shadow: var(--shadow-card, 0 4px 24px rgba(0,0,0,0.45));
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+.dashboard-content .card-header {
+    background: linear-gradient(135deg, rgba(201,169,110,0.12), rgba(20,20,20,0.8));
+    border-bottom: 1px solid var(--border-subtle, rgba(201,169,110,0.2));
+    padding: 18px 24px;
+}
+.dashboard-content .card-header h5 {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    color: var(--gold-primary, #c9a96e);
     font-size: 18px;
-    padding: 10px 15px;
-    
-  }
-  .card-green {
-    background-color: #fff;
-  }
-  
-  /* Button Styles */
-  .btn-success {
-    background-color: #0f0f0f;
-    border-color: #111111;
-    color: #fff;
-  }
-  .btn-success:hover {
-    background-color: #080808;
-    border-color: #0a0a0a;
-  }
-  .btn-small {
-  font-size: 14px;
-  padding: 5px 10px;
-  background-color: transparent;
-  color: #000;
-  text-decoration: none;
-  font-weight: bold;
-  display: inline-block;
-
-  transition: color 0.3s ease, border-color 0.3s ease;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin: 0;
+}
+.dashboard-content .card-body {
+    padding: 32px 28px;
+}
+.card-title {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--text-primary, #f5f0eb);
+    margin-bottom: 20px;
+}
+.card-text {
+    font-size: 15px;
+    color: var(--text-secondary, #b8b0a8);
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+.card-text strong {
+    color: var(--gold-primary, #c9a96e);
+    font-weight: 600;
 }
 
+/* Action Buttons */
+.btn-success,
+.btn-edit-profile {
+    display: inline-block;
+    padding: 10px 28px;
+    border: 1px solid var(--gold-primary, #c9a96e) !important;
+    border-radius: var(--radius-full, 9999px) !important;
+    color: var(--gold-primary, #c9a96e) !important;
+    background: transparent !important;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    margin-top: 15px;
+}
+.btn-success:hover,
+.btn-edit-profile:hover {
+    background: linear-gradient(135deg, var(--gold-primary, #c9a96e), var(--gold-dark, #a07850)) !important;
+    color: #0d0d0d !important;
+    box-shadow: 0 4px 16px rgba(201,169,110,0.3);
+    transform: translateY(-2px);
+}
+
+/* Address Cards */
+.address-card {
+    background: var(--bg-card, #1a1a1a);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius-md, 12px);
+    transition: all 0.25s ease;
+    height: 100%;
+}
+.address-card:hover {
+    border-color: var(--border-gold, rgba(201,169,110,0.5));
+}
+.address-card address {
+    color: var(--text-secondary, #b8b0a8);
+    font-style: normal;
+    line-height: 1.6;
+    margin-bottom: 12px;
+}
+.address-card p {
+    color: var(--text-muted, #6b6460);
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+.btn-small {
+    font-size: 13px;
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid rgba(201,169,110,0.3);
+    border-radius: var(--radius-sm, 6px);
+    color: var(--gold-primary, #c9a96e);
+    text-decoration: none;
+    font-weight: 500;
+    display: inline-block;
+    transition: all 0.2s ease;
+}
 .btn-small:hover {
-  color: #333;
-  border-color: #000;
+    background: rgba(201,169,110,0.15);
+    color: var(--gold-light, #e8c98a);
+    border-color: var(--gold-primary, #c9a96e);
 }
 
-  
-  /* Dashboard Menu */
-  .dashboard-menu {
-    background-color: #fff;
-    
-    padding: 15px;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  }
-  .dashboard-menu .nav-link {
-    font-weight: bold;
-    color: #111111;
-    transition: color 0.3s ease, box-shadow 0.3s ease;
-  }
-  .dashboard-menu .nav-link:hover {
-    color: #171818;
-    box-shadow: 0 4px 15px rgba(15, 15, 15, 0.5);
-  }
-  
-  /* Address Styles */
-  .add-address-container {
-    margin-top: 20px;
+/* Add Address Button */
+.add-address-container {
+    margin-top: 30px;
     text-align: center;
-  }
-  .add-address-container .btn {
-    background-color: #010407;
-    color: #fff;
+    width: 100%;
+}
+.add-address-container .btn,
+.add-address-container button {
+    background: linear-gradient(135deg, var(--gold-primary, #c9a96e), var(--gold-dark, #a07850));
+    color: #0d0d0d;
     border: none;
-    transition: background-color 0.3s ease;
-  }
-  .add-address-container .btn:hover {
-    background-color: #090a0a;
-  }
-  
-  /* Responsive Adjustments */
-  @media (max-width: 768px) {
-    .dashboard-menu {
-      padding: 10px;
-    }
-    .card {
-      margin-bottom: 15px;
-    }
-    .breadcrumb {
-      font-size: 14px;
-    }
-    .btn-small {
-      padding: 5px 8px;
-      font-size: 12px;
-    }
-  }
-  </style>
-  
+    padding: 12px 32px;
+    border-radius: var(--radius-full, 9999px);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 4px 18px rgba(201,169,110,0.3);
+    transition: all 0.3s ease;
+}
+.add-address-container .btn:hover,
+.add-address-container button:hover {
+    background: linear-gradient(135deg, var(--gold-light, #e8c98a), var(--gold-primary, #c9a96e));
+    box-shadow: 0 6px 24px rgba(201,169,110,0.45);
+    transform: translateY(-2px);
+}
+</style>
 
+<div class="profile-page-wrapper">
+    <!-- Header Banner -->
+    <div class="profile-header-banner">
+        <div class="container">
+            <div class="profile-breadcrumb">
+                <a href="/" rel="nofollow">Home</a>
+                <span>/</span> Profile <span>/</span> <span class="current">Account</span>
+            </div>
+        </div>
+    </div>
 
-<main class="main">
- <div class="page-header breadcrumb-wrap mb-3">
-   <div class="container">
-     <div class="breadcrumb">
-       <a href="#" rel="nofollow">Home</a>
-       <span></span> Profile <span></span> Account
-     </div>
-   </div>
- </div>
-  <section class="pt-10 pb-10">
-   <div class="container">
-     <div class="row">
-       <div class="col-lg-10 m-auto">
-         <div class="row">
-           <div class="col-md-4">
-             <div class="dashboard-menu">
-               <ul class="nav flex-column" role="tablist">
-                 <li class="nav-item">
-                   <a class="nav-link active" id="dashboard-tab" data-bs-toggle="tab" href="#dashboard" role="tab" aria-controls="dashboard" aria-selected="false">
-                     <i class="fi-rs-settings-sliders mr-10"></i>Dashboard
-                   </a>
-                 </li>
-                 <li class="nav-item">
-                   <a class="nav-link" id="address-tab" data-bs-toggle="tab" href="#address" role="tab" aria-controls="address" aria-selected="true">
-                     <i class="fi-rs-marker mr-10"></i>My Address
-                   </a>
-                 </li>
-                 <li class="nav-item">
-                  <a class="nav-link" href="/order">
-                    <i class="fi-rs-sign-out mr-10"></i>Orders
-                  </a>
-                </li>
-                 
-                 <li class="nav-item">
-                  <a class="nav-link" href="/wallet">
-                     <i class="fi-rs-shopping-cart-check mr-10"></i>Wallet
-                   </a>
-                 </li>
-                
-                 <!-- <li class="nav-item">
-                   <a class="nav-link" id="track-orders-tab" data-bs-toggle="tab" href="#referal" role="tab" aria-controls="track-orders" aria-selected="false">
-                     <i class="fi-rs-shopping-cart-check mr-10"></i>Referals
-                   </a>
-                 </li> -->
-                 <li class="nav-item">
-                   <a class="nav-link" href="/logout">
-                     <i class="fi-rs-sign-out mr-10"></i>Logout
-                   </a>
-                 </li>
-               </ul>
-             </div>
-           </div>
-           <div class="col-md-8">
-             <div class="tab-content dashboard-content">
-
-
-               <div class="tab-pane fade show active" id="dashboard" role="tabpanel" aria-labelledby="dashboard-tab">
-                 <div class="card card-green">
-                   <div class="card-header">
-                     <h5 class="mb-0 text-center">USER PROFILE</h5>
-                   </div>
-                   <div class="card-body text-center">
-                     <h5 class="card-title"><%=user.name%></h5>
-                     <p class="card-text">
-                       <strong>Phone:</strong><%=user.phone%>
-                     </p>
-                     <p class="card-text">
-                       <strong>Email:</strong><%=user.email%>
-                     </p>
-                     <p class="card-text">
-                      <strong>ReferralCode:</strong><%=user.referralCode%>
-                    </p>
-                     <a href="/edit-profile" class="btn btn-sm btn-success ml-2">Edit</a>
-                    
-                   </div>
-                 </div>
-               </div>
-
-
-               <div
-                 class="tab-pane fade"
-                 id="address"
-                 role="tabpanel"
-                 aria-labelledby="address-tab"
-               >
-                 <div class="row">
-                  <% if (userAddress) { %>
-                    <% userAddress.address.forEach((address) => { %>
-                      <div class="col-lg-6">
-                        <div class="card mb-3 mb-lg-0">
-                          <div class="card-header">
-                            <h5 class="mb-0"><%= address.addressType %></h5>
-                          </div>
-                          
-                          <div class="card-body">
-                            <address>
-                              <%= address.name %><br/>
-                              <%= address.city %><br/>
-                              <%= address.landMark %><br/>
-                              <%= address.state %><br/>
-                            </address>
-                            <p><%= address.pincode %></p>
-                            <p><%= address.phone %></p>
-                            <p><%= address.altPhone %></p>
-                            <div class="d-flex justify-content-between">
-                              <a href="/editAddress?id=<%=address._id%>" class="btn-small">Edit</a>
-                              <a href="/deleteAddress?id=<%=address._id%>" class="btn-small" onclick="return confirm('Are you sure you want to delete it this address?')">Delete</a>
+    <section class="pt-10 pb-10">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-10 m-auto">
+                    <div class="row">
+                        <!-- Sidebar Navigation -->
+                        <div class="col-md-4">
+                            <div class="dashboard-menu">
+                                <ul class="nav flex-column" role="tablist">
+                                    <li class="nav-item">
+                                        <a class="nav-link active" id="dashboard-tab" data-toggle="tab" data-bs-toggle="tab" href="#dashboard" role="tab" aria-controls="dashboard" aria-selected="true">
+                                            <i class="fi-rs-settings-sliders mr-10 fa fa-user"></i>Dashboard
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" id="address-tab" data-toggle="tab" data-bs-toggle="tab" href="#address" role="tab" aria-controls="address" aria-selected="false">
+                                            <i class="fi-rs-marker mr-10 fa fa-map-marker"></i>My Address
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="/order">
+                                            <i class="fi-rs-sign-out mr-10 fa fa-shopping-bag"></i>Orders
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="/wallet">
+                                            <i class="fi-rs-shopping-cart-check mr-10 fa fa-credit-card"></i>Wallet
+                                        </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="/logout">
+                                            <i class="fi-rs-sign-out mr-10 fa fa-sign-out"></i>Logout
+                                        </a>
+                                    </li>
+                                </ul>
                             </div>
-                          </div>
                         </div>
-                      </div>
-                    <% }) %>
-                  <% } else { %>
-                    <div class="col-lg-6">
-                      <div class="card mb-3 mb-lg-0">
-                        <div class="card-header">
-                          <h5 class="mb-0"></h5>
+
+                        <!-- Content Panels -->
+                        <div class="col-md-8">
+                            <div class="tab-content dashboard-content">
+
+                                <!-- Dashboard Tab -->
+                                <div class="tab-pane fade show active" id="dashboard" role="tabpanel" aria-labelledby="dashboard-tab">
+                                    <div class="card card-green">
+                                        <div class="card-header">
+                                            <h5 class="mb-0 text-center">USER PROFILE</h5>
+                                        </div>
+                                        <div class="card-body text-center">
+                                            <h5 class="card-title"><%=user.name%></h5>
+                                            <p class="card-text">
+                                                <strong>Phone:</strong> <%=user.phone%>
+                                            </p>
+                                            <p class="card-text">
+                                                <strong>Email:</strong> <%=user.email%>
+                                            </p>
+                                            <p class="card-text">
+                                                <strong>ReferralCode:</strong> <%=user.referralCode%>
+                                            </p>
+                                            <a href="/edit-profile" class="btn btn-sm btn-success ml-2">Edit</a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Address Tab -->
+                                <div class="tab-pane fade" id="address" role="tabpanel" aria-labelledby="address-tab">
+                                    <div class="row">
+                                        <% if (userAddress) { %>
+                                            <% userAddress.address.forEach((address) => { %>
+                                                <div class="col-lg-6 mb-4">
+                                                    <div class="card address-card mb-3 mb-lg-0">
+                                                        <div class="card-header">
+                                                            <h5 class="mb-0"><%= address.addressType %></h5>
+                                                        </div>
+                                                        <div class="card-body">
+                                                            <address>
+                                                                <strong><%= address.name %></strong><br/>
+                                                                <%= address.city %><br/>
+                                                                <%= address.landMark %><br/>
+                                                                <%= address.state %><br/>
+                                                            </address>
+                                                            <p>Pincode: <%= address.pincode %></p>
+                                                            <p>Phone: <%= address.phone %></p>
+                                                            <p>Alt Phone: <%= address.altPhone %></p>
+                                                            <div class="d-flex justify-content-between mt-3">
+                                                                <a href="/editAddress?id=<%=address._id%>" class="btn-small">Edit</a>
+                                                                <a href="/deleteAddress?id=<%=address._id%>" class="btn-small" onclick="return confirm('Are you sure you want to delete it this address?')">Delete</a>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            <% }) %>
+                                        <% } else { %>
+                                            <div class="col-lg-6 mb-4">
+                                                <div class="card address-card mb-3 mb-lg-0">
+                                                    <div class="card-header">
+                                                        <h5 class="mb-0">Address</h5>
+                                                    </div>
+                                                    <div class="card-body">
+                                                        <address>No address saved.</address>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        <% } %>
+                                      
+                                        <div class="add-address-container">
+                                            <a href="/addAddress">
+                                                <button class="btn btn-primary w-70">
+                                                    Add address
+                                                </button>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Referral Tab -->
+                                <div class="tab-pane fade" id="referal" role="tabpanel" aria-labelledby="track-orders-tab">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5 class="mb-0">Referral</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <h6 class="mb-3" style="color: var(--gold-light, #e8c98a);">Refer your friends and earn money!</h6>
+                                            <p style="color: var(--text-secondary, #b8b0a8);">Share your code: <strong style="color: var(--gold-primary, #c9a96e);"><%= user.referralCode %></strong></p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
                         </div>
-                        <div class="card-body">
-                          <address>No address</address>
-                        </div>
-                      </div>
                     </div>
-                  <% } %>
-                 
-                   <div class="add-address-container">
-                     <a href="/addAddress">
-                       <button class="btn btn-primary w-70">
-                         Add address
-                       </button>
-                     </a>
-                   </div>
-                 </div>
-               </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
 
-
-
-
-               <div class="tab-pane fade" id="referal" role="tabpanel" aria-labelledby="track-orders-tab">
-                 <div class="card">
-                   <div class="card-header">
-                     <h5 class="mb-0">Referal</h5>
-                   </div>
-                   <div class="card-body">
-                     <h6 class="mb-3">Refer your friends and earn money!</h6>
-                     <p>Share this link: <strong>></strong></p>
-                     <p>Earned: ₹</p>
-                   </div>
-                 </div>
-               </div>
-       </div>
-     </div>
-   </div>
- </section>
-</main>
 <%- include("../../views/partials/user/footer") %>
-
-
-
-
-

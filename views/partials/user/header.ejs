@@ -1,208 +1,182 @@
 <!DOCTYPE html>
-<html lang="zxx">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="description" content="Male_Fashion Template">
-    <meta name="keywords" content="Male_Fashion, unica, creative, html">
+    <meta name="description" content="Regalia — Luxury Beauty & Makeup">
+    <meta name="keywords" content="regalia, luxury beauty, makeup, cosmetics">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>Regalia</title>
+    <title>Regalia — Luxury Beauty</title>
 
-    <!-- Google Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;600;700;800;900&display=swap"
-    rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 
-    <!-- Css Styles -->
+    <!-- Core CSS -->
     <link rel="stylesheet" href="/css/bootstrap.min.css" type="text/css">
-   <link rel="stylesheet" href="/css/font-awesome.min.css" type="text/css">
-   <link rel="stylesheet" href="/css/elegant-icons.css" type="text/css">
-   <link rel="stylesheet" href="/css/magnific-popup.css" type="text/css">
-   <link rel="stylesheet" href="/css/nice-select.css" type="text/css">
-   <link rel="stylesheet" href="/css/owl.carousel.min.css" type="text/css">
-   <link rel="stylesheet" href="/css/slicknav.min.css" type="text/css">
-   <link rel="stylesheet" href="/css/style.css" type="text/css">
-   <link rel="stylesheet" href="./user/css/maind134.css">
-   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
-
-
-    <style>
-        .dropdown{
-            position: relative;
-            display: inline-block;
-
-        }
-        .dropdown-content{
-            display: none;
-            position:  absolute;
-            background-color: white;
-            min-width: 160px;
-            box-shadow: 0px 8px 16px 0px rgba(0, 0, 0,0.2);
-            z-index: 1000;
-            right: 0;
-        }
-        .dropdown-content a{
-            color: rgb(189, 173, 173);
-            padding: 12px 16px;
-            text-decoration: none;
-            display: block;
-            width: 100%;
-
-
-        }
-        .dropdown-content a:hover{
-            background-color: rgb(146, 11, 11);
-
-        }
-        .dropdown:hover.dropdown-content{
-            display: block;
-
-        }
-        .header{
-            position: relative;
-            z-index: 500;
-            
-        }
-    </style>
+    <link rel="stylesheet" href="/css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="/css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="/css/magnific-popup.css" type="text/css">
+    <link rel="stylesheet" href="/css/nice-select.css" type="text/css">
+    <link rel="stylesheet" href="/css/owl.carousel.min.css" type="text/css">
+    <link rel="stylesheet" href="/css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="/css/style.css" type="text/css">
+    <link rel="stylesheet" href="/css/regalia-design-system.css?v=2.3" type="text/css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 </head>
 
 <body>
-    <!-- Page Preloder -->
+    <!-- Preloader -->
     <div id="preloder">
         <div class="loader"></div>
     </div>
 
-    <!-- Offcanvas Menu Begin -->
+    <!-- Offcanvas Menu -->
     <div class="offcanvas-menu-overlay"></div>
     <div class="offcanvas-menu-wrapper">
-        <div class="offcanvas__option">
-            <div class="offcanvas__links">
-                <a href="#">Sign in</a>
-                <a href="#">FAQs</a>
-            </div>
-            <div class="offcanvas__top__hover">
-                <span>Usd <i class="arrow_carrot-down"></i></span>
-                <ul>
-                    <li>USD</li>
-                    <li>EUR</li>
-                    <li>USD</li>
-                </ul>
-            </div>
+        <div style="margin-bottom:24px;">
+            <a href="/"><img src="/img/logo.png" alt="Regalia" style="height:40px;"></a>
         </div>
-        <div class="offcanvas__nav__option">
-           
+        <div style="margin-bottom:20px; padding-bottom:20px; border-bottom:1px solid rgba(201,169,110,0.15);">
+            <% if (user) { %>
+                <a href="/userProfile" style="display:block;color:var(--text-secondary);padding:10px 0;font-size:14px;"><i class="fas fa-user" style="color:var(--gold-primary);margin-right:8px;"></i><%= user.name %></a>
+                <a href="/logout" style="display:block;color:var(--text-secondary);padding:10px 0;font-size:14px;"><i class="fas fa-sign-out-alt" style="color:var(--gold-primary);margin-right:8px;"></i>Logout</a>
+            <% } else { %>
+                <a href="/signup" style="display:block;color:var(--text-secondary);padding:10px 0;font-size:14px;">Sign Up</a>
+                <a href="/login" style="display:block;color:var(--gold-primary);padding:10px 0;font-size:14px;font-weight:600;">Login</a>
+            <% } %>
         </div>
         <div id="mobile-menu-wrap"></div>
-        <div class="offcanvas__text">
-            <p>Free shipping, 30-day return or refund guarantee.</p>
-        </div>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:24px;">Free shipping, 30-day return or refund guarantee.</p>
     </div>
-    <!-- Offcanvas Menu End -->
 
-    <!-- Header Section Begin -->
-    <header class="header">
+    <!-- Header -->
+    <header class="header" id="mainHeader">
+        <!-- Top bar -->
         <div class="header__top">
             <div class="container">
-                <div class="row">
+                <div class="row align-items-center">
                     <div class="col-lg-6 col-md-7">
                         <div class="header__top__left">
-                            <p>Free shipping, 30-day return or refund guarantee.</p>
+                            <p><i class="fas fa-truck" style="color:var(--gold-primary);margin-right:6px;font-size:11px;"></i>Free shipping on orders above ₹999 &nbsp;|&nbsp; 30-day returns</p>
                         </div>
                     </div>
                     <div class="col-lg-6 col-md-5">
-                        <div class="header__top__right">
+                        <div class="header__top__right" style="display:flex;justify-content:flex-end;">
                             <div class="header__top__links">
-                                <div class="header__top__links">
-                                    <% if (user) { %>
-                                        <a href="/userProfile" class="sign-in-link"><%= user.name %></a>
-                                        <a href="/logout">Logout</a>
-                                    <% } else { %>
-                                        <a href="/signup">Sign Up</a>
-                                        <a href="/login">Login</a>
-                                    <% } %>
-                                </div>
-                                
+                                <% if (user) { %>
+                                    <a href="/userProfile" class="sign-in-link"><i class="fas fa-user-circle" style="margin-right:5px;"></i><%= user.name %></a>
+                                    <a href="/logout">Logout</a>
+                                <% } else { %>
+                                    <a href="/signup">Sign Up</a>
+                                    <a href="/login">Login</a>
+                                <% } %>
                             </div>
                         </div>
-                        
                     </div>
                 </div>
             </div>
         </div>
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-3 col-md-4">
+
+        <!-- Main navbar -->
+        <div class="container" style="padding:12px 15px;">
+            <div class="row align-items-center">
+                <div class="col-lg-3 col-md-4 col-6">
                     <div class="header__logo">
-                        <a href="/"><img src="/img/logo.png" alt=""></a>
+                        <a href="/"><img src="/img/logo.png" alt="Regalia"></a>
                     </div>
                 </div>
-                <div class="col-lg-6 col-md-6">
+                <div class="col-lg-6 col-md-5 d-none d-md-flex" style="justify-content:center;">
                     <nav class="header__menu mobile-menu">
                         <ul>
                             <li class="active"><a href="/">Home</a></li>
                             <li><a href="/shop">Shop</a></li>
-                           
-                    
-                            <li><a href="./contact.html">Contacts</a></li>
+                            <li><a href="/wishlist">Wishlist</a></li>
+                            <li><a href="/cart">Cart</a></li>
                         </ul>
                     </nav>
                 </div>
-                <div class="col-lg-3 col-md-3">
+                <div class="col-lg-3 col-md-3 col-6">
                     <div class="header__nav__option">
-                        <a href="#" class="search-switch"><img src="img/icon/search.png" alt=""></a>
-                        <a href="/wishlist"><img src="img/icon/heart.png" alt=""></a>
-                       
-                        <a href="/cart"><img src="img/icon/cart.png" alt="">
-                            <span id="cart-badge" class="badge "></span>
+                        <a href="#" class="search-switch" title="Search">
+                            <i class="fas fa-search" style="font-size:15px;color:var(--text-secondary);"></i>
                         </a>
-                        <div class="price" style="margin-left: -2px; position: relative; top: -3px;">
+                        <a href="/wishlist" title="Wishlist">
+                            <i class="fas fa-heart" style="font-size:15px;color:var(--text-secondary);"></i>
+                        </a>
+                        <a href="/cart" title="Cart" style="position:relative;">
+                            <i class="fas fa-shopping-bag" style="font-size:15px;color:var(--text-secondary);"></i>
+                            <span id="cart-badge" class="badge" style="display:none;"></span>
+                        </a>
+                        <div class="price">
+                            <i class="fas fa-wallet" style="font-size:11px;"></i>
                             ₹<span id="wallet-amount">0.00</span>
                         </div>
-                        
-                                        
                     </div>
                 </div>
             </div>
-            <div class="canvas__open"><i class="fa fa-bars"></i></div>
+            <div class="canvas__open" id="mobileMenuToggle" style="display:none;">
+                <i class="fas fa-bars"></i>
+            </div>
         </div>
-       <script>
-        async function updateCartCount() {
-    try {
-        const response = await fetch('/cart-count');
-        if (response.ok) {
-            const data = await response.json();
-            const cartCount = data.count;
 
-            const badgeElement = document.getElementById('cart-badge');
-            if (badgeElement) {
-                badgeElement.textContent = cartCount;
-                badgeElement.style.display = cartCount > 0 ? 'inline-block' : 'none';
-            }
-        } else {
-            console.error('Failed to fetch cart count:', response.status);
+        <script>
+        // Sticky header scroll effect
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('mainHeader');
+            if (window.scrollY > 80) header.classList.add('scrolled');
+            else header.classList.remove('scrolled');
+        });
+
+        // Mobile menu toggle
+        const mobileToggle = document.getElementById('mobileMenuToggle');
+        const overlay = document.querySelector('.offcanvas-menu-overlay');
+        const wrapper = document.querySelector('.offcanvas-menu-wrapper');
+        if (mobileToggle) {
+            mobileToggle.addEventListener('click', () => {
+                wrapper.classList.toggle('active');
+                overlay.classList.toggle('active');
+            });
+            overlay.addEventListener('click', () => {
+                wrapper.classList.remove('active');
+                overlay.classList.remove('active');
+            });
         }
-    } catch (error) {
-        console.error('Error fetching cart count:', error);
-    }
-}
+        </script>
 
-// Update cart count on page load
-updateCartCount();
+        <script>
+        async function updateCartCount() {
+            try {
+                const response = await fetch('/cart-count');
+                if (response.ok) {
+                    const data = await response.json();
+                    const cartCount = data.count;
+                    const badgeElement = document.getElementById('cart-badge');
+                    if (badgeElement) {
+                        badgeElement.textContent = cartCount;
+                        badgeElement.style.display = cartCount > 0 ? 'flex' : 'none';
+                    }
+                } else {
+                    console.error('Failed to fetch cart count:', response.status);
+                }
+            } catch (error) {
+                console.error('Error fetching cart count:', error);
+            }
+        }
+        updateCartCount();
+        </script>
 
-       </script>
-       <script>
-        // Fetch wallet amount on page load
+        <script>
         async function updateWalletAmount() {
             try {
-                const response = await fetch('/wallet-amount'); // Ensure this endpoint matches your backend route
+                const response = await fetch('/wallet-amount');
                 if (response.ok) {
                     const data = await response.json();
                     const walletAmount = data.totalAmount || 0;
-    
-                    // Update the wallet amount in the header
                     const walletAmountElement = document.getElementById('wallet-amount');
                     if (walletAmountElement) {
-                        walletAmountElement.textContent = walletAmount.toFixed(2); // Format as currency
+                        walletAmountElement.textContent = walletAmount.toFixed(2);
                     }
                 } else {
                     console.error('Failed to fetch wallet amount:', response.status);
@@ -211,11 +185,6 @@ updateCartCount();
                 console.error('Error fetching wallet amount:', error);
             }
         }
-    
-        // Call the function on page load
         updateWalletAmount();
-    </script>
-    
-        
+        </script>
     </header>
-    <!-- Header Section End -->

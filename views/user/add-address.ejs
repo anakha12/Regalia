@@ -1,48 +1,142 @@
 <%- include("../../views/partials/user/header") %>
-<div class="container mt-4">
-   <h3 class="mt-3" style="color: #181a19; margin-bottom:70px">Create User Address</h3>
-   <form id="addressForm" method="POST" action="/addAddress" class="border-0 p-3">
-       <div class="row mb-50">
-           <div class="form-group col-md-4">
-               <label for="addressType">Address Type:</label>
-               <input type="text" class="form-control border-3" id="addressType" name="addressType" required>
-           </div>
-           <div class="form-group col-md-4">
-               <label for="name">Name:</label>
-               <input type="text" class="form-control border-3" id="name" name="name" required>
-           </div>
-           <div class="form-group col-md-4">
-               <label for="city">City:</label>
-               <input type="text" class="form-control border-3" id="city" name="city" required>
-           </div>
-       </div>
-       <div class="row mb-3">
-           <div class="form-group col-md-4">
-               <label for="landMark">Landmark:</label>
-               <input type="text" class="form-control border-3" id="landMark" name="landMark" required>
-           </div>
-           <div class="form-group col-md-4">
-               <label for="state">State:</label>
-               <input type="text" class="form-control border-3" id="state" name="state" required>
-           </div>
-           <div class="form-group col-md-4">
-               <label for="pincode">Pincode:</label>
-               <input type="number" class="form-control border-3" id="pincode" name="pincode" required>
-           </div>
-       </div>
-       <div class="row mb-3">
-           <div class="form-group col-md-4">
-               <label for="phone">Phone:</label>
-               <input type="number" class="form-control border-3" id="phone" name="phone" required>
-           </div>
-           <div class="form-group col-md-4">
-               <label for="altPhone">Alternate Phone:</label>
-               <input type="number" class="form-control border-3" id="altPhone" name="altPhone" required>
-           </div>
-       </div>
-       <button type="submit" id="submitButton" class="btn">Submit</button>
-   </form>
-</div>
+
+<style>
+.addr-section {
+    padding: 60px 0;
+    min-height: 60vh;
+}
+.addr-card {
+    background: #1a1a1a;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px;
+    padding: 44px;
+    max-width: 740px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+}
+.addr-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, #c9a96e, transparent);
+}
+.addr-card .page-eyebrow {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.2em;
+    text-transform: uppercase; color: #c9a96e; margin-bottom: 10px;
+}
+.addr-card h3 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 26px; color: #f5f0eb; margin-bottom: 32px;
+}
+.addr-form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.addr-form-row.two-col { grid-template-columns: 1fr 1fr; }
+.addrfield { display: flex; flex-direction: column; gap: 7px; }
+.addrfield label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #6b6460;
+}
+.addrfield input {
+    padding: 12px 14px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 7px; color: #f5f0eb;
+    font-family: 'Inter', sans-serif; font-size: 14px; outline: none;
+    transition: border-color 0.2s, background 0.2s;
+}
+.addrfield input:focus {
+    border-color: rgba(201,169,110,0.5);
+    background: rgba(201,169,110,0.04);
+}
+.addrfield input::placeholder { color: #6b6460; }
+.text-danger {
+    color: #f87171; font-size: 11px; margin-top: 4px;
+}
+.addr-submit {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, #c9a96e, #a07850);
+    color: #0d0d0d; font-family: 'Inter', sans-serif;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    border: none; border-radius: 40px; cursor: pointer;
+    transition: all 0.25s; box-shadow: 0 4px 20px rgba(201,169,110,0.3);
+    margin-top: 12px;
+}
+.addr-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(201,169,110,0.45); }
+@media(max-width:768px) {
+    .addr-form-row { grid-template-columns: 1fr; }
+    .addr-form-row.two-col { grid-template-columns: 1fr; }
+    .addr-card { padding: 28px 20px; }
+}
+</style>
+
+<!-- Breadcrumb -->
+<section class="breadcrumb-option">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb__text">
+                    <h4>Add Address</h4>
+                    <div class="breadcrumb__links">
+                        <a href="/">Home</a>
+                        <a href="/userProfile">Profile</a>
+                        <span>Add Address</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="addr-section">
+    <div class="container">
+        <div class="addr-card">
+            <p class="page-eyebrow">My Account</p>
+            <h3>Add New Address</h3>
+            <form id="addressForm" method="POST" action="/addAddress">
+                <div class="addr-form-row">
+                    <div class="addrfield">
+                        <label for="addressType">Address Type</label>
+                        <input type="text" id="addressType" name="addressType" placeholder="Home / Work / Other" required>
+                    </div>
+                    <div class="addrfield">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" placeholder="Recipient's name" required>
+                    </div>
+                    <div class="addrfield">
+                        <label for="city">City</label>
+                        <input type="text" id="city" name="city" placeholder="City" required>
+                    </div>
+                </div>
+                <div class="addr-form-row">
+                    <div class="addrfield">
+                        <label for="landMark">Landmark</label>
+                        <input type="text" id="landMark" name="landMark" placeholder="Near..." required>
+                    </div>
+                    <div class="addrfield">
+                        <label for="state">State</label>
+                        <input type="text" id="state" name="state" placeholder="State" required>
+                    </div>
+                    <div class="addrfield">
+                        <label for="pincode">Pincode</label>
+                        <input type="number" id="pincode" name="pincode" placeholder="6-digit pincode" required>
+                    </div>
+                </div>
+                <div class="addr-form-row two-col">
+                    <div class="addrfield">
+                        <label for="phone">Phone Number</label>
+                        <input type="number" id="phone" name="phone" placeholder="10-digit number" required>
+                    </div>
+                    <div class="addrfield">
+                        <label for="altPhone">Alternate Phone</label>
+                        <input type="number" id="altPhone" name="altPhone" placeholder="10-digit number" required>
+                    </div>
+                </div>
+                <button type="submit" id="submitButton" class="addr-submit">
+                    Save Address
+                </button>
+            </form>
+        </div>
+    </div>
+</section>
+
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
   
@@ -96,7 +190,9 @@
            Swal.fire({
                title: 'Error',
                text: 'Name should contain alphabets only.',
-               icon: 'error'
+               icon: 'error',
+               background: '#1a1a1a',
+               color: '#f5f0eb',
            });
            isValid = false;
        }
@@ -104,7 +200,9 @@
            Swal.fire({
                title: 'Error',
                text: 'City should contain alphabets only.',
-               icon: 'error'
+               icon: 'error',
+               background: '#1a1a1a',
+               color: '#f5f0eb',
            });
            isValid = false;
        }
@@ -112,7 +210,9 @@
            Swal.fire({
                title: 'Error',
                text: 'Landmark should contain alphabets only.',
-               icon: 'error'
+               icon: 'error',
+               background: '#1a1a1a',
+               color: '#f5f0eb',
            });
            isValid = false;
        }
@@ -120,7 +220,9 @@
            Swal.fire({
                title: 'Error',
                text: 'State should contain alphabets only.',
-               icon: 'error'
+               icon: 'error',
+               background: '#1a1a1a',
+               color: '#f5f0eb',
            });
            isValid = false;
        }
@@ -128,7 +230,9 @@
            Swal.fire({
                title: 'Error',
                text: 'Pincode should be a 6-digit number.',
-               icon: 'error'
+               icon: 'error',
+               background: '#1a1a1a',
+               color: '#f5f0eb',
            });
            isValid = false;
        }
@@ -136,7 +240,9 @@
            Swal.fire({
                title: 'Error',
                text: 'Phone number should be a 10-digit number.',
-               icon: 'error'
+               icon: 'error',
+               background: '#1a1a1a',
+               color: '#f5f0eb',
            });
            isValid = false;
        }
@@ -144,7 +250,9 @@
            Swal.fire({
                title: 'Error',
                text: 'Alternate phone number should be a 10-digit number.',
-               icon: 'error'
+               icon: 'error',
+               background: '#1a1a1a',
+               color: '#f5f0eb',
            });
            isValid = false;
        }
@@ -152,7 +260,9 @@
            Swal.fire({
                title: 'Error',
                text: 'Phone number and alternate phone number should be different.',
-               icon: 'error'
+               icon: 'error',
+               background: '#1a1a1a',
+               color: '#f5f0eb',
            });
            isValid = false;
        }
@@ -160,4 +270,3 @@
    }
 </script>
 <%- include("../../views/partials/user/footer") %>
-

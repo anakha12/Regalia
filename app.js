@@ -5,6 +5,7 @@ const env=require('dotenv').config();
 const session=require('express-session');
 const passport= require('./config/passport');
 const db= require('./config/db');
+const MongoSessionStore = require('./config/sessionStore');
 const userRouter= require('./routes/userRouter');
 const req = require('express/lib/request');
 const flash = require('connect-flash');
@@ -18,15 +19,15 @@ db();
 app.use(express.json());
 app.use(express.urlencoded({extended:true}));
 app.use(session({
-    secret:process.env.SESSION_SECRET,
+    secret:process.env.SESSION_SECRET || 'regalia-luxury-session-secret',
     resave:false,
-    saveUninitialized:true,
+    saveUninitialized:false,
+    store: new MongoSessionStore(),
     cookie:{
         secure:false,
         httpOnly:true,
         maxAge:72*60*60*1000
-    },
-    message:""
+    }
 }));
 
 app.use(flash());
@@ -35,7 +36,19 @@ app.use((req, res, next) => {
     next();
 });
 app.use(passport.initialize());
-app.use(passport.session())
+app.use(passport.session());
+app.use((req, res, next) => {
+    res.locals.user = req.session.user || null;
+    next();
+});
+
+app.locals.formatOrderId = (orderId, fallbackId) => {
+    let digits = String(orderId || '').replace(/\D/g, '');
+    if (digits.length < 6 && fallbackId) {
+        digits += String(fallbackId).replace(/\D/g, '');
+    }
+    return digits ? `#${digits.slice(-6).padStart(6, '0')}` : '#000000';
+};
 
 const razorpay = new Razorpay({
     key_id: process.env.RAZORPAY_KEY_ID,

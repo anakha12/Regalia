@@ -3,117 +3,178 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OTP Verification</title>
+    <title>Verify OTP — Regalia</title>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
 
     <style>
-       body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            padding: 20px; /* Add padding for space around the content */
+        * { margin:0; padding:0; box-sizing:border-box; }
+        :root {
+            --bg:#0d0d0d; --bg-card:#1a1a1a; --bg-input:rgba(255,255,255,0.04);
+            --gold:#c9a96e; --gold-light:#e8c98a; --gold-dark:#a07850;
+            --text:#f5f0eb; --text-muted:#6b6460; --text-secondary:#b8b0a8;
+            --border:rgba(255,255,255,0.06); --border-gold:rgba(201,169,110,0.4);
+            --error:#f87171;
+        }
+        body {
+            min-height:100vh; background:var(--bg);
+            display:flex; align-items:center; justify-content:center;
+            font-family:'Inter',sans-serif; padding:20px;
+        }
+        /* Ambient glow */
+        body::before {
+            content:''; position:fixed; top:0; left:0; right:0; bottom:0;
+            background: radial-gradient(ellipse at 30% 20%, rgba(201,169,110,0.06) 0%, transparent 60%),
+                        radial-gradient(ellipse at 70% 80%, rgba(124,58,237,0.05) 0%, transparent 60%);
+            pointer-events:none;
         }
 
+        .otp-card {
+            background:var(--bg-card);
+            border:1px solid var(--border);
+            border-radius:20px;
+            padding:52px 44px;
+            width:100%; max-width:440px;
+            text-align:center;
+            position:relative;
+            overflow:hidden;
+            box-shadow:0 24px 80px rgba(0,0,0,0.5);
+            animation: cardIn 0.5s cubic-bezier(0.4,0,0.2,1) both;
+        }
+        @keyframes cardIn { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
 
+        /* Gold top accent line */
+        .otp-card::before {
+            content:''; position:absolute; top:0; left:0; right:0; height:2px;
+            background:linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
 
-        .otp-container {
-            background-color: #fff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
-            text-align: center;
+        .otp-icon {
+            width:72px; height:72px;
+            background:rgba(201,169,110,0.1);
+            border:1px solid rgba(201,169,110,0.3);
+            border-radius:50%;
+            display:flex; align-items:center; justify-content:center;
+            margin:0 auto 24px;
+        }
+        .otp-icon i { font-size:28px; color:var(--gold); }
+
+        .eyebrow {
+            font-size:10px; font-weight:700; letter-spacing:0.2em;
+            text-transform:uppercase; color:var(--gold); margin-bottom:10px;
         }
         h2 {
-            margin-bottom: 20px;
+            font-family:'Playfair Display',serif;
+            font-size:28px; color:var(--text); margin-bottom:8px;
         }
-        input[type="text"] {
-            width: 100%;
-            padding: 10px;
-            margin: 10px 0;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 16px;
+        .subtitle { font-size:14px; color:var(--text-muted); margin-bottom:36px; line-height:1.6; }
+
+        /* OTP Input */
+        .otp-input-wrap { margin-bottom:20px; text-align:left; }
+        .otp-input-wrap label {
+            display:block; font-size:11px; font-weight:600;
+            letter-spacing:0.08em; text-transform:uppercase;
+            color:var(--text-muted); margin-bottom:8px;
         }
+        .otp-input-wrap input[type="text"] {
+            width:100%; padding:14px 18px;
+            background:var(--bg-input); border:1px solid var(--border);
+            border-radius:8px; color:var(--text);
+            font-family:'Inter',sans-serif; font-size:20px;
+            font-weight:700; letter-spacing:0.3em;
+            text-align:center; outline:none;
+            transition:border-color 0.2s, background 0.2s;
+        }
+        .otp-input-wrap input[type="text"]:focus {
+            border-color:var(--border-gold);
+            background:rgba(201,169,110,0.04);
+        }
+        .otp-input-wrap input[type="text"]::placeholder {
+            color:var(--text-muted); letter-spacing:0.1em; font-size:16px;
+        }
+
+        /* Timer */
         .timer {
-            margin: 10px 0;
-            color: #ff4a4a;
-            font-weight: bold;
+            display:flex; align-items:center; justify-content:center; gap:8px;
+            margin-bottom:28px;
+            font-size:13px; color:var(--text-muted);
         }
-        .resend {
-            color: #007bff;
-            cursor: pointer;
-            text-decoration: underline;
-            display: none;
+        .timer i { color:var(--gold); }
+        #countdown { color:var(--gold); font-weight:700; font-size:16px; }
+
+        /* Verify button */
+        #verifyBtn {
+            width:100%; padding:14px;
+            background:linear-gradient(135deg, var(--gold), var(--gold-dark));
+            color:var(--bg); font-family:'Inter',sans-serif;
+            font-size:13px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;
+            border:none; border-radius:40px; cursor:pointer;
+            transition:all 0.25s; box-shadow:0 4px 20px rgba(201,169,110,0.3);
+            margin-bottom:14px;
         }
-        button {
-            background-color: #28a745;
-            color: white;
-            padding: 20px 20px 10px 20px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 16px;
-            margin-top: 20px;
-        }
-        button:disabled {
-            background-color: #aaa;
-        }
-        form button {
-            width: 100%;
-            padding: 15px;
-            background-color: #1a73e8;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background-color 0.3s ease, transform 0.2s ease;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            margin-bottom: 15px; /* Add margin to create space between buttons */
+        #verifyBtn:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 8px 30px rgba(201,169,110,0.45); }
+        #verifyBtn:disabled {
+            background:rgba(255,255,255,0.08); color:var(--text-muted);
+            cursor:not-allowed; box-shadow:none;
         }
 
-        form button:last-child {
-            margin-bottom: 0; /* Remove bottom margin for the last button */
+        /* Resend button */
+        #resendOtp {
+            width:100%; padding:13px;
+            background:transparent; border:1px solid var(--border);
+            color:var(--text-secondary); font-family:'Inter',sans-serif;
+            font-size:13px; font-weight:500;
+            border-radius:40px; cursor:pointer;
+            display:flex; align-items:center; justify-content:center; gap:8px;
+            transition:all 0.2s;
         }
+        #resendOtp:hover { border-color:var(--border-gold); color:var(--gold); }
 
-        form button:hover {
-            background-color: #1558b0;
-            transform: translateY(-3px);
-            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.15);
+        .back-link {
+            display:inline-flex; align-items:center; gap:6px;
+            margin-top:24px; font-size:13px; color:var(--text-muted);
+            text-decoration:none; transition:color 0.2s;
         }
-
-        form button:active {
-            background-color: #0d47a1;
-            transform: translateY(1px);
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-
+        .back-link:hover { color:var(--gold); }
     </style>
 </head>
 <body>
 
-<div class="otp-container">
-    <h2>OTP Verification</h2>
-    <p>Please enter the OTP sent to your phone</p>
-    
-    <form id="otpForm" action="/verify-otp" method="POST" onsubmit="return validateOtpForm()">
-        <input type="text" id="otp" name="otp" placeholder="Enter OTP" maxlength="6" required />
-        <input type="hidden" id="referralCode" name="referralCode" value="<%= referralCode %>" />
-        <div class="timer">Time remaining: <span id="countdown">60</span> seconds</div>
-        
-        <button id="verifyBtn" type="submit" class="v">Verify OTP</button>
-    </form>
-    
-    <button id="resendOtp" type="button" class="btn btn-secondary" onclick="resendOtp()">Resend OTP</button>
+<div class="otp-card">
+    <div class="otp-icon">
+        <i class="fas fa-shield-halved"></i>
+    </div>
+    <p class="eyebrow">Verification</p>
+    <h2>Enter OTP</h2>
+    <p class="subtitle">Please enter the 6-digit OTP sent to your registered phone number or email.</p>
 
+    <form id="otpForm" action="/verify-otp" method="POST" onsubmit="return validateOtpForm()">
+        <div class="otp-input-wrap">
+            <label>One-Time Password</label>
+            <input type="text" id="otp" name="otp" placeholder="○ ○ ○ ○ ○ ○" maxlength="6" required />
+        </div>
+        <input type="hidden" id="referralCode" name="referralCode" value="<%= referralCode %>">
+
+        <div class="timer">
+            <i class="fas fa-clock"></i>
+            Expires in <span id="countdown">60</span>s
+        </div>
+
+        <button id="verifyBtn" type="submit">
+            <i class="fas fa-check-circle" style="margin-right:6px;"></i>Verify OTP
+        </button>
+    </form>
+
+    <button id="resendOtp" type="button" onclick="resendOtp()">
+        <i class="fas fa-rotate-right"></i> Resend OTP
+    </button>
+
+    <a href="/signup" class="back-link">
+        <i class="fas fa-arrow-left"></i> Back to Sign Up
+    </a>
 </div>
 
 <script>
@@ -125,7 +186,6 @@ const verifyButton = document.getElementById('verifyBtn');
 const otpForm = document.getElementById('otpForm');
 
 function startTimer() {
-    // Make sure no timer is running before starting a new one
     if (timer) {
         clearInterval(timer);
     }
@@ -135,8 +195,8 @@ function startTimer() {
         countdownElement.textContent = timeLeft;
 
         if (timeLeft === 0) {
-            clearInterval(timer); // Clear the interval when time is up
-            resendElement.style.display = 'block';
+            clearInterval(timer);
+            resendElement.style.display = 'flex';
             verifyButton.disabled = true;
         }
     }, 1000);
@@ -146,22 +206,18 @@ resendElement.style.display = 'none';
 startTimer();
 
 resendElement.addEventListener('click', () => {
-   
-
-    // Reset the timer properly
-    clearInterval(timer);  // Clear the previous timer
-    timeLeft = 60;  // Reset time to 60 seconds
+    clearInterval(timer);
+    timeLeft = 60;
     countdownElement.textContent = timeLeft;
-    resendElement.style.display = 'none';  // Hide resend button
-    verifyButton.disabled = false;  // Enable the verify button
-    startTimer();  // Restart the timer
+    resendElement.style.display = 'none';
+    verifyButton.disabled = false;
+    startTimer();
 });
 
-// Form submission handling
 otpForm.addEventListener('submit', (event) => {
     const otp = document.getElementById('otp').value;
     if (otp.length !== 6) {
-        event.preventDefault();  // Prevent form submission
+        event.preventDefault();
     }
 });
 
@@ -182,6 +238,8 @@ function validateOtpForm() {
                     title: "OTP Verified Successfully",
                     showConfirmButton: false,
                     timer: 1500,
+                    background: '#1a1a1a',
+                    color: '#f5f0eb',
                 }).then(() => {
                     window.location.href = response.redirectUrl;
                 });
@@ -190,6 +248,8 @@ function validateOtpForm() {
                     icon: "error",
                     title: "Error",
                     text: response.message,
+                    background: '#1a1a1a',
+                    color: '#f5f0eb',
                 });
             }
         },
@@ -197,7 +257,9 @@ function validateOtpForm() {
             Swal.fire({
                 icon: "error",
                 title: "Invalid OTP",
-                text: "Please try again"
+                text: "Please try again",
+                background: '#1a1a1a',
+                color: '#f5f0eb',
             });
         }
     });
@@ -207,27 +269,27 @@ function validateOtpForm() {
 function resendOtp() {
     console.log("Resend OTP clicked");
 
-    // Reset timer logic when OTP is resent
-    clearInterval(timer);  // Clear the existing timer
-    timeLeft = 60;  // Reset time to 60 seconds
+    clearInterval(timer);
+    timeLeft = 60;
     countdownElement.textContent = timeLeft;
-    startTimer();  // Start a new timer
+    startTimer();
 
-    document.getElementById('otp').disabled = false;  // Enable OTP field
-    resendElement.style.display = 'none';  // Hide resend button
+    document.getElementById('otp').disabled = false;
+    resendElement.style.display = 'none';
 
-    // Send AJAX request to resend OTP
     $.ajax({
         type: 'POST',
         url: '/resend-otp',
         success: function(response) {
             if (response.success) {
-               
+                
             } else {
                 Swal.fire({
                     icon: "error",
                     title: "Error",
-                    text: "An error occurred while resending OTP. Please try again."
+                    text: "An error occurred while resending OTP. Please try again.",
+                    background: '#1a1a1a',
+                    color: '#f5f0eb',
                 });
             }
         },
@@ -235,7 +297,9 @@ function resendOtp() {
             Swal.fire({
                 icon: "error",
                 title: "Error",
-                text: "An unexpected error occurred. Please try again."
+                text: "An unexpected error occurred. Please try again.",
+                background: '#1a1a1a',
+                color: '#f5f0eb',
             });
         }
     });

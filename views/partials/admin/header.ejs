@@ -2,55 +2,216 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Regalia</title>
+    <title>Regalia — Admin Dashboard</title>
     <meta http-equiv="x-ua-compatible" content="ie=edge">
-    <meta name="description" content="">
+    <meta name="description" content="Regalia Luxury Admin Panel">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta property="og:title" content="">
-    <meta property="og:type" content="">
-    <meta property="og:url" content="">
-    <meta property="og:image" content="">
-    <link rel="shortcut icon" type="image/x-icon" href="#">
+    <link rel="shortcut icon" type="image/x-icon" href="/img/logo.png">
+    
+    <!-- Design System CSS (Pro Dark Violet Theme) -->
     <link href="/admin-assets/css/main.css" rel="stylesheet" type="text/css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@10.16.6/dist/sweetalert2.min.css">
-<script src="https://kit.fontawesome.com/16d4885483.js" crossorigin="anonymous"></script>
-<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-<style>
-body {
-    background-color: #e2dcdc;
-}
-.navbar {
-    background-color: #3facbd;
-}
-.navbar-aside {
-    background-color: #3facbd;
-}
-.menu-item a.menu-link {
-    color: #f1f1f1;
-}
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@10.16.6/dist/sweetalert2.min.css">
+    <link href="/css/admin-design-system.css?v=2.1" rel="stylesheet" type="text/css" />
+    <script src="https://kit.fontawesome.com/16d4885483.js" crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 
-.menu-item a.menu-link:hover,
-.menu-item a.menu-link.active {
-    background-color: #93a5b4; 
-    color: #cec3c3;
-}
-.dropdown-menu {
-    background-color: #b6badd;
-}
+    <style>
+        :root {
+            --adm-bg-base: #0f1117;
+            --adm-bg-sidebar: #0c0e14;
+            --adm-bg-card: #161b27;
+            --adm-bg-card2: #1e2536;
+            --adm-violet: #7c3aed;
+            --adm-violet-light: #9d5cff;
+            --adm-violet-subtle: rgba(124, 58, 237, 0.08);
+            --adm-text-primary: #e2e8f0;
+            --adm-text-secondary: #94a3b8;
+            --adm-text-muted: #475569;
+            --adm-border: rgba(255, 255, 255, 0.06);
+            --adm-border-violet: rgba(124, 58, 237, 0.35);
+        }
 
-.dropdown-item:hover {
-    background-color: #33053d;
-    color: #bdb3b3;
-}
+        body {
+            background-color: var(--adm-bg-base) !important;
+            color: var(--adm-text-primary);
+            font-family: 'Inter', system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
 
-</style>
+        .navbar-aside {
+            background-color: var(--adm-bg-sidebar) !important;
+            border-right: 1px solid var(--adm-border);
+            box-shadow: 2px 0 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .aside-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 22px 20px 18px;
+            border-bottom: 1px solid var(--adm-border);
+            background: linear-gradient(180deg, rgba(124,58,237,0.06) 0%, transparent 100%);
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .brand-wrap img.logo {
+            height: 38px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 8px rgba(124,58,237,0.3));
+        }
+
+        .brand-title {
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #f1f5f9;
+        }
+
+        .brand-badge {
+            font-size: 10px;
+            background: var(--adm-violet);
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .menu-aside {
+            list-style: none;
+            padding: 20px 14px;
+            margin: 0;
+        }
+
+        .menu-item {
+            margin-bottom: 4px;
+        }
+
+        .menu-item a.menu-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 16px;
+            border-radius: 10px;
+            color: var(--adm-text-secondary) !important;
+            font-size: 13.5px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid transparent;
+        }
+
+        .menu-item a.menu-link:hover {
+            background-color: var(--adm-violet-subtle) !important;
+            color: #ffffff !important;
+            border-color: var(--adm-border-violet);
+            transform: translateX(3px);
+        }
+
+        .menu-item a.menu-link.active,
+        .menu-item.active a.menu-link {
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.22) 0%, rgba(124, 58, 237, 0.08) 100%) !important;
+            color: var(--adm-violet-light) !important;
+            border-color: var(--adm-border-violet);
+            box-shadow: 0 4px 16px rgba(124, 58, 237, 0.15);
+            font-weight: 600;
+        }
+
+        .menu-item a.menu-link .icon {
+            font-size: 20px;
+            color: inherit;
+            transition: color 0.2s ease;
+        }
+
+        .main-header.navbar {
+            background-color: rgba(15, 17, 23, 0.88) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--adm-border) !important;
+            padding: 0 28px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .btn-aside-minimize {
+            background: transparent;
+            border: 1px solid var(--adm-border);
+            border-radius: 8px;
+            color: var(--adm-text-muted);
+            padding: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-aside-minimize:hover {
+            color: var(--adm-violet-light);
+            border-color: var(--adm-border-violet);
+            background: var(--adm-violet-subtle);
+        }
+
+        .dropdown-menu {
+            background-color: var(--adm-bg-card) !important;
+            border: 1px solid var(--adm-border-violet) !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6) !important;
+            border-radius: 10px !important;
+            padding: 8px !important;
+        }
+
+        .dropdown-item {
+            color: var(--adm-text-primary) !important;
+            border-radius: 6px;
+            padding: 8px 14px;
+            font-size: 13px;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dropdown-item:hover {
+            background-color: var(--adm-violet-subtle) !important;
+            color: var(--adm-violet-light) !important;
+        }
+
+        .dropdown-item.text-danger {
+            color: #ef4444 !important;
+        }
+
+        .dropdown-item.text-danger:hover {
+            background-color: rgba(239, 68, 68, 0.12) !important;
+            color: #f87171 !important;
+        }
+
+        .dropdown-divider {
+            border-color: var(--adm-border) !important;
+        }
+
+        .img-xs.rounded-circle {
+            border: 2px solid var(--adm-violet);
+            box-shadow: 0 0 10px rgba(124, 58, 237, 0.35);
+        }
+    </style>
 </head>
 <body>
     <div class="screen-overlay"></div>
     <aside class="navbar-aside" id="offcanvas_aside">
         <div class="aside-top">
-            <a href="#" class="brand-wrap">
-                <img src="/img/logo.png"  class="logo" alt="Men Fashion Dashboard">
+            <a href="/admin" class="brand-wrap">
+                <img src="/img/logo.png" class="logo" alt="Regalia Dashboard">
+                <span class="brand-title">Regalia<span class="brand-badge">ADMIN</span></span>
             </a>
             <div>
                 <button class="btn btn-icon btn-aside-minimize"> <i class="text-muted material-icons md-menu_open"></i> </button>
@@ -67,18 +228,12 @@ body {
                     <a class="menu-link" href="/admin/users"> <i class="icon material-icons md-person"></i>
                         <span class="text">Customers</span>
                     </a>
-
                 </li>
                 <li class="menu-item">
-                    <a class="menu-link" href="/admin/category"> <i class="icon material-icons md-person"></i>
+                    <a class="menu-link" href="/admin/category"> <i class="icon material-icons md-category"></i>
                         <span class="text">Category</span>
                     </a>
-
                 </li>
-                <!-- <li class="menu-item">
-                    <a class="menu-link" href="/admin/brands"> <i class="icon material-icons md-stars"></i>
-                        <span class="text">Brands</span> </a>
-                </li> -->
                 <li class="menu-item">
                     <a class="menu-link" href="/admin/addProducts"> <i class="icon material-icons md-add_box"></i>
                         <span class="text">Add product</span>
@@ -89,16 +244,16 @@ body {
                         <span class="text">Products</span>
                     </a>
                 </li>
-            
                 <li class="menu-item">
                     <a class="menu-link" href="/admin/coupon"> <i class="icon material-icons md-class"></i>
-                        <span class="text">Coupon</span> </a>
+                        <span class="text">Coupon</span>
+                    </a>
                 </li>
                 <li class="menu-item">
                     <a class="menu-link" href="/admin/sales"> <i class="icon material-icons md-photo_size_select_actual"></i>
-                        <span class="text">Sales Report</span> </a>
+                        <span class="text">Sales Report</span>
+                    </a>
                 </li>
-
                 <li class="menu-item">
                     <a class="menu-link" href="/admin/orderList"> <i class="icon material-icons md-shopping_cart"></i>
                         <span class="text">Orders</span>
@@ -115,7 +270,9 @@ body {
                 <button class="btn btn-icon btn-mobile me-auto" data-trigger="#offcanvas_aside"> <i class="material-icons md-apps"></i> </button>
                 <ul class="nav">
                     <li class="dropdown nav-item">
-                        <a class="dropdown-toggle" data-bs-toggle="dropdown" href="#" id="dropdownAccount" aria-expanded="false"> <img class="img-xs rounded-circle" src="\admin-assets\imgs\people\avt.jpg" alt="User"></a>
+                        <a class="dropdown-toggle" data-bs-toggle="dropdown" href="#" id="dropdownAccount" aria-expanded="false">
+                            <img class="img-xs rounded-circle" src="/admin-assets/imgs/people/avt.jpg" alt="User">
+                        </a>
                         <div class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownAccount">
                             <div class="dropdown-divider"></div>
                             <a class="dropdown-item text-danger" href="/admin/logout"><i class="material-icons md-exit_to_app"></i>Logout</a>
@@ -124,3 +281,19 @@ body {
                 </ul>
             </div>
         </header>
+
+        <script>
+            // Highlight active sidebar navigation item
+            document.addEventListener("DOMContentLoaded", function() {
+                var currentPath = window.location.pathname;
+                var navLinks = document.querySelectorAll('.menu-aside .menu-link');
+                navLinks.forEach(function(link) {
+                    var href = link.getAttribute('href');
+                    if (href === currentPath || (href !== '/admin' && currentPath.startsWith(href))) {
+                        link.classList.add('active');
+                        var parentItem = link.closest('.menu-item');
+                        if (parentItem) parentItem.classList.add('active');
+                    }
+                });
+            });
+        </script>

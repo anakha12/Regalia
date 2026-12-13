@@ -3,74 +3,77 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 - Page Not Found</title>
+    <title>404 — Page Not Found | Regalia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
         body {
-            background-color: #f8f9fa;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 50px;
-            animation: fadeIn 1.5s ease-in-out;
+            min-height:100vh; background:#0d0d0d;
+            display:flex; align-items:center; justify-content:center;
+            font-family:'Inter',sans-serif; text-align:center; padding:40px 20px;
+            animation: fadeIn 1s ease;
         }
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
+        body::before {
+            content:''; position:fixed; inset:0;
+            background: radial-gradient(ellipse at 50% 30%, rgba(201,169,110,0.07), transparent 60%),
+                        radial-gradient(ellipse at 50% 80%, rgba(124,58,237,0.05), transparent 60%);
+            pointer-events:none;
         }
-        h1 {
-            font-size: 3em;
-            color: #343a40;
-            animation: bounce 1s infinite;
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+        .err-container { max-width:500px; width:100%; position:relative; }
+
+        .err-num {
+            font-family:'Playfair Display',serif;
+            font-size:clamp(100px,20vw,160px);
+            font-weight:700;
+            background: linear-gradient(135deg, #c9a96e, #a07850, #e8c98a);
+            -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+            background-clip:text;
+            line-height:1;
+            margin-bottom:8px;
+            animation: bounce 2s ease-in-out infinite;
         }
-        p {
-            font-size: 1.2em;
-            color: #6c757d;
-            animation: slideIn 1s ease-out;
+        @keyframes bounce {
+            0%,100% { transform:translateY(0); }
+            50% { transform:translateY(-12px); }
         }
+
+        h2 { font-family:'Playfair Display',serif; font-size:28px; color:#f5f0eb; margin-bottom:14px; }
+        p { font-size:15px; color:#6b6460; margin-bottom:36px; line-height:1.7; }
+
         a {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 10px 20px;
-            font-size: 1em;
-            color: #fff;
-            background-color: #007bff;
-            text-decoration: none;
-            border-radius: 5px;
-            transition: background-color 0.3s ease;
-            animation: pulse 1.5s infinite;
+            display:inline-flex; align-items:center; gap:8px;
+            padding:13px 32px;
+            background:linear-gradient(135deg, #c9a96e, #a07850);
+            color:#0d0d0d; font-weight:700; font-size:12px;
+            letter-spacing:0.1em; text-transform:uppercase;
+            border-radius:40px; text-decoration:none;
+            transition:all 0.25s;
+            box-shadow:0 4px 20px rgba(201,169,110,0.3);
+            animation: pulse 2s ease-in-out infinite;
         }
         a:hover {
-            background-color: #0056b3;
+            transform:translateY(-2px);
+            box-shadow:0 8px 30px rgba(201,169,110,0.45);
+            color:#0d0d0d;
         }
-
-        /* Keyframe Animations */
-        @keyframes fadeIn {
-            0% { opacity: 0; }
-            100% { opacity: 1; }
-        }
-
-        @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-            40% { transform: translateY(-20px); }
-            60% { transform: translateY(-10px); }
-        }
-
-        @keyframes slideIn {
-            0% { transform: translateX(-100%); opacity: 0; }
-            100% { transform: translateX(0); opacity: 1; }
-        }
-
         @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
+            0%,100% { box-shadow:0 4px 20px rgba(201,169,110,0.3); }
+            50% { box-shadow:0 4px 30px rgba(201,169,110,0.5); }
         }
+
+        .divider { width:40px; height:1px; background:#c9a96e; margin:0 auto 28px; opacity:0.4; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>404</h1>
-        <p>Oops! The page you are looking for does not exist.</p>
-        <a href="/">Go Back to Homepage</a>
+    <div class="err-container">
+        <div class="err-num">404</div>
+        <div class="divider"></div>
+        <h2>Page Not Found</h2>
+        <p>The page you're looking for seems to have vanished into thin air. It might have been moved, deleted, or the URL may be incorrect.</p>
+        <a href="/"><i class="fas fa-arrow-left"></i> Back to Homepage</a>
     </div>
 </body>
 </html>

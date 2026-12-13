@@ -1,47 +1,150 @@
 <%- include("../../views/partials/user/header") %>
 
-<div class="container mt-5">
-    <h2 class="text-center mb-4">Edit Profile</h2>
-    
-    <form action="/edit-profile" method="POST" class="profile-form p-4 border rounded">
-        <!-- Name Field -->
-        <div class="form-group mb-3">
-            <label for="name" class="form-label">Name:</label>
-            <input type="text" id="name" name="name" class="form-control" value="<%= user.name %>" required style="font-size: 14px; padding: 6px;">
-        </div>
+<style>
+.ep-section { padding: 60px 0; min-height: 70vh; }
+.ep-card {
+    background: #1a1a1a;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 16px; padding: 48px;
+    max-width: 560px; margin: 0 auto;
+    position: relative; overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+}
+.ep-card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, transparent, #c9a96e, transparent);
+}
+.ep-eyebrow {
+    font-size:10px; font-weight:700; letter-spacing:0.2em;
+    text-transform:uppercase; color:#c9a96e; margin-bottom:10px;
+}
+.ep-card h3 {
+    font-family:'Playfair Display',Georgia,serif;
+    font-size:26px; color:#f5f0eb; margin-bottom:32px;
+}
+.ep-field { margin-bottom:20px; }
+.ep-field label {
+    display:block; font-size:11px; font-weight:600;
+    letter-spacing:0.08em; text-transform:uppercase; color:#6b6460; margin-bottom:8px;
+}
+.ep-field input {
+    width:100%; padding:13px 16px;
+    background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.06);
+    border-radius:8px; color:#f5f0eb;
+    font-family:'Inter',sans-serif; font-size:14px; outline:none;
+    transition:border-color 0.2s, background 0.2s;
+}
+.ep-field input:focus { border-color:rgba(201,169,110,0.5); background:rgba(201,169,110,0.04); }
+.ep-field input::placeholder { color:#6b6460; }
 
-         <!-- Phone Number Field -->
-         <div class="form-group mb-3">
-            <label for="phone" class="form-label">Phone Number:</label>
-            <input type="text" id="phone" name="phone" class="form-control" value="<%= user.phone %>" style="font-size: 14px; padding: 6px;">
-        </div>
-        
-        <!-- Email Field -->
-        <div class="form-group mb-3">
-            <label for="email" class="form-label">Email:</label>
-            <div class="d-flex">
-                <input type="email" id="email" name="email" class="form-control" value="<%= user.email %>" style="font-size: 14px; padding: 6px;">
-                <button type="button" onclick="location.href='/profile/change-email'" style="font-size: 12px; padding: 6px 10px; margin-left: 10px;" class="btn btn-secondary">Change Email</button>
+.ep-email-row { display:flex; gap:10px; align-items:flex-end; }
+.ep-email-row input { flex:1; }
+.ep-change-btn {
+    padding:13px 18px;
+    background:transparent; border:1px solid rgba(201,169,110,0.4);
+    color:#c9a96e; font-family:'Inter',sans-serif;
+    font-size:11px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;
+    border-radius:8px; cursor:pointer; white-space:nowrap;
+    transition:all 0.2s;
+}
+.ep-change-btn:hover { background:rgba(201,169,110,0.1); }
+.ep-password-row {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px; background:rgba(255,255,255,0.02);
+    border:1px solid rgba(255,255,255,0.06); border-radius:8px;
+}
+.ep-password-row span { font-size:14px; color:#6b6460; }
+.ep-action-row {
+    display:flex; gap:12px; margin-top:32px;
+    padding-top:24px; border-top:1px solid rgba(255,255,255,0.06);
+}
+.ep-save {
+    flex:1; padding:13px;
+    background:linear-gradient(135deg, #c9a96e, #a07850);
+    color:#0d0d0d; font-family:'Inter',sans-serif;
+    font-size:13px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase;
+    border:none; border-radius:40px; cursor:pointer;
+    transition:all 0.25s; box-shadow:0 4px 20px rgba(201,169,110,0.3);
+}
+.ep-save:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(201,169,110,0.45); }
+.ep-cancel {
+    padding:13px 24px;
+    background:transparent; border:1px solid rgba(255,255,255,0.1);
+    color:#b8b0a8; font-family:'Inter',sans-serif;
+    font-size:13px; font-weight:500;
+    border-radius:40px; cursor:pointer; text-decoration:none;
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s;
+}
+.ep-cancel:hover { border-color:rgba(201,169,110,0.4); color:#c9a96e; }
+</style>
+
+<!-- Breadcrumb -->
+<section class="breadcrumb-option">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb__text">
+                    <h4>Edit Profile</h4>
+                    <div class="breadcrumb__links">
+                        <a href="/">Home</a>
+                        <a href="/userProfile">Profile</a>
+                        <span>Edit Profile</span>
+                    </div>
+                </div>
             </div>
         </div>
-        
-       
+    </div>
+</section>
 
-        <!-- Password Change Button in Same Line -->
-        <div class="form-group mb-3">
-            <label for="password" class="form-label">Password:</label>
-           
-               
-                <button type="button" onclick="location.href='/profile/change-password'" style="font-size: 12px; padding: 6px 10px; margin-left: 10px;" class="btn btn-secondary">Change Password</button>
-            
+<section class="ep-section">
+    <div class="container">
+        <div class="ep-card">
+            <p class="ep-eyebrow">My Account</p>
+            <h3>Edit Profile</h3>
+            <form action="/edit-profile" method="POST">
+                <!-- Name -->
+                <div class="ep-field">
+                    <label for="name">Full Name</label>
+                    <input type="text" id="name" name="name" value="<%= user.name %>" required placeholder="Your full name">
+                </div>
+
+                <!-- Phone -->
+                <div class="ep-field">
+                    <label for="phone">Phone Number</label>
+                    <input type="text" id="phone" name="phone" value="<%= user.phone %>" placeholder="10-digit mobile number">
+                </div>
+
+                <!-- Email -->
+                <div class="ep-field">
+                    <label for="email">Email Address</label>
+                    <div class="ep-email-row">
+                        <input type="email" id="email" name="email" value="<%= user.email %>">
+                        <button type="button" class="ep-change-btn" onclick="location.href='/profile/change-email'">
+                            Change
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="ep-field">
+                    <label>Password</label>
+                    <div class="ep-password-row">
+                        <span>••••••••••••</span>
+                        <button type="button" class="ep-change-btn" onclick="location.href='/profile/change-password'">
+                            Change Password
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="ep-action-row">
+                    <button type="submit" class="ep-save">Save Changes</button>
+                    <a href="/userProfile" class="ep-cancel">Cancel</a>
+                </div>
+            </form>
         </div>
-        
-        <!-- Submit Button -->
-        <div class="form-group d-flex justify-content-between mt-4">
-            <button type="submit" style="font-size: 12px; padding: 6px 12px;" class="btn btn-primary">Save Changes</button>
-            <a href="/profile" style="font-size: 12px; padding: 6px 12px;" class="btn btn-outline-secondary">Cancel</a>
-        </div>
-    </form>
-</div>
+    </div>
+</section>
 
 <%- include("../../views/partials/user/footer") %>

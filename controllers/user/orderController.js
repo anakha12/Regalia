@@ -232,14 +232,33 @@ const getOrders = async (req, res) => {
 
 
 
+async function creditWallet(userId, amount, description) {
+  if (amount <= 0) return;
+
+  let userWallet = await Wallet.findOne({ userId });
+  if (!userWallet) {
+    userWallet = new Wallet({
+      userId,
+      totalAmount: 0,
+      transaction: [],
+    });
+  }
+
+  userWallet.totalAmount += amount;
+  userWallet.transaction.push({
+    amount,
+    description,
+    type: "credit",
+  });
+
+  await userWallet.save();
+}
+
 const cancelOrder = async (req, res) => {
   try {
     const { orderId, productId } = req.body;
- 
+
     const order = await Order.findById(orderId).populate('couponApplied');
-    const totalProductsCount = order.Ordereditems.reduce((total, item) => {
-      return item.status !== 'Cancelled' ? total + item.quantity : total;
-  }, 0); console.log(totalProductsCount);
     if (!order) {
       return res.status(404).json({ success: false, message: "Order not found." });
     }
@@ -248,97 +267,38 @@ const cancelOrder = async (req, res) => {
     if (itemIndex === -1) {
       return res.status(404).json({ success: false, message: "Item not found in order." });
     }
-  
+
     const orderedItem = order.Ordereditems[itemIndex];
-    const totalOrderPrice=order.totalPrice
+    if (orderedItem.status === "Cancelled") {
+      return res.status(400).json({ success: false, message: "Item is already cancelled." });
+    }
+
+    const activeItemsCount = order.Ordereditems.filter(item => item.status !== 'Cancelled').length;
+    const totalOrderPrice = order.totalPrice;
     const canceledItemPrice = orderedItem.price;
     const coupon = order.couponApplied;
-    const purchaseAmount = coupon ? coupon.purchaseAmount : 0; 
-  
-    
-    
+    const purchaseAmount = coupon ? coupon.purchaseAmount : 0;
 
     if (order.paymentStatus === "Success") {
-     
-      
-      if(totalProductsCount===1){
-        const userWallet = await Wallet.findOne({ userId: order.userId });
-        if (!userWallet) {
-          const newWallet = new Wallet({
-            amount: order.totalPrice,
-            description: `Refund for canceled item: ${orderedItem.name}`,
-            type: "credit",
-          });
-          await newWallet.save();
-        }
-        userWallet.totalAmount += order.totalPrice;
-        userWallet.transaction.push({
-        amount: order.totalPrice,
-        description: `Refund for canceled item: ${orderedItem.name}`,
-        type: "credit",
-      });
-     
-      await userWallet.save();
-      order.totalPrice=0;
-      order.couponApplied = null;
-      order.deliveryCharge=0;
-      await order.save();
-      }else{
-      if(totalOrderPrice-canceledItemPrice>purchaseAmount){
+      const description = `Refund for canceled item: ${orderedItem.name}`;
 
-        const userWallet = await Wallet.findOne({ userId: order.userId });
-      if (!userWallet) {
-        const newWallet = new Wallet({
-          amount: orderedItem.price,
-          description: `Refund for canceled item: ${orderedItem.name}`,
-          type: "credit",
-        });
-        await newWallet.save();
+      if (activeItemsCount === 1) {
+        await creditWallet(order.userId, order.totalPrice, description);
+        order.totalPrice = 0;
+        order.couponApplied = null;
+        order.deliveryCharge = 0;
+      } else if (totalOrderPrice - canceledItemPrice > purchaseAmount) {
+        await creditWallet(order.userId, orderedItem.price, description);
+        order.totalPrice = Math.max(0, order.totalPrice - orderedItem.price);
+      } else {
+        const couponValue = coupon ? coupon.couponAmount : 0;
+        const refundAmount = Math.max(0, orderedItem.price - couponValue);
+        await creditWallet(order.userId, refundAmount, description);
+        order.totalPrice = Math.max(0, order.totalPrice - refundAmount);
+        order.couponApplied = null;
       }
-      
-      userWallet.totalAmount += orderedItem.price;
-      userWallet.transaction.push({
-        amount:orderedItem.price,
-        description: `Refund for canceled item: ${orderedItem.name}`,
-        type: "credit",
-      });
-
-      await userWallet.save();
-      }else{
-        let couponValue;
-        if (coupon!=null){
-           couponValue=coupon.couponAmount;
-        }else{
-          couponValue=0;
-        }
-        
-        const userWallet = await Wallet.findOne({ userId: order.userId });
-      if (!userWallet) {
-        const newWallet = new Wallet({
-          amount: orderedItem.price-couponValue,
-          description: `Refund for canceled item: ${orderedItem.name}`,
-          type: "credit",
-        });
-        await newWallet.save();
-      }
-      
-
-     
-      userWallet.totalAmount += orderedItem.price;
-      userWallet.transaction.push({
-        amount: orderedItem.price,
-        description: `Refund for canceled item: ${orderedItem.name}`,
-        type: "credit",
-      });
-
-      await userWallet.save();
-      }
-      order.totalPrice-=orderedItem.price;
-      order.couponApplied = null;
-        await order.save();
-      
     }
-  }
+
     orderedItem.status = "Cancelled";
     await order.save();
 
@@ -347,10 +307,8 @@ const cancelOrder = async (req, res) => {
       return res.status(404).json({ success: false, message: "Product not found in database." });
     }
     product.quantity += orderedItem.quantity;
-    
     await product.save();
 
-   
     return res.json({ success: true, message: "Item status updated to 'Cancelled' successfully." });
   } catch (error) {
     console.error("Error canceling order item:", error);
@@ -541,7 +499,11 @@ const invoice = async (req, res) => {
     // Invoice Title
     doc.fontSize(16).text('INVOICE', { align: 'center', underline: true }).moveDown(1);
 
-    // Billing Information
+    let orderDigits = String(order.orderId || '').replace(/\D/g, '');
+    if (orderDigits.length < 6 && order._id) {
+      orderDigits += String(order._id).replace(/\D/g, '');
+    }
+    const shortOrderDigits = orderDigits ? orderDigits.slice(-6).padStart(6, '0') : '000000';
     const address = userAddress.address[0];
     doc.fontSize(12).text('BILL TO:', 50, 150, { underline: true }).moveDown(0.5);
     doc.fontSize(10).text(`${user.name}`);
@@ -552,7 +514,7 @@ const invoice = async (req, res) => {
     // Invoice Details
     doc.fontSize(12).text('INVOICE DETAILS:', 350, 150, { underline: true }).moveDown(0.5);
     doc.fontSize(10)
-      .text(`Invoice No: ${orderId}`, 350)
+      .text(`Invoice No: #${shortOrderDigits}`, 350)
       .text(`Date: ${new Date().toLocaleDateString()}`, 350)
       .text(`Payment Method: ${order.paymentMethod || 'N/A'}`, 350);
 

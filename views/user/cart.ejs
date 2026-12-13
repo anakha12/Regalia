@@ -1,170 +1,401 @@
 <%- include("../../views/partials/user/header") %>
+
 <style>
-/* Style for the quantity container */
-.quantity {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+/* =====================================================
+   REGALIA — Luxury Dark Cart Page Styles
+   ===================================================== */
+.cart-page-wrapper {
+    background-color: var(--bg-primary, #0d0d0d);
+    color: var(--text-primary, #f5f0eb);
+    min-height: 100vh;
 }
 
-/* Style for the pro-qty div */
-.pro-qty {
-    display: flex;
-    align-items: center;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    overflow: hidden;
+/* Breadcrumb */
+.breadcrumb-option {
+    background: #141414;
+    padding: 35px 0;
+    border-bottom: 1px solid var(--border-subtle, rgba(201,169,110,0.15));
+}
+.breadcrumb__text h4 {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold-primary, #c9a96e);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+.breadcrumb__links a {
+    color: var(--text-secondary, #b8b0a8);
+    font-size: 14px;
+    transition: color 0.2s ease;
+}
+.breadcrumb__links a:hover {
+    color: var(--gold-light, #e8c98a);
+}
+.breadcrumb__links span {
+    font-size: 14px;
+    color: var(--gold-primary, #c9a96e);
+    margin-left: 8px;
+}
+.breadcrumb__links span::before {
+    content: "•";
+    margin-right: 8px;
+    color: var(--text-muted, #6b6460);
 }
 
-/* Style for the input field */
-.quantity-input {
-    width: 50px;
-    text-align: center;
-    border: none;
-    padding: 5px;
+/* Shopping Cart Section */
+.shopping-cart.spad {
+    background-color: var(--bg-primary, #0d0d0d);
+    padding: 60px 0 80px;
+}
+
+/* Cart Table Container */
+.shopping__cart__table {
+    background: var(--bg-card, #1a1a1a);
+    border: 1px solid var(--border-subtle, rgba(201,169,110,0.15));
+    border-radius: var(--radius-md, 12px);
+    padding: 24px;
+    box-shadow: var(--shadow-card, 0 4px 24px rgba(0,0,0,0.45));
+    overflow-x: auto;
+}
+.shopping__cart__table table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.shopping__cart__table thead tr {
+    border-bottom: 1px solid var(--border-subtle, rgba(201,169,110,0.25));
+}
+.shopping__cart__table thead th {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    color: var(--gold-primary, #c9a96e);
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 16px 12px;
+    text-align: left;
+}
+.shopping__cart__table tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    transition: background 0.2s ease;
+}
+.shopping__cart__table tbody tr:hover {
+    background: rgba(201,169,110,0.03);
+}
+.shopping__cart__table tbody tr:last-child {
+    border-bottom: none;
+}
+.shopping__cart__table tbody td {
+    padding: 20px 12px;
+    vertical-align: middle;
+}
+
+/* Product Info in Cart */
+.cart-page-wrapper .shopping__cart__table table tbody tr td.product__cart__item .product__cart__item__text {
+    padding-top: 0;
+}
+.cart-page-wrapper .shopping__cart__table table tbody tr td.product__cart__item .product__cart__item__text h6 {
+    color: var(--text-primary, #f5f0eb);
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 6px;
+    line-height: 1.4;
+}
+.cart-product-category {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold-primary, #c9a96e);
+    background: rgba(201,169,110,0.12);
+    border: 1px solid rgba(201,169,110,0.28);
+    padding: 2px 10px;
+    border-radius: 9999px;
+}
+.product__cart__item__pic img {
+    border-radius: var(--radius-sm, 6px);
+    border: 1px solid rgba(201,169,110,0.2);
+    object-fit: cover;
+    background: #141414;
+}
+
+/* Price Cells */
+.cart-page-wrapper .shopping__cart__table table tbody tr td.cart__price,
+.cart-page-wrapper .shopping__cart__table table tbody tr td.cart__price1 {
+    color: var(--gold-primary, #c9a96e);
     font-size: 16px;
-    outline: none;
+    font-weight: 600;
+    font-family: var(--font-display, 'Playfair Display', serif);
 }
 
-/* Style for the buttons */
-.increase-qty, .decrease-qty {
-    width: 30px;
-    height: 30px;
-    background-color: #f0f0f0;
+/* Quantity Control Box */
+.quantity {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border-gold, rgba(201,169,110,0.5));
+    border-radius: var(--radius-sm, 6px);
+    overflow: hidden;
+    background: var(--bg-secondary, #141414);
+}
+.decrease-qty,
+.increase-qty {
+    width: 34px;
+    height: 36px;
+    background: #1f1f1f;
     border: none;
+    color: var(--gold-primary, #c9a96e);
     font-size: 16px;
     font-weight: bold;
-    color: #333;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background-color 0.2s ease;
+    transition: all 0.2s ease;
 }
-
-/* Hover and focus effects */
-.increase-qty:hover, .decrease-qty:hover {
-    background-color: #e0e0e0;
+.decrease-qty:hover,
+.increase-qty:hover {
+    background: var(--gold-primary, #c9a96e);
+    color: #0d0d0d;
 }
-
-.increase-qty:focus, .decrease-qty:focus {
+.decrease-qty:focus,
+.increase-qty:focus {
+    outline: none;
+}
+.quantity-input {
+    width: 44px;
+    height: 36px;
+    text-align: center;
+    border: none;
+    background: transparent;
+    color: var(--text-primary, #f5f0eb);
+    font-size: 15px;
+    font-weight: 600;
     outline: none;
 }
 
-/* Adding a border radius only to the corners */
-.increase-qty {
-    border-radius: 0 4px 4px 0;
+/* Close / Remove Column */
+.cart__close a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(248,113,113,0.1);
+    color: #f87171;
+    border: 1px solid rgba(248,113,113,0.2);
+    transition: all 0.2s ease;
+    text-decoration: none;
+}
+.cart-page-wrapper .shopping__cart__table table tbody tr td.cart__close a i {
+    background: transparent;
+    color: inherit;
+    width: auto;
+    height: auto;
+    line-height: 1;
+    font-size: 14px;
+}
+.cart__close a:hover {
+    background: #f87171;
+    color: #fff;
+    transform: scale(1.1);
 }
 
-.decrease-qty {
-    border-radius: 4px 0 0 4px;
+/* Cart Total Summary (Glassmorphism Dark Card) */
+.cart__total {
+    background: linear-gradient(145deg, rgba(26,26,26,0.95), rgba(20,20,20,0.95));
+    border: 1px solid var(--border-subtle, rgba(201,169,110,0.25));
+    border-radius: var(--radius-lg, 20px);
+    padding: 32px 28px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.55), 0 0 20px rgba(201,169,110,0.1);
+    backdrop-filter: blur(10px);
+}
+.cart__total h6 {
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gold-primary, #c9a96e);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(201,169,110,0.2);
+}
+.cart__total ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 28px;
+}
+.cart__total ul li {
+    font-size: 15px;
+    color: var(--text-secondary, #b8b0a8);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+.cart__total ul li:last-child {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-primary, #f5f0eb);
+    padding-top: 14px;
+    border-top: 1px dashed rgba(255,255,255,0.12);
+}
+.cart-page-wrapper .cart__total ul li span {
+    float: none;
+}
+.cart-page-wrapper .cart__total ul li .subtotal-price {
+    color: var(--text-primary, #f5f0eb);
+    font-weight: 600;
+}
+.cart-page-wrapper .cart__total ul li .total-price {
+    color: var(--gold-primary, #c9a96e);
+    font-family: var(--font-display, 'Playfair Display', serif);
+    font-size: 22px;
+    font-weight: 700;
 }
 
+/* Proceed to Checkout Button */
+.cart__total .primary-btn {
+    display: block;
+    width: 100%;
+    text-align: center;
+    background: linear-gradient(135deg, var(--gold-primary, #c9a96e), var(--gold-dark, #a07850));
+    color: #0d0d0d !important;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 14px 20px;
+    border-radius: var(--radius-full, 9999px);
+    text-decoration: none;
+    box-shadow: 0 4px 18px rgba(201,169,110,0.3);
+    transition: all 0.3s ease;
+}
+.cart__total .primary-btn:hover {
+    background: linear-gradient(135deg, var(--gold-light, #e8c98a), var(--gold-primary, #c9a96e));
+    box-shadow: 0 6px 24px rgba(201,169,110,0.5);
+    transform: translateY(-2px);
+    color: #0d0d0d !important;
+}
+
+/* Empty cart message */
+.text-center {
+    text-align: center;
+    color: var(--text-muted, #6b6460);
+    padding: 40px !important;
+    font-size: 16px;
+}
 </style>
-<section class="breadcrumb-option">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-12">
-                <div class="breadcrumb__text">
-                    <h4>Shopping Cart</h4>
-                    <div class="breadcrumb__links">
-                        <a href="/">Home</a>
-                        <a href="/shop">Shop</a>
-                        <span>Shopping Cart</span>
+
+<div class="cart-page-wrapper">
+    <!-- Breadcrumb Section Begin -->
+    <section class="breadcrumb-option">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="breadcrumb__text">
+                        <h4>Shopping Cart</h4>
+                        <div class="breadcrumb__links">
+                            <a href="/">Home</a>
+                            <a href="/shop">Shop</a>
+                            <span>Shopping Cart</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
+    <!-- Breadcrumb Section End -->
 
-<section class="shopping-cart spad">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-8">
-                <div class="shopping__cart__table">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Product Name</th>
-                                <th>Product Image</th>
-                                <th>Price</th>
-                                <th>Quantity</th>
-                                <th>Total</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <% if (items.length === 0) { %>
+    <section class="shopping-cart spad">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="shopping__cart__table">
+                        <table>
+                            <thead>
                                 <tr>
-                                    <td colspan="6" class="text-center">Your cart is empty.</td>
+                                    <th>Product Name</th>
+                                    <th>Product Image</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                    <th></th>
                                 </tr>
-                            <% } else { %>
-                                <% items.forEach(item => { %>
+                            </thead>
+                            <tbody>
+                                <% if (items.length === 0) { %>
                                     <tr>
-                                        <!-- Product Name Column -->
-                                        <td class="product__cart__item">
-                                            <div class="product__cart__item__text">
-                                                <h6><%= item.productId.productName %></h6>
-                                            </div>
-                                        </td>
-                                        <!-- Product Image Column -->
-                                        <td class="product__cart__item__pic">
-                                            
-                                            <img src="/uploads/product-images/<%= item.productId.productImage && item.productId.productImage.length > 0 ? item.productId.productImage[0] : 'default-image.jpg' %>" alt="<%= item.productId.productName %> Image" style="width: 100px; height: auto;">
-                                        </td>
-                                        
-                                        
-                                        <!-- Product Price Column -->
-                                        <td class="cart__price">
-                                            ₹<%= item.productId.salePrice %>
-                                        </td>
-                                        <!-- Quantity Column -->
-                                        <td class="quantity__item">
-                                            <div class="quantity">
-                                                <button class="decrease-qty" data-action="decrease" data-product-id="<%= item.productId._id %>">-</button>
-                                                <input type="text" class="quantity-input" value="<%= item.quantity %>" readonly>
-                                                <button class="increase-qty" data-action="increase" data-product-id="<%= item.productId._id %>">+</button>
-                                                
-                                            </div>
-                                        </td>
-                                        
-                                        <!-- Total Price Column -->
-                                        <td class="cart__price1">
-                                            ₹<%= item.totalPrice.toFixed(2) %>
-                                        </td>
-                                        <!-- Remove Item Column -->
-                                        <td class="cart__close">
-                                            <a href="/cart/remove/<%= item.productId._id %>"><i class="fa fa-close"></i></a>
-                                        </td>
+                                        <td colspan="6" class="text-center">Your cart is empty.</td>
                                     </tr>
-                                <% }); %>
-                            <% } %>
-                        </tbody>
-                    </table>
+                                <% } else { %>
+                                    <% items.forEach(item => { %>
+                                        <% const imgFile = item.productId.productImage && item.productId.productImage.length > 0 ? item.productId.productImage[0] : ''; %>
+                                        <% const primaryImg = imgFile ? '/uploads/product-images/' + imgFile : '/img/product.png'; %>
+                                        <% const fallbackImg = imgFile ? '/uploads/re-image/' + imgFile : '/img/product.png'; %>
+                                        <tr>
+                                            <!-- Product Name & Category Column -->
+                                            <td class="product__cart__item">
+                                                <div class="product__cart__item__text">
+                                                    <h6><%= item.productId.productName %></h6>
+                                                    <% if (item.productId.category && item.productId.category.name) { %>
+                                                        <span class="cart-product-category"><%= item.productId.category.name %></span>
+                                                    <% } %>
+                                                </div>
+                                            </td>
+                                            <!-- Product Image Column -->
+                                            <td class="product__cart__item__pic">
+                                                <img src="<%= primaryImg %>" data-fallback="<%= fallbackImg %>" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src=this.dataset.fallback;}else{this.onerror=null;}" alt="<%= item.productId.productName %> Image" style="width: 90px; height: 90px;">
+                                            </td>
+                                            
+                                            <!-- Product Price Column -->
+                                            <td class="cart__price">
+                                                ₹<%= item.productId.salePrice %>
+                                            </td>
+                                            <!-- Quantity Column -->
+                                            <td class="quantity__item">
+                                                <div class="quantity">
+                                                    <button class="decrease-qty" data-action="decrease" data-product-id="<%= item.productId._id %>">-</button>
+                                                    <input type="text" class="quantity-input" value="<%= item.quantity %>" readonly>
+                                                    <button class="increase-qty" data-action="increase" data-product-id="<%= item.productId._id %>">+</button>
+                                                </div>
+                                            </td>
+                                            
+                                            <!-- Total Price Column -->
+                                            <td class="cart__price1">
+                                                ₹<%= item.totalPrice.toFixed(2) %>
+                                            </td>
+                                            <!-- Remove Item Column -->
+                                            <td class="cart__close">
+                                                <a href="/cart/remove/<%= item.productId._id %>"><i class="fa fa-close"></i></a>
+                                            </td>
+                                        </tr>
+                                    <% }); %>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-                <div class="row">
-                 
-                   
-                </div>
-            </div>
-            <div class="col-lg-4">
-                
-                <div class="cart__total">
-                    <h6>Cart total</h6>
-                    <ul>
-                        <li>Subtotal <span class="subtotal-price">₹<%= subtotal.toFixed(2) %></span></li>
-                        <li>Total <span class="total-price">₹<%= total.toFixed(2) %></span></li>
-                        
-                    </ul>
-                    <a href="/checkout" class="primary-btn">Proceed to checkout</a>
+
+                <div class="col-lg-4">
+                    <div class="cart__total">
+                        <h6>Cart total</h6>
+                        <ul>
+                            <li>Subtotal <span class="subtotal-price">₹<%= subtotal.toFixed(2) %></span></li>
+                            <li>Total <span class="total-price">₹<%= total.toFixed(2) %></span></li>
+                        </ul>
+                        <a href="/checkout" class="primary-btn">Proceed to checkout</a>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-</section>
+    </section>
+</div>
 
 <%- include("../../views/partials/user/footer") %>
+
 <script>
    document.querySelectorAll('.decrease-qty, .increase-qty').forEach(button => {
     button.addEventListener('click', function() {
@@ -197,18 +428,17 @@
 
             // Update the total price for this item (itemTotalPrice should be sent from the server)
             const totalPriceElement = this.closest('tr').querySelector('.cart__price1');
-            totalPriceElement.textContent = `$${(data.itemTotalPrice).toFixed(2)}`;
+            totalPriceElement.textContent = `₹${(data.itemTotalPrice).toFixed(2)}`;
 
             // Update the overall cart total
             const cartTotalElement = document.querySelector('.cart__total .total-price');
-            cartTotalElement.textContent = `$${(data.cartTotal).toFixed(2)}`;
+            cartTotalElement.textContent = `₹${(data.cartTotal).toFixed(2)}`;
 
             // Optionally, update the subtotal (if you have that displayed separately)
             const subtotalElement = document.querySelector('.cart__total .subtotal-price');
-            subtotalElement.textContent = `$${(data.cartTotal).toFixed(2)}`; // If you want to show it as a separate field
+            subtotalElement.textContent = `₹${(data.cartTotal).toFixed(2)}`; // If you want to show it as a separate field
         })
         .catch(error => console.error('Error updating quantity:', error));
     });
 });
-
 </script>

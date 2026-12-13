@@ -48,31 +48,42 @@ const postAddCoupon = async (req, res) => {
         const savedCoupons = [];
     
         for (const couponData of coupons) {
-            const existingCoupon = await Coupon.findOne({ couponCode: couponData.code });
-    
+            const normalizedCode = (couponData.code || '').trim().toUpperCase();
+            const existingCoupon = await Coupon.findOne({ couponCode: normalizedCode });
+
             if (existingCoupon) {
                 return res.status(400).json({ 
                     success: false, 
-                    message: `Coupon with code "${couponData.code}" already exists.` 
+                    message: `Coupon with code "${normalizedCode}" already exists.` 
                 });
             }
-            console.log(couponData.amount,couponData.minPurchase)
-            if(couponData.amount>couponData.minPurchase){
+
+            const amount = Number(couponData.amount);
+            const minPurchase = Number(couponData.minPurchase);
+
+            if (!Number.isFinite(amount) || amount <= 0 || !Number.isFinite(minPurchase) || minPurchase <= 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Coupon amount and minimum purchase amount must be valid positive numbers.'
+                });
+            }
+
+            if (amount >= minPurchase) {
                 return res.status(400).json({ 
                     success: false, 
-                    message: `Coupon amount should be less than purchase amount` 
+                    message: 'Coupon amount should be less than minimum purchase amount.' 
                 });
             }
-    
+
             const coupon = new Coupon({
-                couponCode: couponData.code,
+                couponCode: normalizedCode,
                 description: couponData.description,
-                couponType: couponData.paymentType === 'Percentage' ? 'Percentage' : 'Amount',
-                couponAmount: couponData.amount,
-                purchaseAmount: couponData.minPurchase,
+                couponType: 'Amount',
+                couponAmount: amount,
+                purchaseAmount: minPurchase,
                 expirationDate: couponData.expiryDate,
-                totalLimit: couponData.totalLimit || null,
-                perUserLimit: couponData.perUserLimit || null,
+                totalLimit: couponData.totalLimit ? Number(couponData.totalLimit) : null,
+                perUserLimit: couponData.perUserLimit ? Number(couponData.perUserLimit) : null,
             });
     
             const savedCoupon = await coupon.save();

@@ -1,108 +1,118 @@
 <%- include("../../views/partials/admin/header") %>
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-6 mt-60">
-           <form method="post" id="editCategoryForm" action="">
 
-                <div class="d-grid text-end mt-30 col-md-5">
-                    <button class="btn btn-primary" type="submit">Update category</button>
-                </div>
-                <div class="mb-4 mt-30">
-                    <label for="product_name" class="form-label">Name</label>
-                    <input type="text" name="categoryName" value="<%=category.name%>" class="form-control border" />
-                
-                <div id="name-error" class="error-message"></div>
-               </div> 
-               <div class="mb-4">
-                    <label class="form-label">Description</label>
-                    <textarea id="descriptionId" name="description" class="form-control border"><%=category.description%></textarea>
-                    <div id="description-error" class="error-message"></div>
-                </div>
-            </form>
+<div class="adm-form-page" style="max-width: 760px;">
+    <div class="adm-page-header">
+        <div>
+            <h2>Edit Category</h2>
+            <p>Update category details, naming, and description</p>
         </div>
+        <a href="/admin/category" class="adm-btn-secondary">
+            <i class="material-icons" style="font-size: 17px;">arrow_back</i>
+            <span>Back to Categories</span>
+        </a>
+    </div>
+
+    <div class="adm-form-card">
+        <form method="post" id="editCategoryForm" action="">
+            <div class="mb-4">
+                <label for="category_name" class="adm-field-label">Category Name</label>
+                <input type="text" id="category_name" name="categoryName" value="<%= category.name %>" class="adm-form-control" placeholder="Enter category name" />
+                <div id="name-error" class="adm-error-msg error-message"></div>
+            </div>
+
+            <div class="mb-4">
+                <label for="descriptionId" class="adm-field-label">Description</label>
+                <textarea id="descriptionId" name="description" class="adm-form-control" placeholder="Enter category description"><%= category.description %></textarea>
+                <div id="description-error" class="adm-error-msg error-message"></div>
+            </div>
+
+            <div class="adm-form-actions">
+                <a href="/admin/category" class="adm-btn-secondary">Cancel</a>
+                <button class="adm-btn-primary" type="submit">
+                    <i class="material-icons" style="font-size: 18px;">save</i>
+                    <span>Update Category</span>
+                </button>
+            </div>
+        </form>
     </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@10/dist/sweetalert2.min.js"></script>
 <script>
 document.getElementById("editCategoryForm").addEventListener("submit", async function(event) {
     event.preventDefault();
-        clearErrorMessages();
-        const categoryId = "<%= category._id %>";
-        const name= document.getElementsByName("categoryName")[0].value.trim()
-        const description = document.getElementById("descriptionId").value.trim();
-        isValid = true;
-        if(name === ""){
-            displayErrorMessgae("name-error","please enter a name")
-            isValid = false
-        }
-        else if(!/^[a-zA-Z\s]+$/.test(name)){
-            displayErrorMessgae("name-error","Category name should contain only alphabetic characters");
-            isValid = false;
-        }
-        if(description === ""){
-            displayErrorMessgae("description-error","please enter a description");
-            isValid = false;
-        }
-        if (!isValid) {
-            return;  // Stop submission if validation fails
-        }    
+    clearErrorMessages();
+    const categoryId = "<%= category._id %>";
+    const name = document.getElementsByName("categoryName")[0].value.trim();
+    const description = document.getElementById("descriptionId").value.trim();
+    let isValid = true;
+
+    if (name === "") {
+        displayErrorMessgae("name-error", "Please enter a name.");
+        isValid = false;
+    } else if (!/^[a-zA-Z\s]+$/.test(name)) {
+        displayErrorMessgae("name-error", "Category name should contain only alphabetic characters.");
+        isValid = false;
+    }
+    if (description === "") {
+        displayErrorMessgae("description-error", "Please enter a description.");
+        isValid = false;
+    }
+    if (!isValid) {
+        return;
+    }
+
     try {
-       
         const response = await fetch(`/admin/editCategory/${categoryId}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                categoryName: name,
+                description: description,
+            }),
+        });
 
-                
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    categoryName: name,
-                    description: description,
-                }),
+        const data = await response.json();
+        if (response.ok) {
+            Swal.fire({
+                title: "Category Updated",
+                text: data.message || "The category has been successfully updated!",
+                icon: "success",
+            }).then(() => {
+                window.location.href = "/admin/category";
             });
-
-            const data = await response.json();
-            console.log(response);
-            if (response.ok) {
-                // Success case
-                Swal.fire({
-                    title: "Category Updated",
-                    text: data.message || "The category has been successfully updated!",
-                    icon: "success",
-                }).then(() => {
-                    window.location.href = "/admin/category"; 
-                });
-            } else {
-                Swal.fire({
-                    title: "Error",
-                    text: data.error || "An error occurred while updating the category.",
-                    icon: "error",
-                });
-            }
-        } catch (error) {
+        } else {
             Swal.fire({
                 title: "Error",
-                text: "An unexpected error occurred.",
+                text: data.error || "An error occurred while updating the category.",
                 icon: "error",
             });
-            console.error("Error while updating category:", error);
         }
-    });
-
-    function displayErrorMessgae(elementId,message){
-        var errorElement = document.getElementById(elementId);
-        errorElement.innerText = message;
-        errorElement.style.display ="block";
-    }
-    function clearErrorMessages(){
-        var errorElements = document.getElementsByClassName("error-message");
-        Array.from(errorElements).forEach(element=>{
-        element.innerText="";
-        element.style.display="none";
-
+    } catch (error) {
+        Swal.fire({
+            title: "Error",
+            text: "An unexpected error occurred.",
+            icon: "error",
         });
+        console.error("Error while updating category:", error);
     }
-   </script>
-   
+});
 
-<%- include("../../views/partials/admin/footer")%>
+function displayErrorMessgae(elementId, message) {
+    const errorElement = document.getElementById(elementId);
+    errorElement.innerText = message;
+    errorElement.style.display = "block";
+}
+
+function clearErrorMessages() {
+    const errorElements = document.getElementsByClassName("error-message");
+    Array.from(errorElements).forEach(element => {
+        element.innerText = "";
+        element.style.display = "none";
+    });
+}
+</script>
+
+<%- include("../../views/partials/admin/footer") %>
