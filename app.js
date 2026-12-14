@@ -16,6 +16,8 @@ db();
 
 
 
+app.set('trust proxy', 1);
+
 app.use(express.json());
 app.use(express.urlencoded({extended:true}));
 app.use(session({
@@ -26,6 +28,7 @@ app.use(session({
     cookie:{
         secure:false,
         httpOnly:true,
+        sameSite:'lax',
         maxAge:72*60*60*1000
     }
 }));
@@ -73,8 +76,9 @@ app.use((req,res,next)=>{
     res.status(404).render("page-404");
 })
 
-app.listen(process.env.PORT, ()=>{
-    console.log('server running');
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`server running on port ${PORT}`);
 });
 
 module.exports= app;

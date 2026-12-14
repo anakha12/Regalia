@@ -152,16 +152,16 @@
     const signform= document.getElementById('signform');
 
     function nameValidateChecking(e){
-        const nameval=nameid.value;
+        const nameval=nameid.value.trim();
         const namepatern=/^[A-Za-z\s]+$/;
 
-        if(nameval.trim()===''){
+        if(nameval===''){
             error1.style.display='block';
             error1.innerHTML="Please Enter a Valid Name.";
 
         }else if(!namepatern.test(nameval)){
             error1.style.display='block';
-            error1.innerHTML='Name can only contain alphabets and sapces.'
+            error1.innerHTML='Name can only contain alphabets and spaces.'
         }else{
             error1.style.display='none';
             error1.innerHTML='';
@@ -169,7 +169,8 @@
     }
 
     function emailValidateChecking(e){
-        const emailval=emailid.value;
+        const emailval=emailid.value.trim();
+        emailid.value=emailval;
         const emailpatern=/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
         if(!emailpatern.test(emailval)){
             error2.style.display='block';
@@ -182,14 +183,15 @@
 
 
     function phoneValidateChecking(e){
-        const phoneval=phoneid.value;
-        if(phoneval.trim()===''){
+        const phoneval=phoneid.value.trim();
+        phoneid.value=phoneval;
+        if(phoneval===''){
             error3.style.display='block';
             error3.innerHTML="Please Enter a Valid phone number";
 
-        }else if(phoneval.length<10||phoneval.length>10){
+        }else if(!/^\d{10}$/.test(phoneval)){
             error3.style.display='block';
-            error3.innerHTML='Enter 10 digit'
+            error3.innerHTML='Enter 10 digit phone number'
         }else{
             error3.style.display='none';
             error3.innerHTML='';
@@ -200,7 +202,7 @@
     function passValidateChecking(e){
         const passval=passid.value;
         const cpassval=cpassid.value;
-        const passpatern=/^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+        const passpatern=/^(?=.*[A-Za-z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{8,}$/;
 
         if(!passpatern.test(passval)){
             error4.style.display='block';

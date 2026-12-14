@@ -6,8 +6,8 @@ const Category=require('../../models/categorySchema');
 const Product=require('../../models/productSchema');
 const Wishlist=require('../../models/wishlistSchema');
 const env= require('dotenv').config();
-const nodemailer= require('nodemailer');
 const bcrypt= require('bcrypt');
+const { sendVerificationEmail } = require('../../helpers/sendEmail');
 
 async function getWishlistProductIds(user) {
     if (!user) return [];
@@ -245,69 +245,50 @@ function generateOtp(){
     return Math.floor(100000 + Math.random()*900000).toString()
 }
 
-async function sendVerificationEmail(email,otp) {
-    try {
-        const transporter=nodemailer.createTransport({
-            service:'gmail',
-            port:587,
-            secure:false,
-            requireTLS:true,
-            auth:{
-                user:process.env.NODEMAILER_EMAIL,
-                pass:process.env.NODEMAILER_PASSWORD
-            }
-        })
-
-        const info=await transporter.sendMail({
-            from:process.env.NODEMAILER_EMAIL,
-            to:email,
-            subject:"Verify your account",
-            text:`Your OTP is ${otp}`,
-            html:`<b>Your OTP ${otp}</b>`,
-        })
-
-        return info.accepted.length>0
-
-    } catch (error) {
-        console.error("Error sending email",error);
-        return false;
-    }
-}
-
 const signup=async(req,res)=>{
-    
     try {
         const {name,email,phone,password,cPassword,referralCode}=  req.body;
-        
-    
+        const cleanName = (name || '').trim();
+        const cleanEmail = (email || '').trim().toLowerCase();
+        const cleanPhone = (phone || '').trim();
+
+        if(!cleanName || !cleanEmail || !cleanPhone || !password){
+            return res.render("signup",{message:'All required fields must be filled'})
+        }
+
         if(password!==cPassword){
             return res.render("signup",{message:'Password do not match'})
         }
 
-        const findUser=await User.findOne({email});
+        const findUser=await User.findOne({email: cleanEmail});
 
         if(findUser){
-            return res.render('signup',{message:'email already exits'})
+            return res.render('signup',{message:'Email already exists'})
         }
 
         const otp= generateOtp();
         console.log("otp",otp)
-        const emailSent=await sendVerificationEmail(email,otp);
+        const emailSent=await sendVerificationEmail(cleanEmail,otp);
 
         if(!emailSent){
-           
-            return res.render('signup', { message: 'Email sending failed' });
+            return res.render('signup', { message: 'Email sending failed. Please verify email service configuration.' });
         }
-        req.session.userOtp=otp;
-        req.session.userData={email,password,name,phone};
 
-        res.render("verify-otp",{referralCode});   
-        console.log("OTP Sent",req.session.userOtp);
+        req.session.userOtp=otp;
+        req.session.userData={email:cleanEmail,password,name:cleanName,phone:cleanPhone};
+
+        req.session.save((err) => {
+            if (err) {
+                console.error('Session save error on signup:', err);
+                return res.render('signup', { message: 'Unable to start verification session. Please try again.' });
+            }
+            console.log("OTP Sent",req.session.userOtp);
+            return res.render("verify-otp",{referralCode: (referralCode || '').trim()});
+        });
 
     } catch (error) {
         console.error('signup error',error);
-        return res.render('signup',{message:'server errror'})
-
+        return res.render('signup',{message:'server error'})
     }
 }
 
@@ -327,13 +308,24 @@ const generateReferralCode = () => {
 
 const verifyOtp = async (req, res) => {
     try {
-
-       
         const { otp, referralCode } = req.body;
 
-       
-        if (String(otp) === String(req.session.userOtp)) {
+        if (!req.session.userOtp || !req.session.userData) {
+            return res.status(400).json({ success: false, message: "OTP session expired. Please sign up again." });
+        }
+
+        if (String(otp).trim() === String(req.session.userOtp)) {
             const user = req.session.userData;
+            const cleanReferral = (referralCode || '').trim();
+            let referrer = null;
+
+            if (cleanReferral) {
+                referrer = await User.findOne({ referralCode: cleanReferral });
+                if (!referrer) {
+                    return res.status(400).json({ success: false, message: "Invalid referral code" });
+                }
+            }
+
             const passwordHash = await securePassword(user.password);
 
             let newReferralCode = generateReferralCode();
@@ -341,77 +333,77 @@ const verifyOtp = async (req, res) => {
                 newReferralCode = generateReferralCode(); 
             }
 
-            const newUser = new User({
+            const userPayload = {
                 name: user.name,
                 email: user.email,
                 phone: user.phone,
                 password: passwordHash,
                 referralCode: newReferralCode,
-                googleId: user.googleId || null 
-            });
-            if (referralCode) {
-                const referrer = await User.findOne({ referralCode });
-                if (referrer) {
-                    const referrerWallet = await Wallet.findOne({ userId: referrer._id });
-                    if (referrerWallet) {
-                        referrerWallet.transaction.push({
-                            amount: 100,
-                            description: "Referral bonus",
-                            type: "credit",
-                        });
-                        referrerWallet.totalAmount += 100;
-                        await referrerWallet.save();
-                    } else {
-                        await Wallet.create({
-                            userId: referrer._id,
-                            transaction: [
-                                {
-                                    amount: 100,
-                                    description: "Referral bonus",
-                                    type: "credit",
-                                },
-                            ],
-                            totalAmount: 100,
-                        });
-                    }
+            };
+            if (user.googleId) {
+                userPayload.googleId = user.googleId;
+            }
 
+            const newUser = new User(userPayload);
+            await newUser.save();
+
+            if (referrer) {
+                const referrerWallet = await Wallet.findOne({ userId: referrer._id });
+                if (referrerWallet) {
+                    referrerWallet.transaction.push({
+                        amount: 100,
+                        description: "Referral bonus",
+                        type: "credit",
+                    });
+                    referrerWallet.totalAmount += 100;
+                    await referrerWallet.save();
+                } else {
                     await Wallet.create({
-                        userId: newUser._id,
+                        userId: referrer._id,
                         transaction: [
                             {
                                 amount: 100,
-                                description: "Welcome bonus for referral",
+                                description: "Referral bonus",
                                 type: "credit",
                             },
                         ],
                         totalAmount: 100,
                     });
-                } else {
-                    return res.status(400).json({ success: false, message: "Invalid referral code" });
                 }
-            } 
-            await newUser.save();
 
-            
+                await Wallet.create({
+                    userId: newUser._id,
+                    transaction: [
+                        {
+                            amount: 100,
+                            description: "Welcome bonus for referral",
+                            type: "credit",
+                        },
+                    ],
+                    totalAmount: 100,
+                });
+            }
 
-            res.json({ success: true, message: "OTP verified successfully", redirectUrl: '/login' });
+            req.session.userOtp = null;
+            req.session.userData = null;
+
+            return res.json({ success: true, message: "OTP verified successfully", redirectUrl: '/login' });
         } else {
-            console.error(error)
-            res.status(400).json({ success: false, message: "Invalid OTP, please try again" });
+            return res.status(400).json({ success: false, message: "Invalid OTP, please try again" });
         }
     } catch (error) {
         console.error("Error verifying OTP:", error);
-        res.status(500).json({ success: false, message:'Server error during OTP verification' });
+        return res.status(500).json({ success: false, message:'Server error during OTP verification' });
     }
 };
 
 const resendOtp= async(req,res)=>{
-    
     try {
-        const {email}=req.session.userData;
+        const userData = req.session.userData;
+        const email = userData && userData.email;
 
         if(!email){
-            return res.status(400).json({success:false,message:'Email not found in session'})
+            return res.status(400).json({success:false,message:'Session expired. Please sign up again.'})
         }
         const otp=generateOtp();
         req.session.userOtp=otp;
@@ -419,14 +411,16 @@ const resendOtp= async(req,res)=>{
         const emailSent= await sendVerificationEmail(email,otp);
         if(emailSent){
             console.log('Resend OTP:',otp);
-            res.status(200).json({success:true,message:"OTP Resend Successfully"})
+            req.session.save(() => {
+                return res.status(200).json({success:true,message:"OTP Resend Successfully"});
+            });
         }else{
-            res.status(500).json({success:false,message:"Faiiled to resend OTP, Please try again"})
+            return res.status(500).json({success:false,message:"Failed to resend OTP, Please try again"})
         }
 
     } catch (error) {
         console.log("Error resending OTP",error);
-        res.status(500).json({success:false,message:"Internal server error"})
+        return res.status(500).json({success:false,message:"Internal server error"})
     }
 }
 
@@ -434,8 +428,9 @@ const login=async(req,res)=>{
     try {
         
         const {email,password}=req.body;
+        const cleanEmail = (email || '').trim().toLowerCase();
     
-        const findUser= await User.findOne({isAdmin:0,email:email});
+        const findUser= await User.findOne({isAdmin:0,email:cleanEmail});
         
         if(!findUser){
             return res.render('login',{message:"User not found  "})
