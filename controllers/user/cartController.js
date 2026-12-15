@@ -9,6 +9,8 @@ const bcrypt = require('bcrypt');
 
 const User=require('../../models/userSchema');
 const Category=require('../../models/categorySchema');
+const { checkProductAvailability, checkCartAvailability } = require('../../helpers/availabilityCheck');
+const { validateAndCleanAppliedCoupon } = require('../../helpers/couponHelper');
 
 const env= require('dotenv').config();
 
@@ -23,14 +25,29 @@ const addToCart = async (req, res) => {
        
         let  { productId, quantity } = req.body;
         quantity = quantity ? parseInt(quantity, 10) : 1;
-        const product = await Product.findById(productId);
-        if (!product) {
-            return res.status(404).json({ error: 'Product not found' });
+        const product = await Product.findById(productId).populate('category');
+        const availability = checkProductAvailability(product);
+        if (!availability.available) {
+            const statusCode = availability.reason === 'not_found' ? 404 : 400;
+            return res.status(statusCode).json({
+                success: false,
+                blocked: availability.blocked,
+                error: availability.message,
+                message: availability.message,
+            });
+        }
+
+        if (product.quantity <= 0) {
+            return res.status(400).json({
+                success: false,
+                error: 'This product is out of stock.',
+                message: 'This product is out of stock.',
+            });
         }
 
         if ( isNaN(quantity) || quantity <= 0) {
             console.error('Invalid price or quantity');
-            return res.status(400).json({ error: 'Invalid quantity' });
+            return res.status(400).json({ success: false, error: 'Invalid quantity', message: 'Invalid quantity' });
         }
 
         let cart = await Cart.findOne({ userId });
@@ -58,11 +75,11 @@ const addToCart = async (req, res) => {
         }
 
         await cart.save();
-        return res.status(200).json({ message: 'Product added successfully' });
+        return res.status(200).json({ success: true, message: 'Product added successfully' });
         
     } catch (error) {
         console.error('Error adding to cart:', error);
-        return res.status(500).json({ error: 'Internal server error' });
+        return res.status(500).json({ success: false, error: 'Internal server error', message: 'Internal server error' });
     }
 };
 
@@ -151,7 +168,15 @@ const changeQuantity = async (req, res) => {
     }
 
   
-    const product = await Product.findById(productId);  
+    const product = await Product.findById(productId).populate('category');
+    const availability = checkProductAvailability(product);
+    if (!availability.available) {
+        return res.status(400).json({
+            success: false,
+            blocked: availability.blocked,
+            message: availability.message,
+        });
+    }
     const salePrice = product.salePrice; 
 
    
@@ -168,6 +193,7 @@ const changeQuantity = async (req, res) => {
 
     
     res.json({
+        success: true,
         itemTotalPrice: cartItem.totalPrice,  
         cartTotal: cartTotal,               
     });
@@ -179,14 +205,27 @@ const Checkout = async (req, res) => {
             return res.redirect('/login');
         }
         const userId = sessionUser._id || sessionUser; 
-        const coupons =req.session.appliedCoupon || null;
+        let coupons = req.session.appliedCoupon || null;
+        let couponNotice = null;
+
+        if (coupons) {
+            const couponCheck = await validateAndCleanAppliedCoupon(req, coupons.couponCode, userId);
+            if (!couponCheck.valid) {
+                coupons = null;
+                couponNotice = couponCheck.message;
+            }
+        }
         console.log(coupons);
 
-        const cart = await Cart.findOne({ userId: userId }).populate('items.productId'); 
-
-        if (!cart || cart.items.length === 0) {
+        const availability = await checkCartAvailability(userId);
+        if (availability.empty) {
             return res.redirect('/shop');
         }
+        if (availability.blocked) {
+            req.flash('error', availability.message);
+            return res.redirect('/cart');
+        }
+        const cart = availability.cart;
 
         const user = await User.findById(userId); 
         const addressData = await Address.findOne({ userId }).lean(); 
@@ -215,6 +254,7 @@ const Checkout = async (req, res) => {
             deliveryCharge,
             offer,
             coupons,
+            couponNotice,
         });
     } catch (error) {
         console.error('Error fetching cart or user data:', error);
@@ -243,6 +283,52 @@ const getCartCount = async (req, res) => {
 };
 
 
+const checkCartStatus = async (req, res) => {
+    try {
+        const sessionUser = req.session.user;
+        if (!sessionUser) {
+            return res.status(401).json({ success: false, message: 'Please login to continue.' });
+        }
+        const userId = sessionUser._id || sessionUser;
+        const result = await checkCartAvailability(userId);
+        if (!result.valid) {
+            return res.json({
+                success: false,
+                empty: result.empty,
+                blocked: result.blocked,
+                couponRemoved: false,
+                message: result.message,
+            });
+        }
+
+        const submittedCouponCode = req.query.couponCode || '';
+        if (submittedCouponCode || req.session.appliedCoupon) {
+            const couponCheck = await validateAndCleanAppliedCoupon(req, submittedCouponCode, userId);
+            if (!couponCheck.valid) {
+                return res.json({
+                    success: false,
+                    empty: false,
+                    blocked: false,
+                    couponRemoved: true,
+                    message: couponCheck.message,
+                });
+            }
+        }
+
+        return res.json({
+            success: true,
+            empty: false,
+            blocked: false,
+            couponRemoved: false,
+            message: '',
+        });
+    } catch (error) {
+        console.error('Error checking cart availability:', error);
+        return res.status(500).json({ success: false, message: 'Unable to validate cart items.' });
+    }
+};
+
+
 module.exports= {
    
     addToCart,
@@ -250,5 +336,6 @@ module.exports= {
     removeFromCart,
     changeQuantity,
     Checkout,
-    getCartCount
+    getCartCount,
+    checkCartStatus,
 }

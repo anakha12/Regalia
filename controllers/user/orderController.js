@@ -17,49 +17,48 @@ const PDFDocument = require('pdfkit');
 const path = require('path'); 
 const fs = require('fs'); 
 const { log } = require('console');
+const { checkCartAvailability, checkProductAvailability } = require('../../helpers/availabilityCheck');
+const { validateAndCleanAppliedCoupon } = require('../../helpers/couponHelper');
+const { formatISTDateTime } = require('../../helpers/dateFormatter');
+const { creditWallet, cancelOrderItem } = require('../../helpers/orderHelper');
 
 
 
 const addToOrder = async (req, res) => {
   try {
-    const userId = req.session.user;
+    const sessionUser = req.session.user;
+    const userId = sessionUser && sessionUser._id ? sessionUser._id : sessionUser;
   
     const { selectedAddressId, paymentMethod, couponApplied,deliveryCharge } = req.body;
    
     let couponId = null;
     let couponAmount = null;
-        if (couponApplied) {
-            const coupon = await Coupon.findOne({ couponCode: couponApplied.toUpperCase(), isActive: true });
-            if (coupon) {
-                couponId = coupon._id;
-                couponAmount = coupon.couponAmount; 
-            } else {
-                return res.status(400).json({ error: 'Invalid or inactive coupon code' });
+        if (couponApplied || (req.session && req.session.appliedCoupon)) {
+            const couponCheck = await validateAndCleanAppliedCoupon(req, couponApplied, userId);
+            if (!couponCheck.valid) {
+                return res.status(400).json({
+                    success: false,
+                    couponRemoved: true,
+                    message: couponCheck.message,
+                    error: couponCheck.message,
+                });
+            }
+            if (couponCheck.coupon) {
+                couponId = couponCheck.coupon._id;
+                couponAmount = Number(couponCheck.coupon.couponAmount || 0);
             }
         }
   
 
-        const cart = await Cart.findOne({ userId })
-        .populate({
-            path: 'items.productId',
-            populate: {
-                path: 'category',
-            },
-        });
-    if (!cart || cart.items.length === 0) {
-      return res.status(400).json({ message: 'Your cart is empty.' });
-    }
-     const invalidItems = cart.items.filter(item => {
-            const product = item.productId;
-            return !product || product.isBlocked || !product.category.isListed;
-        });
-
-       
-        if (invalidItems.length > 0) {
+        const availability = await checkCartAvailability(userId);
+        if (!availability.valid) {
             return res.status(400).json({
-                message: 'Some products or categories in your cart are no longer available.'
+                success: false,
+                blocked: availability.blocked,
+                message: availability.message,
             });
         }
+        const cart = availability.cart;
 
     const addressData = await Address.findOne(
       { userId, 'address._id': selectedAddressId },
@@ -128,7 +127,7 @@ const addToOrder = async (req, res) => {
 
     if (paymentMethod === 'Wallet') {
 
-      const wallet = await Wallet.findOne({ userId: userId._id });
+      const wallet = await Wallet.findOne({ userId });
 
       if (!wallet || wallet.totalAmount < totalPrice) {
         return res.status(400).json({
@@ -232,82 +231,13 @@ const getOrders = async (req, res) => {
 
 
 
-async function creditWallet(userId, amount, description) {
-  if (amount <= 0) return;
-
-  let userWallet = await Wallet.findOne({ userId });
-  if (!userWallet) {
-    userWallet = new Wallet({
-      userId,
-      totalAmount: 0,
-      transaction: [],
-    });
-  }
-
-  userWallet.totalAmount += amount;
-  userWallet.transaction.push({
-    amount,
-    description,
-    type: "credit",
-  });
-
-  await userWallet.save();
-}
-
 const cancelOrder = async (req, res) => {
   try {
     const { orderId, productId } = req.body;
-
-    const order = await Order.findById(orderId).populate('couponApplied');
-    if (!order) {
-      return res.status(404).json({ success: false, message: "Order not found." });
+    const result = await cancelOrderItem(orderId, productId);
+    if (!result.ok) {
+      return res.status(result.status).json({ success: false, message: result.message });
     }
-
-    const itemIndex = order.Ordereditems.findIndex(item => item.product.toString() == productId);
-    if (itemIndex === -1) {
-      return res.status(404).json({ success: false, message: "Item not found in order." });
-    }
-
-    const orderedItem = order.Ordereditems[itemIndex];
-    if (orderedItem.status === "Cancelled") {
-      return res.status(400).json({ success: false, message: "Item is already cancelled." });
-    }
-
-    const activeItemsCount = order.Ordereditems.filter(item => item.status !== 'Cancelled').length;
-    const totalOrderPrice = order.totalPrice;
-    const canceledItemPrice = orderedItem.price;
-    const coupon = order.couponApplied;
-    const purchaseAmount = coupon ? coupon.purchaseAmount : 0;
-
-    if (order.paymentStatus === "Success") {
-      const description = `Refund for canceled item: ${orderedItem.name}`;
-
-      if (activeItemsCount === 1) {
-        await creditWallet(order.userId, order.totalPrice, description);
-        order.totalPrice = 0;
-        order.couponApplied = null;
-        order.deliveryCharge = 0;
-      } else if (totalOrderPrice - canceledItemPrice > purchaseAmount) {
-        await creditWallet(order.userId, orderedItem.price, description);
-        order.totalPrice = Math.max(0, order.totalPrice - orderedItem.price);
-      } else {
-        const couponValue = coupon ? coupon.couponAmount : 0;
-        const refundAmount = Math.max(0, orderedItem.price - couponValue);
-        await creditWallet(order.userId, refundAmount, description);
-        order.totalPrice = Math.max(0, order.totalPrice - refundAmount);
-        order.couponApplied = null;
-      }
-    }
-
-    orderedItem.status = "Cancelled";
-    await order.save();
-
-    const product = await Product.findById(productId);
-    if (!product) {
-      return res.status(404).json({ success: false, message: "Product not found in database." });
-    }
-    product.quantity += orderedItem.quantity;
-    await product.save();
 
     return res.json({ success: true, message: "Item status updated to 'Cancelled' successfully." });
   } catch (error) {
@@ -333,8 +263,13 @@ const returnOrder = async (req, res) => {
     }
 
     const orderedItem = order.Ordereditems[itemIndex];
+    if (orderedItem.status === "Returned") {
+      return res.status(400).json({ success: false, message: "Item is already returned." });
+    }
 
     orderedItem.status = "Returned";
+    const refundAmount = Number(orderedItem.price || orderedItem.totalPrice || 0);
+    orderedItem.refundedAmount = refundAmount;
     await order.save();
 
     const product = await Product.findById(productId);
@@ -344,22 +279,8 @@ const returnOrder = async (req, res) => {
     product.quantity += orderedItem.quantity;
     await product.save();
 
-    order.finalAmount -= orderedItem.totalPrice;
+    await creditWallet(order.userId, refundAmount, `Refund for return item: ${orderedItem.name}`);
 
-    const userWallet = await Wallet.findOne({ userId: order.userId });
-      if (!userWallet) {
-        return res.status(404).json({ success: false, message: "Wallet not found for the user." });
-      }
-
-     
-      userWallet.totalAmount += orderedItem.totalPrice;
-      userWallet.transaction.push({
-        amount: orderedItem.totalPrice,
-        description: `Refund for return item: ₹{orderedItem.name}`,
-        type: "credit",
-      });
-
-      await userWallet.save();
     return res.json({ success: true, message: "Item status updated to 'Returned' successfully." });
   } catch (error) {
     console.error("Error canceling order item:", error);
@@ -374,19 +295,63 @@ const instance = new Razorpay({
 
 
 const razorpayCrate = async (req, res) => {
-  const { amount } = req.body;
-    const instance = new Razorpay({
-    key_id: process.env.RAZORPAY_KEY_ID,  
-    key_secret: process.env.RAZORPAY_KEY_SECRET  
-  });
-  const options = {
-      amount: amount * 100, 
-      currency: "INR",
-      receipt: `order_rcptid_${Date.now()}`,
-     
-  };
+  const { amount, selectedAddressId, orderId, couponApplied } = req.body;
 
   try {
+    if (selectedAddressId) {
+      const sessionUser = req.session.user;
+      if (!sessionUser) {
+        return res.status(401).json({ success: false, message: 'Please login to continue.' });
+      }
+      const userId = sessionUser._id || sessionUser;
+      const availability = await checkCartAvailability(userId);
+      if (!availability.valid) {
+        return res.status(400).json({
+          success: false,
+          blocked: availability.blocked,
+          message: availability.message,
+        });
+      }
+      if (couponApplied || (req.session && req.session.appliedCoupon)) {
+        const couponCheck = await validateAndCleanAppliedCoupon(req, couponApplied, userId);
+        if (!couponCheck.valid) {
+          return res.status(400).json({
+            success: false,
+            couponRemoved: true,
+            message: couponCheck.message,
+          });
+        }
+      }
+    } else if (orderId) {
+      const existingOrder = await Order.findById(orderId).populate({
+        path: 'Ordereditems.product',
+        populate: { path: 'category' },
+      });
+      if (existingOrder && existingOrder.Ordereditems) {
+        for (const item of existingOrder.Ordereditems) {
+          const check = checkProductAvailability(item.product);
+          if (!check.available) {
+            return res.status(400).json({
+              success: false,
+              blocked: check.blocked,
+              message: check.message,
+            });
+          }
+        }
+      }
+    }
+
+    const instance = new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID,  
+      key_secret: process.env.RAZORPAY_KEY_SECRET  
+    });
+    const options = {
+        amount: amount * 100, 
+        currency: "INR",
+        receipt: `order_rcptid_${Date.now()}`,
+       
+    };
+
       const order = await instance.orders.create(options); 
       res.json({ 
           success: true, 
@@ -515,7 +480,7 @@ const invoice = async (req, res) => {
     doc.fontSize(12).text('INVOICE DETAILS:', 350, 150, { underline: true }).moveDown(0.5);
     doc.fontSize(10)
       .text(`Invoice No: #${shortOrderDigits}`, 350)
-      .text(`Date: ${new Date().toLocaleDateString()}`, 350)
+      .text(`Date: ${formatISTDateTime(order.createdOn || order.invoiceDate || new Date())}`, 350)
       .text(`Payment Method: ${order.paymentMethod || 'N/A'}`, 350);
 
     doc.moveDown(1.5);
@@ -569,19 +534,18 @@ const invoice = async (req, res) => {
 
 const handlePaymentFailure = async (req, res) => {
   try {
-    const userId = req.session.user; 
+    const sessionUser = req.session.user;
+    const userId = sessionUser && sessionUser._id ? sessionUser._id : sessionUser;
     const { selectedAddressId, paymentMethod, couponApplied } = req.body;
 
     let couponId = null;
     let couponAmount = null;
 
-    if (couponApplied) {
-      const coupon = await Coupon.findOne({ couponCode: couponApplied.toUpperCase(), isActive: true });
-      if (coupon) {
-        couponId = coupon._id;
-        couponAmount = coupon.couponAmount;
-      } else {
-        return res.status(400).json({ error: 'Invalid or inactive coupon code.' });
+    if (couponApplied || (req.session && req.session.appliedCoupon)) {
+      const couponCheck = await validateAndCleanAppliedCoupon(req, couponApplied, userId);
+      if (couponCheck.valid && couponCheck.coupon) {
+        couponId = couponCheck.coupon._id;
+        couponAmount = Number(couponCheck.coupon.couponAmount || 0);
       }
     }
 

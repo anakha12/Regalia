@@ -279,39 +279,7 @@
             const quantityInput = this.querySelector('input[name="quantity"]'); 
             const quantity = quantityInput ? quantityInput.value : 1;
 
-            try {
-                const response = await fetch('/addToCart', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ productId, quantity })
-                });
-
-                if (response.ok) {
-                    const data = await response.json();
-                    if (data.message === 'Product added successfully') {
-                        Swal.fire({
-                            title: 'Product Added to Cart!',
-                            text: 'Would you like to go to your cart or continue shopping?',
-                            icon: 'success',
-                            showCancelButton: true,
-                            confirmButtonText: 'Go to Cart',
-                            cancelButtonText: 'Continue Shopping'
-                        }).then((result) => {
-                            if (result.isConfirmed) {
-                                window.location.href = '/cart';
-                            }
-                        });
-                    } else {
-                        Swal.fire('Error', 'Could not add the product to the cart. Please try again.', 'error');
-                    }
-                } else {
-                    const error = await response.json();
-                    Swal.fire('Error', error.message || 'Unexpected error occurred.', 'error');
-                }
-            } catch (err) {
-                console.error('Error adding to cart:', err);
-                Swal.fire('Error', 'Unable to add to cart. Please try again later.', 'error');
-            }
+            await window.addProductToCart(productId, quantity);
         });
     });
 });

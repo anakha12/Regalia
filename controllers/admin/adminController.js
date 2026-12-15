@@ -4,6 +4,7 @@ const bcrypt = require('bcrypt');
 const Product= require('../../models/productSchema');
 const Category=require('../../models/categorySchema');
 const Order = require("../../models/orderSchema");
+const { getNetActiveOrderRevenue } = require("../../helpers/orderHelper");
 
 
 const loadLogin = (req, res) => {
@@ -134,19 +135,16 @@ const loadDashboard = async (req, res) => {
       Order.countDocuments(),
       Order.countDocuments({
         status: { $in: ["Pending", "Processing", "Placed", "Shipped", "Out for Delivery"] },
+        Ordereditems: { $elemMatch: { status: { $nin: ["Cancelled", "Returned"] } } },
       }),
       Order.countDocuments({ status: "Delivered" }),
       Order.countDocuments({ status: "Cancelled" }),
-      Order.aggregate([
-        { $match: { paymentStatus: { $ne: "Failed" }, status: { $ne: "Cancelled" } } },
-        {
-          $group: {
-            _id: null,
-            totalRevenue: { $sum: { $ifNull: ["$totalPrice", 0] } },
-            activeOrdersCount: { $sum: 1 },
-          },
-        },
-      ]),
+      Order.find({
+        paymentStatus: { $ne: "Failed" },
+        status: { $ne: "Cancelled" },
+      })
+        .select("totalPrice status paymentStatus Ordereditems.status Ordereditems.price Ordereditems.totalPrice Ordereditems.refundedAmount")
+        .lean(),
       Order.find()
         .populate("userId", "name email")
         .sort({ createdOn: -1 })
@@ -154,8 +152,15 @@ const loadDashboard = async (req, res) => {
         .lean(),
     ]);
 
-    const totalRevenue = revenueAgg[0]?.totalRevenue || 0;
-    const activeOrdersCount = revenueAgg[0]?.activeOrdersCount || 0;
+    let totalRevenue = 0;
+    let activeOrdersCount = 0;
+    for (const order of revenueAgg) {
+      const netRevenue = getNetActiveOrderRevenue(order);
+      if (netRevenue > 0) {
+        totalRevenue += netRevenue;
+        activeOrdersCount += 1;
+      }
+    }
     const avgOrderValue = activeOrdersCount > 0 ? totalRevenue / activeOrdersCount : 0;
 
     res.render("dashboard", {
@@ -227,22 +232,13 @@ const loadChartData = async (req, res) => {
       paymentStatus: { $ne: "Failed" },
       status: { $ne: "Cancelled" },
     })
-      .select("createdOn totalPrice Ordereditems.status Ordereditems.totalPrice Ordereditems.price")
+      .select("createdOn totalPrice status paymentStatus Ordereditems.status Ordereditems.totalPrice Ordereditems.price Ordereditems.refundedAmount")
       .lean();
 
     const validOrders = orders
       .map((order) => {
-        const activeItems = (order.Ordereditems || []).filter(
-          (item) => item.status !== "Cancelled" && item.status !== "Returned"
-        );
-        if (activeItems.length === 0) return null;
-        const revenue =
-          Number(order.totalPrice) > 0
-            ? Number(order.totalPrice)
-            : activeItems.reduce(
-                (sum, item) => sum + (Number(item.totalPrice) || Number(item.price) || 0),
-                0
-              );
+        const revenue = getNetActiveOrderRevenue(order);
+        if (revenue <= 0) return null;
         return {
           createdOn: new Date(order.createdOn),
           revenue,

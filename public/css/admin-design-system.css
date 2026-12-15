@@ -86,9 +86,27 @@ p { color: var(--adm-text-secondary); }
 .main-wrap {
   margin-left: var(--adm-sidebar-w);
   min-height: 100vh;
+  background-color: var(--adm-bg-base) !important;
+  color: var(--adm-text-primary);
   transition: margin-left 0.3s var(--ease-smooth);
   display: flex;
   flex-direction: column;
+}
+.main-wrap .content-main,
+.content-main {
+  background-color: var(--adm-bg-base) !important;
+  color: var(--adm-text-primary);
+}
+.page-title-group h2,
+.adm-page-header h2,
+.dash-title,
+.content-title {
+  color: #f8fafc !important;
+}
+.page-title-group p,
+.adm-page-header p,
+.dash-subtitle {
+  color: var(--adm-text-secondary) !important;
 }
 
 /* ── Sidebar ──────────────────────────────────────── */

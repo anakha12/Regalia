@@ -48,6 +48,10 @@ const orderSchema= new mongoose.Schema({
             images: {
               type: [String],
               required: true
+            },
+            refundedAmount: {
+              type: Number,
+              default: 0
             }
           }],
           

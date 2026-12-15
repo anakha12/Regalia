@@ -386,7 +386,7 @@
                             <li>Subtotal <span class="subtotal-price">₹<%= subtotal.toFixed(2) %></span></li>
                             <li>Total <span class="total-price">₹<%= total.toFixed(2) %></span></li>
                         </ul>
-                        <a href="/checkout" class="primary-btn">Proceed to checkout</a>
+                        <a href="/checkout" id="proceedToCheckoutBtn" class="primary-btn">Proceed to checkout</a>
                     </div>
                 </div>
             </div>
@@ -397,6 +397,23 @@
 <%- include("../../views/partials/user/footer") %>
 
 <script>
+   const proceedToCheckoutBtn = document.getElementById('proceedToCheckoutBtn');
+   if (proceedToCheckoutBtn) {
+       proceedToCheckoutBtn.addEventListener('click', async function (event) {
+           event.preventDefault();
+           const canProceed = await window.checkCartBeforeProceed();
+           if (canProceed) {
+               window.location.href = '/checkout';
+           }
+       });
+   }
+
+   <% if (typeof messages !== 'undefined' && messages.error && messages.error.length > 0) { %>
+   document.addEventListener('DOMContentLoaded', function () {
+       window.showBlockedAlert(<%- JSON.stringify(messages.error[0]) %>, 'Blocked by Admin', 'warning');
+   });
+   <% } %>
+
    document.querySelectorAll('.decrease-qty, .increase-qty').forEach(button => {
     button.addEventListener('click', function() {
         const action = this.getAttribute('data-action');
@@ -421,8 +438,17 @@
             },
             body: JSON.stringify({ quantity: currentQuantity, }),
         })
-        .then(response => response.json())
-        .then(data => {
+        .then(async response => {
+            const data = await window.parseJsonSafe(response);
+            if (!response.ok || data.success === false) {
+                window.showBlockedAlert(
+                    data.message || 'Unable to update quantity.',
+                    data.blocked ? 'Blocked by Admin' : 'Error',
+                    data.blocked ? 'warning' : 'error'
+                );
+                return;
+            }
+
             // Update the quantity input field
             quantityInput.value = currentQuantity;
 

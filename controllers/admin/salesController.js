@@ -6,6 +6,8 @@ const moment = require('moment');
 const ExcelJS = require('exceljs');
 const fs = require('fs');
 const path = require('path');
+const { formatISTDateTime } = require('../../helpers/dateFormatter');
+const { getNetActiveOrderRevenue, getEffectiveOrderStatus } = require('../../helpers/orderHelper');
 
 
 const getSales = async (req, res) => {
@@ -64,57 +66,85 @@ const getSales = async (req, res) => {
       .populate('Ordereditems.product')
       .populate('couponApplied');
 
-    const totalOrders = orders.length;
-    const totalCustomers = await User.countDocuments();
     let totalRevenue = 0;
     let totalDiscount = 0;
-    let totalCouponAmount = 0; 
-
+    let totalCouponAmount = 0;
     const statusCounts = {};
     const uniqueUsers = new Set();
-    let final=0;
-    let deliveryCharge=0;
+    let final = 0;
+    let deliveryCharge = 0;
+
     orders.forEach(order => {
-      uniqueUsers.add(order.userId?._id.toString());
-      final+=order.totalPrice;
-      deliveryCharge+=order.deliveryCharge;
-      order.Ordereditems.forEach(item => {
-        if (item.status !== 'Cancelled' && item.status !== 'Returned') {
-          totalRevenue += item.totalPrice || 0;
-        }
+      if (order.userId?._id) {
+        uniqueUsers.add(order.userId._id.toString());
+      }
+
+      (order.Ordereditems || []).forEach(item => {
         statusCounts[item.status] = (statusCounts[item.status] || 0) + 1;
       });
 
-      totalDiscount += order.discount || 0;
+      const activeItems = (order.Ordereditems || []).filter(
+        item => item.status !== 'Cancelled' && item.status !== 'Returned'
+      );
+      if (order.status === 'Cancelled' || activeItems.length === 0) {
+        return;
+      }
+
+      const netOrderAmount = getNetActiveOrderRevenue(order);
+      if (netOrderAmount <= 0) {
+        return;
+      }
+
+      final += netOrderAmount;
+      deliveryCharge += Number(order.deliveryCharge || 0);
+
+      activeItems.forEach(item => {
+        totalRevenue += Number(item.totalPrice || 0);
+      });
+
+      const hasInactiveItems = activeItems.length !== (order.Ordereditems || []).length;
+      if (hasInactiveItems) {
+        totalDiscount += activeItems.reduce(
+          (sum, item) => sum + Number(item.discountPrice || 0),
+          0
+        );
+      } else {
+        totalDiscount += Number(order.discount || 0);
+      }
+
       if (order.couponApplied) {
         totalCouponAmount += parseFloat(order.couponApplied.couponAmount) || 0;
       }
     });
-   
 
-    const revenueAfterDiscount = totalRevenue - totalDiscount-totalCouponAmount;
+    const totalOrders = orders.length;
+    const totalCustomers = await User.countDocuments();
 
     const paymentMethods = orders.reduce((counts, order) => {
       counts[order.paymentMethod] = (counts[order.paymentMethod] || 0) + 1;
       return counts;
     }, {});
-let totalDiscountOffer=totalDiscount+totalCouponAmount;
+    let totalDiscountOffer = totalDiscount + totalCouponAmount;
     return res.render('sales', {
       error: null,
       filter: selectedFilter,
       startDate,
       endDate,
       totalOrders,
-      totalCustomers:uniqueUsers.size,
+      totalCustomers: uniqueUsers.size,
       totalRevenue,
       totalDiscount,
       totalCouponAmount,
       totalDiscountOffer,
       deliveryCharge,
-      revenueAfterDiscount:final,
+      revenueAfterDiscount: final,
       statusCounts,
       paymentMethods,
-      orders,
+      orders: orders.map(order => {
+        const plain = typeof order.toObject === 'function' ? order.toObject() : order;
+        plain.effectiveStatus = getEffectiveOrderStatus(plain);
+        return plain;
+      }),
       moment,
     });
   } catch (error) {
@@ -186,19 +216,26 @@ const downloadSalesExcel = async (req, res) => {
 
     worksheet.columns = [
       { header: 'Order ID', key: 'orderId', width: 20 },
-      { header: 'Date', key: 'date', width: 15 },
+      { header: 'Date (IST)', key: 'date', width: 28 },
       { header: 'Customer Name', key: 'customer', width: 25 },
       { header: 'Payment Method', key: 'paymentMethod', width: 20 },
-      { header: 'Total Price', key: 'totalPrice', width: 15 },
+      { header: 'Status', key: 'status', width: 15 },
+      { header: 'Order Amount', key: 'totalPrice', width: 15 },
+      { header: 'Net Revenue', key: 'netRevenue', width: 15 },
     ];
 
     orders.forEach(order => {
+      const netRevenue = getNetActiveOrderRevenue(order);
+      const effectiveStatus = getEffectiveOrderStatus(order);
+
       worksheet.addRow({
         orderId: order.orderId || 'N/A',
-        date: moment(order.createdOn).format('DD/MM/YYYY'),
+        date: formatISTDateTime(order.createdOn || order.invoiceDate),
         customer: order.userId?.name || 'N/A',
         paymentMethod: order.paymentMethod || 'N/A',
-        totalPrice: order.totalPrice?.toFixed(2) || '0.00',
+        status: effectiveStatus,
+        totalPrice: Number(order.totalPrice || 0).toFixed(2),
+        netRevenue: netRevenue.toFixed(2),
       });
     });
 

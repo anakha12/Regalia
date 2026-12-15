@@ -53,6 +53,7 @@ router.get('/editProduct', adminAuth, productController.getEditProduct)
 router.post('/editProduct/:id', adminAuth, uploads.array("images", 4), productController.editProduct);
 router.post('/deleteImage', adminAuth, productController.deleteSingleImage);
 router.get('/orderList', adminAuth, orderController.getAllOrders);
+router.get('/orderDetails/:orderId', adminAuth, orderController.getOrderDetails);
 router.post('/updateOrderStatus', adminAuth, orderController.updateOrderStatus);
 router.post('/cancelOrder', adminAuth, orderController.cancelOrder);
 router.get('/coupon', adminAuth, couponController.getCoupon);

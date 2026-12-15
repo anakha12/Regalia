@@ -252,6 +252,15 @@
 <script> 
 
 document.addEventListener('DOMContentLoaded', () => {
+    <% if (typeof couponNotice !== 'undefined' && couponNotice) { %>
+    Swal.fire({
+        title: 'Coupon Removed',
+        text: <%- JSON.stringify(couponNotice) %>,
+        icon: 'warning',
+        confirmButtonText: 'OK'
+    });
+    <% } %>
+
     const removeCouponButton = document.getElementById('removeCoupon');
     const couponCodeInput = document.getElementById('ExCouponCode');
     if (removeCouponButton) {
@@ -273,7 +282,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const removeData = await removeResponse.json();
 
                 if (removeData.success) {
-                    Swal.fire('Success', 'Coupon removed successfully.', 'success').then(() => {
+                    Swal.fire(
+                        removeData.couponRemoved ? 'Coupon Removed' : 'Success',
+                        removeData.message || 'Coupon removed successfully.',
+                        removeData.couponRemoved ? 'warning' : 'success'
+                    ).then(() => {
                         location.reload();
                     });
                 } else {
@@ -287,11 +300,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+  function showOrderActionError(data, defaultTitle, defaultMessage) {
+      const isCouponRemoved = Boolean(data && data.couponRemoved);
+      const isBlocked = Boolean(data && data.blocked);
+      Swal.fire({
+          title: isCouponRemoved ? 'Coupon Removed' : (isBlocked ? 'Blocked by Admin' : defaultTitle),
+          text: (data && (data.message || data.error)) || defaultMessage,
+          icon: (isCouponRemoved || isBlocked) ? 'warning' : 'error',
+          confirmButtonText: 'OK'
+      }).then(() => {
+          if (isCouponRemoved) {
+              window.location.reload();
+          }
+      });
+  }
 
-
-  document.getElementById('proceedToPay').addEventListener('click', function(event) {
+  document.getElementById('proceedToPay').addEventListener('click', async function(event) {
       event.preventDefault();
-      const isAddress = document.getElementById("userAddresses").value
+
+      const couponCode = document.getElementById('ExCouponCode').value.trim();
+      const canProceed = await window.checkCartBeforeProceed(couponCode);
+      if (!canProceed) {
+          return;
+      }
+
+      const isAddress = document.getElementById("userAddresses").value;
     if(!isAddress){
         Swal.fire({
             title: 'Error',
@@ -299,25 +332,19 @@ document.addEventListener('DOMContentLoaded', () => {
             icon: 'error',
             confirmButtonText: 'OK'
         }); 
+        return;
     }
        
-          const couponCode = document.getElementById('ExCouponCode').value.trim();
             const deliveryChargeElement = document.getElementById("deliveryCharge");
 
             const deliveryChargeValue = parseFloat(deliveryChargeElement.textContent.replace("₹", "").trim());
 
-      const selectedAddress = document.querySelector('input[name="selectedAddress"]:checked').value;
+      const selectedElement = document.querySelector('input[name="selectedAddress"]:checked');
+      const selectedAddress = selectedElement ? selectedElement.value : null;
       const paymentMethod = document.querySelector('input[id="payment"]').checked ? 'Cash on Delivery' : 
       document.querySelector('input[id="wallet"]').checked ? 'Wallet' : 
       document.querySelector('input[id="paypal"]').checked ? 'Razorpay' : null;
     const cartTotal = +document.getElementById("totalCheckoutAmount").value
-   
-const selectedElement = document.querySelector('input[name="selectedAddress"]:checked');
-if (selectedElement) {
-    const selectedAddress = selectedElement.value;
-} else {
-    alert('No address selected!');
-}
 
     if (!selectedAddress || !paymentMethod) {
         Swal.fire({
@@ -336,7 +363,8 @@ if (selectedElement) {
         },
         body: JSON.stringify({
             selectedAddressId: selectedAddress,
-            amount: cartTotal
+            amount: cartTotal,
+            couponApplied: couponCode
         })
     })
     .then(response => response.json())
@@ -382,12 +410,7 @@ if (selectedElement) {
                                         window.location.href = "/order";
                                     });
                                 } else {
-                                    Swal.fire({
-                                        title: 'Order Placement Failed',
-                                        text: orderData.message || 'There was an issue placing your order. Please try again.',
-                                        icon: 'error',
-                                        confirmButtonText: 'OK'
-                                    });
+                                    showOrderActionError(orderData, 'Order Placement Failed', 'There was an issue placing your order. Please try again.');
                                 }
                             });
                         } else {
@@ -441,12 +464,7 @@ if (selectedElement) {
 
             rzp.open();
         } else {
-            Swal.fire({
-                title: 'Error',
-                text: data.message || 'Failed to initiate Razorpay order.',
-                icon: 'error',
-                confirmButtonText: 'OK'
-            });
+            showOrderActionError(data, 'Error', 'Failed to initiate Razorpay order.');
         }
     })
     .catch(error => {
@@ -485,12 +503,7 @@ if (selectedElement) {
                     window.location.href = "/order";
                 });
             } else {
-                Swal.fire({
-                    title: 'Order Failed',
-                    text: data.message || 'There was an issue placing your order. Please try again.',
-                    icon: 'error',
-                    confirmButtonText: 'OK'
-                });
+                showOrderActionError(data, 'Order Failed', 'There was an issue placing your order. Please try again.');
             }
         })
         .catch(error => {

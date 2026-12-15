@@ -11,6 +11,7 @@ const req = require('express/lib/request');
 const flash = require('connect-flash');
 const adminRouter=require('./routes/adminRouter');
 const Razorpay = require("razorpay");
+const { formatISTDateTime, formatISTDate } = require('./helpers/dateFormatter');
 
 db();
 
@@ -52,6 +53,8 @@ app.locals.formatOrderId = (orderId, fallbackId) => {
     }
     return digits ? `#${digits.slice(-6).padStart(6, '0')}` : '#000000';
 };
+app.locals.formatISTDateTime = formatISTDateTime;
+app.locals.formatISTDate = formatISTDate;
 
 const razorpay = new Razorpay({
     key_id: process.env.RAZORPAY_KEY_ID,

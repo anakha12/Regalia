@@ -27,6 +27,7 @@ router.get('/login',userController.loadLogin);
 router.post('/login',userController.login);
 router.get('/shop', userController.loadShop);
 router.get('/shop-details/:productId', userController.loadShopDetails);
+router.get('/product-status/:productId', userController.checkProductStatus);
 
 
 router.get('/userProfile',userAuth,profileController.userProfile);
@@ -60,6 +61,7 @@ router.get('/checkout',userAuth,cartController.Checkout);
 router.get('/addAddressCart',userAuth,profileController.addAddressCart);
 router.post('/addAddressCart',userAuth,profileController.addAddressPostCart);
 router.get('/cart-count',userAuth,cartController.getCartCount);
+router.get('/cart/check-availability',userAuth,cartController.checkCartStatus);
 router.get('/wallet-amount',userAuth,walletController.getAmount);
 
 router.post('/addToOrder',userAuth,orderController.addToOrder);

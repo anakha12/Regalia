@@ -693,7 +693,7 @@
                                     <div class="cust-email"><%= order.userId?.email || '' %></div>
                                 </td>
                                 <td>
-                                    <%= new Date(order.createdOn).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) %>
+                                    <%= formatISTDateTime(order.createdOn || order.invoiceDate) %>
                                 </td>
                                 <td>
                                     <span style="text-transform: uppercase; font-size: 12px; font-weight: 600;"><%= order.paymentMethod || 'N/A' %></span>

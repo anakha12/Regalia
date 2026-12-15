@@ -150,6 +150,67 @@
         border: 1px solid rgba(6, 182, 212, 0.3);
     }
 
+    .status-Returned {
+        background: rgba(168, 85, 247, 0.14);
+        color: #c084fc;
+        border: 1px solid rgba(168, 85, 247, 0.35);
+    }
+
+    /* Filter Bar */
+    .order-filter-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        background: var(--adm-bg-card);
+        border: 1px solid var(--adm-border);
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin-bottom: 20px;
+    }
+
+    .order-filter-pills {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .order-filter-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--adm-text-secondary);
+        background: var(--adm-bg-card2);
+        border: 1px solid var(--adm-border);
+        text-decoration: none;
+        transition: all 0.15s ease;
+    }
+
+    .order-filter-pill:hover {
+        color: #ffffff;
+        border-color: var(--adm-border-violet);
+        background: rgba(124, 58, 237, 0.12);
+    }
+
+    .order-filter-pill.active {
+        background: var(--adm-violet);
+        border-color: var(--adm-violet);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+    }
+
+    .order-ist-time {
+        font-size: 11px;
+        color: var(--adm-text-secondary);
+        margin-top: 5px;
+        white-space: nowrap;
+    }
+
     /* Actions */
     .order-actions-wrap {
         display: flex;
@@ -191,6 +252,206 @@
     .btn-cancel-order:hover {
         background: #ef4444;
         color: #ffffff;
+    }
+
+    .btn-order-details {
+        background: rgba(124, 58, 237, 0.12);
+        border-color: var(--adm-border-violet);
+        color: var(--adm-violet-light);
+    }
+
+    .btn-order-details:hover {
+        background: var(--adm-violet);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+    }
+
+    /* Order Details Modal */
+    .order-details-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 7, 12, 0.78);
+        backdrop-filter: blur(4px);
+        z-index: 1050;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .order-details-overlay.active {
+        display: flex;
+    }
+
+    .order-details-modal {
+        background: var(--adm-bg-card);
+        border: 1px solid var(--adm-border-violet);
+        border-radius: 16px;
+        width: 100%;
+        max-width: 820px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        color: var(--adm-text-primary);
+    }
+
+    .od-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--adm-border);
+        background: rgba(124, 58, 237, 0.06);
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        backdrop-filter: blur(8px);
+    }
+
+    .od-modal-title-group h3 {
+        margin: 0 0 4px 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .od-modal-title-group small {
+        color: var(--adm-text-secondary);
+        font-size: 12px;
+        font-family: monospace;
+    }
+
+    .od-close-btn {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--adm-border);
+        color: var(--adm-text-secondary);
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s ease;
+    }
+
+    .od-close-btn:hover {
+        background: rgba(239, 68, 68, 0.16);
+        border-color: rgba(239, 68, 68, 0.4);
+        color: #f87171;
+    }
+
+    .od-modal-body {
+        padding: 22px 24px 26px;
+    }
+
+    .od-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .od-card {
+        background: var(--adm-bg-card2);
+        border: 1px solid var(--adm-border);
+        border-radius: 12px;
+        padding: 16px;
+    }
+
+    .od-card-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--adm-violet-light);
+        margin: 0 0 12px 0;
+    }
+
+    .od-kv-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        font-size: 13px;
+        padding: 6px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    .od-kv-row:last-child {
+        border-bottom: none;
+    }
+
+    .od-kv-label {
+        color: var(--adm-text-secondary);
+        flex-shrink: 0;
+    }
+
+    .od-kv-val {
+        color: #ffffff;
+        font-weight: 500;
+        text-align: right;
+        word-break: break-word;
+    }
+
+    .od-items-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    .od-items-table th {
+        text-align: left;
+        padding: 10px 12px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--adm-text-secondary);
+        border-bottom: 1px solid var(--adm-border);
+    }
+
+    .od-items-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        color: var(--adm-text-primary);
+    }
+
+    .od-items-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .od-total-row {
+        font-size: 15px;
+        font-weight: 700;
+        padding-top: 10px;
+        margin-top: 4px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.14);
+    }
+
+    .od-total-row .od-kv-val {
+        color: #34d399;
+        font-size: 16px;
+    }
+
+    .od-discount-val {
+        color: #34d399;
+    }
+
+    .od-coupon-pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-family: monospace;
+        font-size: 11.5px;
+        font-weight: 700;
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        color: #34d399;
+        margin-right: 6px;
     }
 
     /* Pagination */
@@ -239,7 +500,22 @@
     <div class="page-header-wrap">
         <div class="page-title-group">
             <h2>Orders Management</h2>
-            <p>Monitor order lifecycle, dispatch stages, and manage individual item fulfillment</p>
+            <p>Monitor order lifecycle, dispatch stages, and manage individual item fulfillment (Times shown in IST)</p>
+        </div>
+    </div>
+
+    <!-- Status Filters -->
+    <% const activeFilter = typeof selectedStatus !== 'undefined' ? selectedStatus : ''; %>
+    <% const filterStatuses = typeof statusOptions !== 'undefined' ? statusOptions : ['Pending', 'Processing', 'Placed', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled']; %>
+    <div class="order-filter-bar">
+        <div class="order-filter-pills">
+            <a href="/admin/orderList" class="order-filter-pill <%= !activeFilter ? 'active' : '' %>">All Orders</a>
+            <% filterStatuses.forEach(status => { %>
+                <a href="/admin/orderList?status=<%= encodeURIComponent(status) %>"
+                   class="order-filter-pill <%= activeFilter === status ? 'active' : '' %>">
+                    <%= status %>
+                </a>
+            <% }) %>
         </div>
     </div>
 
@@ -249,28 +525,33 @@
             <table class="dark-table">
                 <thead>
                     <tr>
-                        <th scope="col">Order ID</th>
+                        <th scope="col">Order ID &amp; Time (IST)</th>
                         <th scope="col">Customer Email</th>
                         <th scope="col">Amount</th>
                         <th scope="col">Product Item</th>
                         <th scope="col">Qty</th>
                         <th scope="col">Status</th>
+                        <th scope="col">Order Details</th>
                         <th scope="col">Order Actions</th>
                     </tr>
                 </thead>
                 <tbody>
+                    <% let renderedRows = 0; %>
                     <% orders.forEach(order => { %>
-                        <% order.Ordereditems.forEach(item => { %>
+                        <% const filteredItems = activeFilter ? order.Ordereditems.filter(item => item.status === activeFilter) : order.Ordereditems; %>
+                        <% filteredItems.forEach(item => { %>
+                          <% renderedRows++; %>
                           <tr>
                             <td>
                                 <span class="order-id-badge"><%= formatOrderId(order.orderId, order._id) %></span>
+                                <div class="order-ist-time"><%= formatISTDateTime(order.createdOn || order.invoiceDate) %></div>
                             </td>
                             <td><%= order.userId ? order.userId.email : 'N/A' %></td>
                             <td>
                                 <span class="price-txt">₹<%= item.totalPrice %></span>
                             </td>
                             <td>
-                                <span style="font-weight: 500; color: #ffffff;"><%= item.product ? item.product.productName : 'Product' %></span>
+                                <span style="font-weight: 500; color: #ffffff;"><%= item.product ? item.product.productName : (item.name || 'Product') %></span>
                             </td>
                             <td>
                                 <span style="padding: 2px 8px; background: var(--adm-bg-card2); border-radius: 4px; font-weight: 600;"><%= item.quantity %></span>
@@ -279,8 +560,14 @@
                                 <span class="status-badge status-<%= item.status.replace(/\s+/g, '-') %>" id="item-status-<%= item._id %>"><%= item.status %></span>
                             </td>
                             <td>
+                                <button type="button" class="btn-order-action btn-order-details" onclick="viewOrderDetails('<%= order._id %>')">
+                                    <i class="material-icons" style="font-size: 15px;">visibility</i>
+                                    <span>Order Details</span>
+                                </button>
+                            </td>
+                            <td>
                               <div class="order-actions-wrap" id="status-<%= order._id %>">
-                                <% if (item.status !== "Cancelled") { %>
+                                <% if (item.status !== "Cancelled" && item.status !== "Returned" && item.product) { %>
                                   <button class="btn-order-action btn-update-status" 
                                     onclick="updateItemStatus('<%= order._id %>', '<%= item.product._id %>', '<%= item._id %>')">
                                     <i class="material-icons" style="font-size: 15px;">sync_alt</i>
@@ -300,6 +587,13 @@
                           </tr>
                         <% }) %>
                       <% }) %>
+                      <% if (renderedRows === 0) { %>
+                          <tr>
+                              <td colspan="8" style="text-align: center; padding: 36px; color: var(--adm-text-secondary);">
+                                  No orders found<%= activeFilter ? ` with status "${activeFilter}"` : '' %>.
+                              </td>
+                          </tr>
+                      <% } %>
                 </tbody>
             </table>
         </div>
@@ -310,16 +604,187 @@
         <ul class="adm-pages">
             <% for (let i = 1; i <= totalPages; i++) { %>
             <li class="<%= (i === currentPage) ? 'active' : '' %>">
-                <a href="?page=<%= i %>"><%= i %></a>
+                <a href="?page=<%= i %><%= activeFilter ? '&status=' + encodeURIComponent(activeFilter) : '' %>"><%= i %></a>
             </li>
             <% } %>
         </ul>
     </div>
 </div>
 
+<!-- Order Details Modal -->
+<div class="order-details-overlay" id="orderDetailsOverlay">
+    <div class="order-details-modal" role="dialog" aria-modal="true" aria-labelledby="odModalTitle">
+        <div class="od-modal-header">
+            <div class="od-modal-title-group">
+                <h3 id="odModalTitle">
+                    Order Details
+                    <span class="order-id-badge" id="odFormattedId">#000000</span>
+                </h3>
+                <small id="odFullOrderId"></small>
+            </div>
+            <button type="button" class="od-close-btn" id="odCloseBtn" aria-label="Close modal">
+                <i class="material-icons" style="font-size: 18px;">close</i>
+            </button>
+        </div>
+        <div class="od-modal-body" id="odModalBody">
+            <p style="text-align: center; color: var(--adm-text-secondary); padding: 24px 0;">Loading order details...</p>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@10/dist/sweetalert2.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
 <script>
+   function escapeHtml(value) {
+       return String(value === undefined || value === null ? '' : value)
+           .replace(/&/g, '&amp;')
+           .replace(/</g, '&lt;')
+           .replace(/>/g, '&gt;')
+           .replace(/"/g, '&quot;')
+           .replace(/'/g, '&#39;');
+   }
+
+   function formatCurrency(amount) {
+       return `₹${Number(amount || 0).toFixed(2)}`;
+   }
+
+   function closeOrderDetailsModal() {
+       const overlay = document.getElementById('orderDetailsOverlay');
+       if (overlay) overlay.classList.remove('active');
+   }
+
+   document.getElementById('odCloseBtn').addEventListener('click', closeOrderDetailsModal);
+   document.getElementById('orderDetailsOverlay').addEventListener('click', function (e) {
+       if (e.target === this) {
+           closeOrderDetailsModal();
+       }
+   });
+   document.addEventListener('keydown', function (e) {
+       if (e.key === 'Escape') {
+           closeOrderDetailsModal();
+       }
+   });
+
+   async function viewOrderDetails(orderId) {
+       const overlay = document.getElementById('orderDetailsOverlay');
+       const body = document.getElementById('odModalBody');
+       const formattedIdEl = document.getElementById('odFormattedId');
+       const fullOrderIdEl = document.getElementById('odFullOrderId');
+
+       formattedIdEl.textContent = '...';
+       fullOrderIdEl.textContent = '';
+       body.innerHTML = '<p style="text-align:center;color:var(--adm-text-secondary);padding:24px 0;">Loading order details...</p>';
+       overlay.classList.add('active');
+
+       try {
+           const response = await fetch(`/admin/orderDetails/${orderId}`, {
+               headers: { 'Accept': 'application/json' }
+           });
+           const data = await response.json();
+
+           if (!response.ok || !data.success || !data.order) {
+               body.innerHTML = `<p style="text-align:center;color:#f87171;padding:24px 0;">${escapeHtml(data.message || 'Unable to load order details.')}</p>`;
+               return;
+           }
+
+           const order = data.order;
+           const pricing = order.pricing || {};
+           const user = order.user || {};
+           const addr = order.shippingAddress;
+
+           formattedIdEl.textContent = order.formattedOrderId || '#000000';
+           fullOrderIdEl.textContent = `Ref: ${order.orderId || order._id}`;
+
+           const statusClass = `status-${String(order.status || 'Pending').replace(/\s+/g, '-')}`;
+
+           const addressHtml = addr
+               ? `
+                   <div class="od-kv-row"><span class="od-kv-label">Recipient</span><span class="od-kv-val">${escapeHtml(addr.name)} (${escapeHtml(addr.addressType || 'Home')})</span></div>
+                   <div class="od-kv-row"><span class="od-kv-label">Location</span><span class="od-kv-val">${addr.landMark ? `Near ${escapeHtml(addr.landMark)}, ` : ''}${escapeHtml(addr.city)}, ${escapeHtml(addr.state)} - ${escapeHtml(addr.pincode)}</span></div>
+                   <div class="od-kv-row"><span class="od-kv-label">Delivery Phone</span><span class="od-kv-val">${escapeHtml(addr.phone)}${addr.altPhone ? ` / ${escapeHtml(addr.altPhone)}` : ''}</span></div>
+                 `
+               : `<div class="od-kv-row"><span class="od-kv-label">Address</span><span class="od-kv-val" style="color:var(--adm-text-secondary);">Not available</span></div>`;
+
+           const itemsRowsHtml = (order.items || []).map(item => {
+               const itemStatusClass = `status-${String(item.status || 'Pending').replace(/\s+/g, '-')}`;
+               return `
+                   <tr>
+                       <td>${escapeHtml(item.name)}</td>
+                       <td>${escapeHtml(item.quantity)}</td>
+                       <td>${formatCurrency(item.originalTotal)}</td>
+                       <td class="od-discount-val">- ${formatCurrency(item.offerDiscount)}</td>
+                       <td>${formatCurrency(item.offerPrice)}</td>
+                       <td><span class="status-badge ${itemStatusClass}">${escapeHtml(item.status)}</span></td>
+                   </tr>
+               `;
+           }).join('');
+
+           const offerText = pricing.offerDiscount > 0
+               ? `<span class="od-discount-val">- ${formatCurrency(pricing.offerDiscount)}</span>`
+               : `<span style="color:var(--adm-text-secondary);">No offer applied (₹0.00)</span>`;
+
+           const couponText = pricing.coupon
+               ? `<span class="od-coupon-pill">${escapeHtml(pricing.coupon.code)}</span><span class="od-discount-val">- ${formatCurrency(pricing.coupon.amount)}</span>`
+               : `<span style="color:var(--adm-text-secondary);">No coupon applied</span>`;
+
+           const deliveryText = pricing.deliveryCharge > 0
+               ? formatCurrency(pricing.deliveryCharge)
+               : `<span class="od-discount-val">Free (₹0.00)</span>`;
+
+           body.innerHTML = `
+               <div class="od-grid">
+                   <div class="od-card">
+                       <h4 class="od-card-title">Order Information</h4>
+                       <div class="od-kv-row"><span class="od-kv-label">Order ID</span><span class="od-kv-val">${escapeHtml(order.formattedOrderId)}</span></div>
+                       <div class="od-kv-row"><span class="od-kv-label">Created (IST)</span><span class="od-kv-val">${escapeHtml(order.createdAtIST)}</span></div>
+                       <div class="od-kv-row"><span class="od-kv-label">Order Status</span><span class="od-kv-val"><span class="status-badge ${statusClass}">${escapeHtml(order.status)}</span></span></div>
+                       <div class="od-kv-row"><span class="od-kv-label">Payment Method</span><span class="od-kv-val">${escapeHtml(order.paymentMethod)}</span></div>
+                       <div class="od-kv-row"><span class="od-kv-label">Payment Status</span><span class="od-kv-val">${escapeHtml(order.paymentStatus)}</span></div>
+                   </div>
+
+                   <div class="od-card">
+                       <h4 class="od-card-title">Customer &amp; Shipping</h4>
+                       <div class="od-kv-row"><span class="od-kv-label">Customer Name</span><span class="od-kv-val">${escapeHtml(user.name)}</span></div>
+                       <div class="od-kv-row"><span class="od-kv-label">Email</span><span class="od-kv-val">${escapeHtml(user.email)}</span></div>
+                       <div class="od-kv-row"><span class="od-kv-label">Phone</span><span class="od-kv-val">${escapeHtml(user.phone)}</span></div>
+                       ${addressHtml}
+                   </div>
+               </div>
+
+               <div class="od-card" style="margin-bottom: 18px; overflow-x: auto;">
+                   <h4 class="od-card-title">Ordered Items</h4>
+                   <table class="od-items-table">
+                       <thead>
+                           <tr>
+                               <th>Product</th>
+                               <th>Qty</th>
+                               <th>Original</th>
+                               <th>Offer Discount</th>
+                               <th>Net Price</th>
+                               <th>Status</th>
+                           </tr>
+                       </thead>
+                       <tbody>
+                           ${itemsRowsHtml || '<tr><td colspan="6" style="text-align:center;color:var(--adm-text-secondary);">No items found.</td></tr>'}
+                       </tbody>
+                   </table>
+               </div>
+
+               <div class="od-card">
+                   <h4 class="od-card-title">Amount, Offers, Coupon &amp; Delivery</h4>
+                   <div class="od-kv-row"><span class="od-kv-label">Subtotal (Original Price)</span><span class="od-kv-val">${formatCurrency(pricing.subtotalBeforeOffer)}</span></div>
+                   <div class="od-kv-row"><span class="od-kv-label">Offers Applied (Product / Category)</span><span class="od-kv-val">${offerText}</span></div>
+                   <div class="od-kv-row"><span class="od-kv-label">Coupon Applied</span><span class="od-kv-val">${couponText}</span></div>
+                   <div class="od-kv-row"><span class="od-kv-label">Delivery Charge</span><span class="od-kv-val">${deliveryText}</span></div>
+                   <div class="od-kv-row od-total-row"><span class="od-kv-label" style="color:#ffffff;">Final Total Amount</span><span class="od-kv-val">${formatCurrency(pricing.totalPayable)}</span></div>
+               </div>
+           `;
+       } catch (error) {
+           console.error('Error loading order details:', error);
+           body.innerHTML = '<p style="text-align:center;color:#f87171;padding:24px 0;">Failed to load order details. Please try again.</p>';
+       }
+   }
+
    function updateItemStatus(orderId, productId, itemId) {
     const statuses = ["Pending", "Processing", "Placed", "Shipped", "Out for Delivery", "Delivered"];
     const statusElem = document.getElementById(`item-status-${itemId}`);

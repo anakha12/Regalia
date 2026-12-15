@@ -8,6 +8,7 @@ const Wishlist=require('../../models/wishlistSchema');
 const env= require('dotenv').config();
 const bcrypt= require('bcrypt');
 const { sendVerificationEmail } = require('../../helpers/sendEmail');
+const { checkProductAvailability } = require('../../helpers/availabilityCheck');
 
 async function getWishlistProductIds(user) {
     if (!user) return [];
@@ -478,6 +479,33 @@ const logout=async (req,res)=>{
     }
 }
 
+const checkProductStatus = async (req, res) => {
+    try {
+        const { productId } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(productId)) {
+            return res.status(400).json({
+                success: false,
+                blocked: true,
+                message: 'This product is no longer available.',
+            });
+        }
+        const product = await Product.findById(productId).populate('category');
+        const availability = checkProductAvailability(product);
+        return res.json({
+            success: availability.available,
+            blocked: availability.blocked,
+            message: availability.message,
+        });
+    } catch (error) {
+        console.error('Error checking product status:', error);
+        return res.status(500).json({
+            success: false,
+            blocked: false,
+            message: 'Unable to verify product availability.',
+        });
+    }
+};
+
 module.exports={
     pageNotFound,
     loadHome,
@@ -493,4 +521,5 @@ module.exports={
     loadShopDetails,
     shop,
     searchProducts,
+    checkProductStatus,
 }

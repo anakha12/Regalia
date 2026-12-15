@@ -428,12 +428,20 @@
                     <span class="metric-val-highlight"><%= statusCounts.Shipped || 0 %></span>
                 </div>
                 <div class="metric-item-row">
+                    <span>Out for Delivery:</span>
+                    <span class="metric-val-highlight"><%= statusCounts['Out for Delivery'] || 0 %></span>
+                </div>
+                <div class="metric-item-row">
                     <span>Delivered:</span>
                     <span class="metric-val-highlight" style="color: #34d399;"><%= statusCounts.Delivered || 0 %></span>
                 </div>
                 <div class="metric-item-row">
                     <span>Cancelled:</span>
                     <span class="metric-val-highlight" style="color: #f87171;"><%= statusCounts.Cancelled || 0 %></span>
+                </div>
+                <div class="metric-item-row">
+                    <span>Returned:</span>
+                    <span class="metric-val-highlight" style="color: #c084fc;"><%= statusCounts.Returned || 0 %></span>
                 </div>
             </div>
 
@@ -479,21 +487,35 @@
                             <th scope="col">Order Date</th>
                             <th scope="col">Customer</th>
                             <th scope="col">Payment Method</th>
-                            <th scope="col">Gross Amount</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Order Amount</th>
                         </tr>
                     </thead>
                     <tbody>
                         <% orders.forEach(order => { %>
+                          <% const displayStatus = order.effectiveStatus || order.status || 'Pending'; %>
+                          <% const statusStyle = displayStatus === 'Cancelled'
+                               ? 'color:#f87171;border-color:rgba(239,68,68,0.35);'
+                               : displayStatus === 'Delivered'
+                               ? 'color:#34d399;border-color:rgba(16,185,129,0.35);'
+                               : displayStatus === 'Pending'
+                               ? 'color:#fbbf24;border-color:rgba(245,158,11,0.35);'
+                               : displayStatus === 'Returned'
+                               ? 'color:#c084fc;border-color:rgba(168,85,247,0.35);'
+                               : 'color:#60a5fa;border-color:rgba(59,130,246,0.35);'; %>
                           <tr>
                             <td>
                                 <span class="order-id-badge"><%= formatOrderId(order.orderId, order._id) %></span>
                             </td>
-                            <td><%= moment(order.createdOn).format('DD/MM/YYYY') %></td>
+                            <td><%= formatISTDateTime(order.createdOn || order.invoiceDate) %></td>
                             <td>
                                 <span style="font-weight: 500; color: #ffffff;"><%= order.userId?.name || 'N/A' %></span>
                             </td>
                             <td>
                                 <span class="payment-badge"><%= order.paymentMethod || 'N/A' %></span>
+                            </td>
+                            <td>
+                                <span class="payment-badge" style="<%= statusStyle %>"><%= displayStatus %></span>
                             </td>
                             <td>
                                 <span style="font-weight: 700; color: #ffffff;">₹<%= order.totalPrice.toFixed(2) %></span>

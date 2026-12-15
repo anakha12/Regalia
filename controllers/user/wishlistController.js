@@ -9,6 +9,7 @@ const bcrypt = require('bcrypt');
 
 const User=require('../../models/userSchema');
 const Category=require('../../models/categorySchema');
+const { checkProductAvailability } = require('../../helpers/availabilityCheck');
 
 const env= require('dotenv').config();
 
@@ -24,6 +25,12 @@ const addToWishlist = async (req, res) => {
             return res.status(401).send('Please login to add items to your wishlist');
         }
         const userId = sessionUser._id || sessionUser;
+
+        const product = await Product.findById(productId).populate('category');
+        const availability = checkProductAvailability(product);
+        if (!availability.available) {
+            return res.status(400).send(availability.message);
+        }
 
         let wishlist = await Wishlist.findOne({ userId });
         if (!wishlist) {
@@ -71,6 +78,15 @@ const toggleWishlist = async (req, res) => {
             wishlist.products.splice(existingIndex, 1);
             added = false;
         } else {
+            const product = await Product.findById(productId).populate('category');
+            const availability = checkProductAvailability(product);
+            if (!availability.available) {
+                return res.status(400).json({
+                    success: false,
+                    blocked: availability.blocked,
+                    message: availability.message,
+                });
+            }
             wishlist.products.push({ productId });
             added = true;
         }

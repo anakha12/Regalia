@@ -372,7 +372,7 @@
                     <!-- Left side: Order details -->
                     <div class="order-header">
                         <h4>ORDER ID: <%= formatOrderId(order.orderId, order._id) %></h4>
-                        <p>Order Date: <span><%= new Date(order.invoiceDate).toLocaleDateString() %></span></p>
+                        <p>Order Date &amp; Time: <span><%= formatISTDateTime(order.createdOn || order.invoiceDate) %></span></p>
                         <p>Total Price: <span style="color: var(--gold-primary, #c9a96e); font-weight: 700;">₹<%= order.totalPrice.toFixed(2) %></span></p>
                         <p>Discount Applied: <span>₹<%= order.discount %></span></p>
                         <p>Delivery Charge : <span>₹<%= order.deliveryCharge %></span></p>
@@ -384,7 +384,7 @@
                         <p class="overall-status">
                             Overall Status: 
                             <% let statuses = order.Ordereditems.map(item => item.status); %>
-                            <% let priority = { 'Pending': 1, 'Placed': 2, 'Processing': 3, 'Shipped': 4, 'Out for Delivery': 5, 'Delivered': 6, 'Cancelled': 0 }; %>
+                            <% let priority = { 'Pending': 1, 'Placed': 2, 'Processing': 3, 'Shipped': 4, 'Out for Delivery': 5, 'Delivered': 6, 'Returned': 7, 'Cancelled': 0 }; %>
                             <% let maxStatus = statuses.reduce((max, status) => priority[status] > priority[max] ? status : max, statuses[0]); %>
                             <span class="status-<%= maxStatus.toLowerCase().replace(/\s+/g, '-') %>"><%= maxStatus %></span>
                         </p>
@@ -532,6 +532,7 @@ function retryPayment(orderId, amount) {
             'Content-Type': 'application/json'
         },
         body: JSON.stringify({
+            orderId: orderId,
             amount: amount    
         })
     })
@@ -611,9 +612,9 @@ function retryPayment(orderId, amount) {
             rzp.open();
         } else {
             Swal.fire({
-                title: 'Error',
-                text: 'Failed to retrieve order details for retry.',
-                icon: 'error',
+                title: orderDetails.blocked ? 'Blocked by Admin' : 'Error',
+                text: orderDetails.message || 'Failed to retrieve order details for retry.',
+                icon: orderDetails.blocked ? 'warning' : 'error',
                 confirmButtonText: 'OK'
             });
         }

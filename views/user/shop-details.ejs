@@ -813,49 +813,7 @@
                 if (!quantityInput) return;
 
                 const quantity = quantityInput.value;
-                try {
-                    const response = await fetch('/addToCart', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ productId, quantity })
-                    });
-
-                    if (response.redirected) {
-                        window.location.href = response.url;
-                        return;
-                    }
-
-                    if (response.ok) {
-                        Swal.fire({
-                            title: 'Product Added to Cart!',
-                            text: 'The product has been successfully added to your cart.',
-                            icon: 'success',
-                            showCancelButton: true,
-                            confirmButtonText: 'Go to Cart',
-                            cancelButtonText: 'Continue Shopping'
-                        }).then((result) => {
-                            if (result.isConfirmed) {
-                                window.location.href = '/cart';
-                            }
-                        });
-                    } else {
-                        const errorText = await response.text();
-                        Swal.fire({
-                            title: 'Error',
-                            text: errorText,
-                            icon: 'error',
-                            confirmButtonText: 'OK'
-                        });
-                    }
-                } catch (error) {
-                    console.error('Error adding to cart:', error);
-                    Swal.fire({
-                        title: 'Failed to Add to Cart',
-                        text: 'There was an issue adding the product to your cart. Please try again later.',
-                        icon: 'error',
-                        confirmButtonText: 'OK'
-                    });
-                }
+                await window.addProductToCart(productId, quantity);
             });
         }
 
@@ -917,9 +875,9 @@
                         }
                     } else {
                         Swal.fire({
-                            title: 'Error',
+                            title: data.blocked ? 'Blocked by Admin' : 'Error',
                             text: data.message || 'Could not update wishlist.',
-                            icon: 'error',
+                            icon: data.blocked ? 'warning' : 'error',
                             confirmButtonText: 'OK'
                         });
                     }
@@ -977,6 +935,13 @@
                     background: '#1a1a1a',
                     color: '#f5f0eb'
                 });
+            } else {
+                Swal.fire({
+                    title: data.blocked ? 'Blocked by Admin' : 'Error',
+                    text: data.message || 'Could not update wishlist.',
+                    icon: data.blocked ? 'warning' : 'error',
+                    confirmButtonText: 'OK'
+                });
             }
         } catch (error) {
             console.error('Error toggling wishlist:', error);
@@ -984,49 +949,6 @@
     }
 
     async function addToCart(productId, productName, salePrice) {
-        try {
-            const quantity = 1;
-            const response = await fetch('/addToCart', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ productId, quantity })
-            });
-
-            if (response.redirected) {
-                window.location.href = response.url;
-                return;
-            }
-
-            if (response.ok) {
-                Swal.fire({
-                    title: 'Product Added to Cart!',
-                    text: `The product "${productName}" has been successfully added to your cart.`,
-                    icon: 'success',
-                    showCancelButton: true,
-                    confirmButtonText: 'Go to Cart',
-                    cancelButtonText: 'Continue Shopping'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        window.location.href = '/cart';
-                    }
-                });
-            } else {
-                const errorText = await response.text();
-                Swal.fire({
-                    title: 'Error',
-                    text: errorText,
-                    icon: 'error',
-                    confirmButtonText: 'OK'
-                });
-            }
-        } catch (error) {
-            console.error('Error adding to cart:', error);
-            Swal.fire({
-                title: 'Failed to Add to Cart',
-                text: 'There was an issue adding the product to your cart. Please try again later.',
-                icon: 'error',
-                confirmButtonText: 'OK'
-            });
-        }
+        return window.addProductToCart(productId, 1, productName);
     }
 </script>

@@ -101,6 +101,148 @@ if (typeof Swal !== 'undefined') {
         backdrop: 'rgba(8, 8, 8, 0.78)'
     });
 }
+
+window.parseJsonSafe = async function (response) {
+    try {
+        return await response.json();
+    } catch (_) {
+        return {};
+    }
+};
+
+window.showBlockedAlert = function (message, title, icon) {
+    const text = message || 'This product or category is blocked by admin.';
+    if (typeof Swal !== 'undefined') {
+        return Swal.fire({
+            title: title || 'Blocked by Admin',
+            text: text,
+            icon: icon || 'warning',
+            confirmButtonText: 'OK'
+        });
+    }
+    alert(text);
+    return Promise.resolve();
+};
+
+window.checkCartBeforeProceed = async function (couponCode) {
+    try {
+        const url = couponCode
+            ? `/cart/check-availability?couponCode=${encodeURIComponent(couponCode)}`
+            : '/cart/check-availability';
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
+
+        if (response.redirected || response.status === 401) {
+            window.location.href = response.url || '/login';
+            return false;
+        }
+
+        const data = await window.parseJsonSafe(response);
+        if (!response.ok || !data.success) {
+            if (data.couponRemoved) {
+                await window.showBlockedAlert(
+                    data.message || 'The applied coupon is no longer available and has been removed from your order.',
+                    'Coupon Removed',
+                    'warning'
+                );
+                window.location.reload();
+                return false;
+            }
+            await window.showBlockedAlert(
+                data.message || 'This product or category is blocked by admin.',
+                data.blocked ? 'Blocked by Admin' : 'Cannot Proceed',
+                data.blocked ? 'warning' : 'error'
+            );
+            return false;
+        }
+        return true;
+    } catch (error) {
+        console.error('Error checking cart availability:', error);
+        await window.showBlockedAlert('Unable to verify product availability. Please try again.', 'Error', 'error');
+        return false;
+    }
+};
+
+window.addProductToCart = async function (productId, quantity, productName) {
+    try {
+        const response = await fetch('/addToCart', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ productId, quantity: quantity || 1 })
+        });
+
+        if (response.redirected || response.status === 401) {
+            window.location.href = response.url || '/login';
+            return;
+        }
+
+        const data = await window.parseJsonSafe(response);
+        if (response.ok) {
+            if (typeof updateCartCount === 'function') {
+                updateCartCount();
+            }
+            const addedText = productName
+                ? `The product "${productName}" has been successfully added to your cart.`
+                : 'The product has been successfully added to your cart.';
+            Swal.fire({
+                title: 'Product Added to Cart!',
+                text: addedText,
+                icon: 'success',
+                showCancelButton: true,
+                confirmButtonText: 'Go to Cart',
+                cancelButtonText: 'Continue Shopping'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = '/cart';
+                }
+            });
+        } else {
+            window.showBlockedAlert(
+                data.message || data.error || 'Could not add product to cart.',
+                data.blocked ? 'Blocked by Admin' : 'Error',
+                data.blocked ? 'warning' : 'error'
+            );
+        }
+    } catch (error) {
+        console.error('Error adding to cart:', error);
+        Swal.fire({
+            title: 'Failed to Add to Cart',
+            text: 'There was an issue adding the product to your cart. Please try again later.',
+            icon: 'error',
+            confirmButtonText: 'OK'
+        });
+    }
+};
+
+document.addEventListener('click', async function (event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return;
+    }
+    const link = event.target.closest('a[href*="/shop-details/"]');
+    if (!link) return;
+
+    const match = link.getAttribute('href').match(/\/shop-details\/([a-fA-F0-9]+)/);
+    if (!match) return;
+
+    event.preventDefault();
+    const productId = match[1];
+    try {
+        const response = await fetch(`/product-status/${productId}`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
+        const data = await window.parseJsonSafe(response);
+        if (data && data.blocked) {
+            window.showBlockedAlert(data.message || 'This product or category is blocked by admin.', 'Blocked by Admin', 'warning');
+            return;
+        }
+    } catch (error) {
+        console.error('Error checking product status:', error);
+    }
+    window.location.href = link.href;
+});
 </script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
 

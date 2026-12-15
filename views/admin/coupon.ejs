@@ -267,7 +267,7 @@
                         <td><%= coupon.purchaseAmount ? '₹' + coupon.purchaseAmount : 'No Min Purchase' %></td>
                         <td><%= coupon.totalLimit || 'Unlimited' %></td>
                         <td><%= coupon.perUserLimit || 'Unlimited' %></td>
-                        <td><%= coupon.expirationDate.toLocaleDateString() %></td>
+                        <td><%= formatISTDate(coupon.expirationDate) %></td>
                         <td>
                             <% if (isExpired) { %>
                                 <span class="badge-status expired">

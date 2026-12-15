@@ -2,6 +2,7 @@ const Category = require("../../models/categorySchema");
 const User = require("../../models/userSchema");
 const Product = require("../../models/productSchema");
 const Coupon = require("../../models/couponSchema");
+const { decrementUserCouponUsage } = require("../../helpers/couponHelper");
 
 
 const getAllCoupon=async(req,res)=>{
@@ -15,11 +16,13 @@ const getAllCoupon=async(req,res)=>{
 }
 
 const applyCoupon = async (req, res) => {
-    const userId = req.session.user;
+    const sessionUser = req.session.user;
+    const userId = sessionUser && sessionUser._id ? sessionUser._id : sessionUser;
     const { couponCode, totalPrice } = req.body;
+    const normalizedCode = String(couponCode || '').trim().toUpperCase();
 
     try {
-        const coupon = await Coupon.findOne({ couponCode });
+        const coupon = await Coupon.findOne({ couponCode: normalizedCode });
         if (!coupon) {
             return res.status(400).json({ success: false, message: 'Invalid coupon code.' });
         }
@@ -78,7 +81,8 @@ const applyCoupon = async (req, res) => {
 
         await couponUser.save();
         req.session.appliedCoupon = {
-            couponCode,
+            couponId: coupon._id,
+            couponCode: coupon.couponCode,
             discount,
             discountedPrice: Number(discountedPrice),
         };
@@ -92,13 +96,24 @@ const applyCoupon = async (req, res) => {
 
 const removeCoupon = async (req, res) => {
     const { couponCode, totalPrice } = req.body;
+    const normalizedCode = String(couponCode || '').trim().toUpperCase();
    
-    const userId = req.session.user;
+    const sessionUser = req.session.user;
+    const userId = sessionUser && sessionUser._id ? sessionUser._id : sessionUser;
 
     try {
-        const coupon = await Coupon.findOne({ couponCode })
+        const coupon = await Coupon.findOne({ couponCode: normalizedCode });
         if (!coupon) {
-            return res.status(400).json({ success: false, message: 'Invalid coupon code.' });
+            const sessionCouponId = req.session.appliedCoupon ? req.session.appliedCoupon.couponId : null;
+            if (req.session.appliedCoupon) {
+                delete req.session.appliedCoupon;
+            }
+            await decrementUserCouponUsage(userId, sessionCouponId);
+            return res.status(200).json({
+                success: true,
+                couponRemoved: true,
+                message: 'Coupon was deleted by admin and has been removed from your order.',
+            });
         }
 
         const discount = parseFloat(coupon.couponAmount || 0);
@@ -128,7 +143,7 @@ const removeCoupon = async (req, res) => {
         }
 
         await user.save();
-        if (req.session.appliedCoupon && req.session.appliedCoupon.couponCode === couponCode) {
+        if (req.session.appliedCoupon && req.session.appliedCoupon.couponCode === normalizedCode) {
             delete req.session.appliedCoupon;
         }
 
