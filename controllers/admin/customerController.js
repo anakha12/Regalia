@@ -3,38 +3,31 @@ const User= require("../../models/userSchema");
 
 const customerInfo= async(req,res)=>{
     try {
-        let search='';
-        if(req.query.search){
-            search=req.query.search;
-        }
-        let page=1;
-        if(req.query.page){
-            page=req.query.page;
-        }
+        const search = (req.query.search || '').trim();
+        const page = Math.max(1, parseInt(req.query.page, 10) || 1);
         const limit=4;
-        const userData=await User.find({
-            isAdmin:false,
-            $or:[
-                {name:{$regex:".*"+search+".*"}},
-                {email:{$regex:".*"+search+".*"}},
-            ],
-        })
-        .limit(limit)
-        .skip((page-1)*limit)
-        .exec();
 
-        const count=await User.find({
-            isAdmin:false,
-            $or:[
-                {name:{$regex:".*"+search+".*"}},
-                {email:{$regex:".*"+search+".*"}},
-            ],
-        }).countDocuments();
+        const filter = { isAdmin: false };
+        if (search) {
+            const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            filter.$or = [
+                { name: { $regex: escapedSearch, $options: 'i' } },
+                { email: { $regex: escapedSearch, $options: 'i' } },
+            ];
+        }
+
+        const userData = await User.find(filter)
+            .limit(limit)
+            .skip((page - 1) * limit)
+            .exec();
+
+        const count = await User.countDocuments(filter);
 
         res.render('customers', {
-            data: userData,        
-            totalPages: Math.ceil(count / limit), 
-            currentPage: page     
+            data: userData,
+            totalPages: Math.max(1, Math.ceil(count / limit)),
+            currentPage: page,
+            search,
         });
 
     } catch (error) {

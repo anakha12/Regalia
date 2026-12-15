@@ -404,12 +404,15 @@
 
     <!-- Search Toolbar -->
     <div class="table-actions-bar">
-      <form action="/admin/category/" method="get" class="search-form-wrap">
+      <form action="/admin/category" method="get" class="search-form-wrap">
         <div class="search-input-group">
           <i class="material-icons search-icon">search</i>
-          <input type="text" placeholder="Search categories..." name="search" />
+          <input type="text" placeholder="Search categories..." name="search" value="<%= typeof search !== 'undefined' ? search : '' %>" />
         </div>
         <button class="btn-search" type="submit">Search</button>
+        <% if (typeof search !== 'undefined' && search) { %>
+          <a href="/admin/category" class="btn-cat-action btn-cat-danger" style="text-decoration: none; white-space: nowrap;">Clear</a>
+        <% } %>
       </form>
     </div>
 
@@ -516,18 +519,19 @@
 
     <!-- Pagination -->
     <div class="pagination-wrapper">
+      <% const catSearchParam = (typeof search !== 'undefined' && search) ? '&search=' + encodeURIComponent(search) : ''; %>
       <% if (currentPage > 1) { %>
-        <a href="?page=<%= currentPage - 1 %>">&laquo; Previous</a>
+        <a href="?page=<%= currentPage - 1 %><%= catSearchParam %>">&laquo; Previous</a>
       <% } %> 
       <% for (let i = 1; i <= totalPages; i++) { %> 
         <% if (i === currentPage) { %>
           <span class="current-page"><%= i %></span>
         <% } else { %>
-          <a href="?page=<%= i %>"><%= i %></a>
+          <a href="?page=<%= i %><%= catSearchParam %>"><%= i %></a>
         <% } %> 
       <% } %> 
       <% if (currentPage < totalPages) { %>
-        <a href="?page=<%= currentPage + 1 %>">Next &raquo;</a>
+        <a href="?page=<%= currentPage + 1 %><%= catSearchParam %>">Next &raquo;</a>
       <% } %>
     </div>
   </section>

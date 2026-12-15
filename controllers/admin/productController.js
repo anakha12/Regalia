@@ -69,29 +69,26 @@ const addProducts=async(req,res)=>{
 
 const getAllProducts= async(req,res)=>{
     try {
-        const search=req.query.search||"";
-        const page= req.query.page||1;
+        const search = (req.query.search || "").trim();
+        const page = Math.max(1, parseInt(req.query.page, 10) || 1);
         const limit=4;
-        const productsData= await Product.find({
-            $or:[
-                {productName:{$regex: new RegExp('.*'+search+'.*','i')}},
-               
-            ],
-
-        }).limit(limit).skip((page-1)*limit).populate('category').exec();
-        const count=await Product.find({
-            $or:[
-                {productName:{$regex: new RegExp('.*'+search+'.*','i')}},
-                
-            ],
-        }).countDocuments();
+        const filter = {};
+        if (search) {
+            const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            filter.$or = [
+                { productName: { $regex: escapedSearch, $options: 'i' } },
+            ];
+        }
+        const productsData= await Product.find(filter).limit(limit).skip((page-1)*limit).populate('category').exec();
+        const count=await Product.countDocuments(filter);
         const category=await Category.find({isListed:true});
         if(category&& category.length > 0){
             res.render("products",{
                 data:productsData,
                 currentPage:page,
-                totalPages:Math.ceil(count/limit),
+                totalPages:Math.max(1, Math.ceil(count/limit)),
                 cat:category,
+                search,
             })
         }else{
             res.render("page-404")

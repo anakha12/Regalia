@@ -354,12 +354,15 @@
 
     <!-- Search Toolbar -->
     <div class="table-actions-bar">
-        <form action="" method="get" class="search-form-wrap">
+        <form action="/admin/products" method="get" class="search-form-wrap">
             <div class="search-input-group">
                 <i class="material-icons search-icon">search</i>
-                <input type="text" placeholder="Search products by name..." name="search">
+                <input type="text" placeholder="Search products by name..." name="search" value="<%= typeof search !== 'undefined' ? search : '' %>">
             </div>
             <button class="btn-search" type="submit">Search</button>
+            <% if (typeof search !== 'undefined' && search) { %>
+                <a href="/admin/products" class="btn-action-outline btn-action-danger" style="text-decoration: none; white-space: nowrap;">Clear</a>
+            <% } %>
         </form>
     </div>
 
@@ -454,9 +457,10 @@
     <!-- Pagination -->
     <div class="pagination-wrapper">
         <ul class="adm-pages">
+            <% const prodSearchParam = (typeof search !== 'undefined' && search) ? '&search=' + encodeURIComponent(search) : ''; %>
             <% for (let i = 1; i <= totalPages; i++) { %>
             <li class="<%= (i === currentPage) ? 'active' : '' %>">
-                <a href="?page=<%= i %>"><%= i %></a>
+                <a href="?page=<%= i %><%= prodSearchParam %>"><%= i %></a>
             </li>
             <% } %>
         </ul>

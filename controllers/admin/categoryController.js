@@ -5,16 +5,25 @@ const Product= require('../../models/productSchema')
 
 
 const categoryInfo = async (req, res) => {
-    const page = parseInt(req.query.page) || 1;
+    const search = (req.query.search || '').trim();
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
     const limit = 4;
     const skip = (page - 1) * limit;
-    
+
+    const filter = {};
+    if (search) {
+        const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        filter.$or = [
+            { name: { $regex: escapedSearch, $options: 'i' } },
+            { description: { $regex: escapedSearch, $options: 'i' } },
+        ];
+    }
+
     try {
         let categoryData, totalCategories;
-        
-        
+
         try {
-            categoryData = await Category.find({})
+            categoryData = await Category.find(filter)
                 .sort({ createdAt: -1 })
                 .skip(skip)
                 .limit(limit);
@@ -23,21 +32,21 @@ const categoryInfo = async (req, res) => {
             return res.redirect('/pageerror');
         }
 
-      
         try {
-            totalCategories = await Category.countDocuments();
+            totalCategories = await Category.countDocuments(filter);
         } catch (countError) {
             console.error("Error counting categories:", countError);
             return res.redirect('/pageerror');
         }
 
-        const totalPages = Math.ceil(totalCategories / limit);
+        const totalPages = Math.max(1, Math.ceil(totalCategories / limit));
 
         res.render("category", {
             cat: categoryData,
             currentPage: page,
             totalPages: totalPages,
-            totalCategories: totalCategories
+            totalCategories: totalCategories,
+            search,
         });
 
     } catch (error) {
